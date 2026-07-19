@@ -23,7 +23,8 @@ type Config struct {
 	MaxRedirects int               // 最大重定向次数，默认 5
 
 	// ── 代理 ──
-	ProxyURL string // HTTP 代理地址，如 "http://user:pass@host:port"
+	ProxyURL       string // HTTP 代理地址，如 "http://user:pass@host:port"
+	UseSystemProxy bool   // 自动使用系统代理（读取 HTTP_PROXY/HTTPS_PROXY 环境变量）
 	// 支持 http/https/socks5 协议
 	// 空字符串表示不使用代理
 	// 也可通过 HTTP_PROXY/HTTPS_PROXY 环境变量设置
@@ -41,7 +42,8 @@ type Config struct {
 	FileTTL          time.Duration // 文件保留时间，默认 24h
 
 	// ── 反爬 ──
-	FastFailWAF bool // 遇 WAF 立即失败，默认 true
+	FastFailWAF  bool // 遇 WAF 立即失败，默认 true
+	MaxRetries   int  // 最大重试次数，默认 3
 
 	// ── PDF ──
 	PDFMaxPages  int  // 最大解析页数，默认 200
@@ -50,7 +52,7 @@ type Config struct {
 
 func (c Config) withDefaults() Config {
 	if c.UserAgent == "" {
-		c.UserAgent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
+		c.UserAgent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
 	}
 	if c.Timeout == 0 {
 		c.Timeout = 15 * time.Second
@@ -79,6 +81,9 @@ func (c Config) withDefaults() Config {
 	if c.PDFMaxPages == 0 {
 		c.PDFMaxPages = 200
 	}
+	if c.MaxRetries == 0 {
+		c.MaxRetries = 3
+	}
 	c.FastFailWAF = true // 始终快速失败
 	c.PDFHeuristic = true
 	return c
@@ -97,11 +102,13 @@ func New(cfg Config) (*Engine, error) {
 	cfg = cfg.withDefaults()
 
 	client, err := fetch.NewClient(fetch.ClientConfig{
-		UserAgent:    cfg.UserAgent,
-		ExtraHeaders: cfg.ExtraHeaders,
-		Timeout:      cfg.Timeout,
-		MaxRedirects: cfg.MaxRedirects,
-		ProxyURL:     cfg.ProxyURL,
+		UserAgent:      cfg.UserAgent,
+		ExtraHeaders:   cfg.ExtraHeaders,
+		Timeout:        cfg.Timeout,
+		MaxRedirects:   cfg.MaxRedirects,
+		ProxyURL:       cfg.ProxyURL,
+		UseSystemProxy: cfg.UseSystemProxy,
+		MaxRetries:     cfg.MaxRetries,
 	})
 	if err != nil {
 		return nil, fmt.Errorf("create http client: %w", err)
@@ -231,7 +238,7 @@ func (e *Engine) fetchInternal(ctx context.Context, rawURL string, opts *FetchOp
 	if err != nil {
 		return nil, err
 	}
-	method := "native-http"
+	method := "tls-impersonation"
 
 	// 4. 空内容检测
 	if out.Title == "" && out.TotalChars < 50 && len(strings.TrimSpace(out.Markdown)) < 50 {
@@ -290,6 +297,7 @@ func (e *Engine) fetchOnce(ctx context.Context, rawURL string, opts parse.Option
 
 // normalizeURL 对 URL 做规范化处理
 func normalizeURL(rawURL string) string {
+	rawURL = strings.TrimSpace(rawURL)
 	// GitHub blob URL → raw URL
 	// https://github.com/user/repo/blob/branch/path → https://raw.githubusercontent.com/user/repo/branch/path
 	if strings.Contains(rawURL, "github.com") && strings.Contains(rawURL, "/blob/") {

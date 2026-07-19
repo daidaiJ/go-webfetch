@@ -2,9 +2,10 @@ package fetch
 
 import (
 	"io"
-	"net/http"
 	"strings"
 	"testing"
+
+	fhttp "github.com/bogdanfinn/fhttp"
 )
 
 func TestDetector_DetectCloudflare(t *testing.T) {
@@ -93,9 +94,9 @@ func TestDetector_DetectCloudflare(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			resp := &http.Response{
+			resp := &fhttp.Response{
 				StatusCode: tt.status,
-				Header:     http.Header{},
+				Header:     fhttp.Header{},
 				Body:       io.NopCloser(strings.NewReader(tt.body)),
 			}
 			for k, v := range tt.headers {
@@ -126,9 +127,9 @@ func TestDetector_DoesNotFalsePositive(t *testing.T) {
 	}
 
 	for i, body := range normalBodies {
-		resp := &http.Response{
+		resp := &fhttp.Response{
 			StatusCode: 200,
-			Header:     http.Header{},
+			Header:     fhttp.Header{},
 			Body:       io.NopCloser(strings.NewReader(body)),
 		}
 		detected, reason := d.Detect(resp, resp.Body)

@@ -5,8 +5,9 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
-	"net/http"
 	"strings"
+
+	fhttp "github.com/bogdanfinn/fhttp"
 )
 
 // StoreWriter 文件写入接口（支持 mock）
@@ -39,7 +40,7 @@ type Output struct {
 }
 
 // ProcessResponse 根据 Content-Type 分派处理
-func ProcessResponse(ctx context.Context, resp *http.Response, baseURL string, contentType string, opts Options) (*Output, error) {
+func ProcessResponse(ctx context.Context, resp *fhttp.Response, baseURL string, contentType string, opts Options) (*Output, error) {
 	ct := strings.ToLower(strings.TrimSpace(strings.SplitN(contentType, ";", 2)[0]))
 
 	var md string

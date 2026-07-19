@@ -1,0 +1,82 @@
+# go-webfetch 反反爬改进记录
+
+> 最后更新: 2026-07-19
+> 版本: v0.2.0（TLS 指纹伪装 + 重试 + 系统代理）
+
+## 已修复问题
+
+### ✅ P0：TLS 指纹伪装（已修复）
+
+**改动**: `fetch/client.go` — 用 `github.com/bogdanfinn/tls-client`（Chrome 131 指纹）替换 Go 标准库 `net/http`。
+
+**效果**: GitHub Raw CDN 从 WAFError → HTTP 200（30,927 chars）。Cloudflare TLS 层拦截已被突破。
+
+### ✅ P0：请求头补全（已修复）
+
+**改动**: `fetch/client.go` — 新增完整的 Chrome 131 请求头集合（13 个）：`Sec-Ch-Ua`, `Sec-Fetch-*`, `Upgrade-Insecure-Requests`, `Cache-Control`, `Priority` 等，按真实浏览器顺序发送。
+
+### ✅ P1：重试/退避策略（已修复）
+
+**改动**: `fetch/client.go:Get()` — 内置指数退避重试（默认 3 次，429/503/502 自动重试）。`Config.MaxRetries` 可配置。
+
+### ✅ P2：HTTP/2 可控（已修复）
+
+**改动**: 强制 HTTP/1.1，避免 HTTP/2 SETTINGS 帧指纹被检测，同时解决 HTTP/2 连接挂死问题。
+
+### ✅ P2：GitHub URL raw 转换（保留）
+
+`normalizeURL` 的 GitHub blob→raw 转换**保留**。TLS 修复后 `raw.githubusercontent.com` 可直接访问，raw 内容（30KB 纯文本）比 blob 页面（498KB HTML）更适合 AI 消费。
+
+### ✅ 新增：UseSystemProxy
+
+**改动**: `Config.UseSystemProxy` + `fetch/client_proxy_windows.go` — 自动读取 `HTTP_PROXY`/`HTTPS_PROXY` 环境变量，Windows 额外从注册表读取 IE 代理设置。
+
+---
+
+## 仍存在的问题
+
+### ⚠️ Turnstile JS 挑战（需代理/浏览器）
+
+**影响站点**: `www.capsolver.com` 等 Cloudflare Turnstile 保护站点。
+
+**原因**: Turnstile 是 JavaScript 挑战，TLS 指纹只能过第一关。Turnstile 要求浏览器执行 JS 计算 proof-of-work，纯 HTTP 客户端无法完成。
+
+**当前测试结果**:
+
+| URL | 状态 | 内容量 |
+|-----|------|--------|
+| `raw.githubusercontent.com/D4Vinci/Scrapling/main/README.md` | ✅ HTTP 200 | 30,927 chars |
+| `github.com/D4Vinci/Scrapling/blob/main/README.md` (→ raw) | ✅ HTTP 200 | 30,927 chars |
+| `www.capsolver.com/blog/web-scraping/scrapling-capsolver` | ⚠️ Turnstile | challenge 页面 |
+
+**修复方向**:
+- 配置代理（`UseSystemProxy` + 住宅/数据中心代理）
+- 未来可选：headless browser fallback（chromedp/rod）
+
+### ⚠️ JS 渲染页面（长期）
+
+纯 HTTP 客户端无法执行 JavaScript。Google 搜索等 SPA 页面返回空壳。需要 headless browser fallback。
+
+---
+
+## 架构变更
+
+| 文件 | 变更 |
+|------|------|
+| `fetch/client.go` | tls-client + Chrome 131 指纹 + HTTP/1.1 + 重试 + 系统代理 |
+| `fetch/client_proxy_windows.go` | Windows 注册表代理读取 |
+| `fetch/client_proxy_other.go` | 非 Windows 平台占位 |
+| `fetch/detector.go` | turnstile 误判修复（仅在 Cloudflare 环境或短内容时触发） |
+| `fetch/detector_test.go` | fhttp 类型适配 |
+| `parse/router.go` | fhttp.Response 类型适配 |
+| `parse/html_test.go` | fhttp 类型适配 |
+| `webfetch.go` | `UseSystemProxy` + `MaxRetries` + method: `tls-impersonation` |
+| `webfetch_test.go` | 新增 WAF 绕过验证测试 |
+
+---
+
+## 参考
+
+- [bogdanfinn/tls-client](https://github.com/bogdanfinn/tls-client) — Go TLS 指纹伪装（uTLS 封装）
+- [go-rod/rod](https://github.com/go-rod/rod) — Go headless browser（未来 JS 渲染方案）
+- [Scrapling (Python)](https://github.com/D4Vinci/Scrapling) — 反反爬设计参考（curl_cffi TLS 伪装）

@@ -7,6 +7,8 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+
+	fhttp "github.com/bogdanfinn/fhttp"
 )
 
 // ──────────────────────────────────────────────────────────────
@@ -291,7 +293,7 @@ func TestProcessResponse_HTML(t *testing.T) {
 	defer resp.Body.Close()
 
 	store := &mockStore{}
-	out, err := ProcessResponse(ctx, resp, ts.URL, "text/html; charset=utf-8", Options{
+	out, err := ProcessResponse(ctx, toFhttpResponse(resp), ts.URL, "text/html; charset=utf-8", Options{
 		MaxInlineLines: 1000,
 		Store:          store,
 	})
@@ -322,7 +324,7 @@ func TestProcessResponse_JSON(t *testing.T) {
 	defer resp.Body.Close()
 
 	store := &mockStore{}
-	out, err := ProcessResponse(ctx, resp, ts.URL, "application/json", Options{
+	out, err := ProcessResponse(ctx, toFhttpResponse(resp), ts.URL, "application/json", Options{
 		MaxInlineLines: 1000,
 		Store:          store,
 	})
@@ -353,7 +355,7 @@ func TestProcessResponse_Markdown(t *testing.T) {
 	defer resp.Body.Close()
 
 	store := &mockStore{}
-	out, err := ProcessResponse(ctx, resp, ts.URL, "text/markdown", Options{
+	out, err := ProcessResponse(ctx, toFhttpResponse(resp), ts.URL, "text/markdown", Options{
 		MaxInlineLines: 1000,
 		Store:          store,
 	})
@@ -387,4 +389,18 @@ func (m *mockStore) WriteMarkdownFromReader(r io.Reader, title string, sourceURL
 	data, _ := io.ReadAll(r)
 	content := string(data)
 	return m.WriteMarkdown(content, title, sourceURL)
+}
+
+// toFhttpResponse 将 *http.Response 转换为 *fhttp.Response（仅用于测试）
+func toFhttpResponse(r *http.Response) *fhttp.Response {
+	h := make(fhttp.Header)
+	for k, vs := range r.Header {
+		h[k] = vs
+	}
+	return &fhttp.Response{
+		Status:     r.Status,
+		StatusCode: r.StatusCode,
+		Header:     h,
+		Body:       r.Body,
+	}
 }

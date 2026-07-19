@@ -25,3 +25,6 @@ Thumbs.db
 
 # Qwen Code
 .qwen/
+
+# CodeGraph cache
+.codegraph/

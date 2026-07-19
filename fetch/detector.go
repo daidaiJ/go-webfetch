@@ -3,8 +3,9 @@ package fetch
 import (
 	"bytes"
 	"io"
-	"net/http"
 	"strings"
+
+	fhttp "github.com/bogdanfinn/fhttp"
 )
 
 // Detector 反爬/WAF 检测器
@@ -18,7 +19,7 @@ func NewDetector() *Detector {
 // Detect 检测响应是否被 WAF/反爬拦截
 // 返回 (是否拦截, 原因)
 // 仅扫描响应头 + body 前 8KB，< 5ms 开销
-func (d *Detector) Detect(resp *http.Response, body io.Reader) (bool, string) {
+func (d *Detector) Detect(resp *fhttp.Response, body io.Reader) (bool, string) {
 	// 读取 body 前 8KB 用于检测
 	bodyPrefix := make([]byte, 8192)
 	n, _ := io.ReadFull(body, bodyPrefix)
@@ -55,12 +56,14 @@ func (d *Detector) Detect(resp *http.Response, body io.Reader) (bool, string) {
 		return true, "waf_blocked:rate_limited"
 	}
 
-	// 4. 响应体关键词检测
+	// 4. 响应体关键词检测（仅在疑似 Cloudflare 环境或内容极短时）
 	if n > 0 {
+		// 先检查是否真的是 Cloudflare 环境
+		hasCloudflareEnv := hasCFRay || strings.Contains(server, "cloudflare")
+
 		lower := strings.ToLower(string(bodyPrefix))
 		challengeKeywords := []string{
 			"challenge-platform",
-			"turnstile",
 			"jschl",
 			"cf-chl-bypass",
 			"checking your browser",
@@ -74,6 +77,11 @@ func (d *Detector) Detect(resp *http.Response, body io.Reader) (bool, string) {
 			"are you a human",
 			"verify you are human",
 		}
+		// "turnstile" 太容易误判（文档/README 中可能出现），仅在 Cloudflare 环境或短内容时才触发
+		if hasCloudflareEnv || n < 2000 {
+			challengeKeywords = append(challengeKeywords, "turnstile")
+		}
+
 		for _, kw := range challengeKeywords {
 			if strings.Contains(lower, kw) {
 				return true, "challenge_detected:" + kw
