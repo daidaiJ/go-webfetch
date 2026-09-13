@@ -97,6 +97,34 @@ type Engine struct {
 	store    *store.FileStore
 }
 
+// PDFOption 定制 PDF 解析行为（ParsePDFFile / ParsePDFBytes / ParsePDFURL 的可选参数）。
+// 未指定的字段沿用引擎 Config（PDFMaxPages / PDFHeuristic）。
+type PDFOption func(*parse.PDFOptions)
+
+// WithPDFPages 指定解析页码（1-based，自动去重升序、过滤越界页；全部越界时报错）。
+// 设置后优先于 WithPDFMaxPages。
+func WithPDFPages(pages []int) PDFOption {
+	return func(o *parse.PDFOptions) { o.Pages = pages }
+}
+
+// WithPDFMaxPages 覆盖引擎默认的最大解析页数（0 表示不截断）。
+func WithPDFMaxPages(n int) PDFOption {
+	return func(o *parse.PDFOptions) { o.MaxPages = n }
+}
+
+// WithPDFHeuristic 覆盖启发式结构化开关。
+func WithPDFHeuristic(b bool) PDFOption {
+	return func(o *parse.PDFOptions) { o.Heuristic = b }
+}
+
+func applyPDFOpts(cfg Config, opts []PDFOption) parse.PDFOptions {
+	po := parse.PDFOptions{MaxPages: cfg.PDFMaxPages, Heuristic: cfg.PDFHeuristic}
+	for _, o := range opts {
+		o(&po)
+	}
+	return po
+}
+
 // New 创建引擎实例
 func New(cfg Config) (*Engine, error) {
 	cfg = cfg.withDefaults()
@@ -139,40 +167,31 @@ func (e *Engine) FetchWithOpts(ctx context.Context, url string, opts FetchOption
 	return e.fetchInternal(ctx, url, &opts)
 }
 
-// ParsePDFFile 解析本地 PDF 文件
-func (e *Engine) ParsePDFFile(ctx context.Context, filePath string) (*PDFResult, error) {
-	pr, err := parse.ParsePDFFile(ctx, filePath, parse.PDFOptions{
-		MaxPages:  e.config.PDFMaxPages,
-		Heuristic: e.config.PDFHeuristic,
-	})
+// ParsePDFFile 解析本地 PDF 文件，可选 PDFOption 覆盖默认行为
+func (e *Engine) ParsePDFFile(ctx context.Context, filePath string, opts ...PDFOption) (*PDFResult, error) {
+	pr, err := parse.ParsePDFFile(ctx, filePath, applyPDFOpts(e.config, opts))
 	if err != nil {
 		return nil, err
 	}
 	return pdfParseResultToPDFResult(pr), nil
 }
 
-// ParsePDFBytes 解析 PDF 字节流
-func (e *Engine) ParsePDFBytes(ctx context.Context, data []byte, name string) (*PDFResult, error) {
-	pr, err := parse.ParsePDFBytes(ctx, data, name, parse.PDFOptions{
-		MaxPages:  e.config.PDFMaxPages,
-		Heuristic: e.config.PDFHeuristic,
-	})
+// ParsePDFBytes 解析 PDF 字节流，可选 PDFOption 覆盖默认行为
+func (e *Engine) ParsePDFBytes(ctx context.Context, data []byte, name string, opts ...PDFOption) (*PDFResult, error) {
+	pr, err := parse.ParsePDFBytes(ctx, data, name, applyPDFOpts(e.config, opts))
 	if err != nil {
 		return nil, err
 	}
 	return pdfParseResultToPDFResult(pr), nil
 }
 
-// ParsePDFURL 下载并解析远程 PDF
-func (e *Engine) ParsePDFURL(ctx context.Context, url string) (*PDFResult, error) {
+// ParsePDFURL 下载并解析远程 PDF，可选 PDFOption 覆盖默认行为
+func (e *Engine) ParsePDFURL(ctx context.Context, url string, opts ...PDFOption) (*PDFResult, error) {
 	body, err := e.client.GetBytes(ctx, url)
 	if err != nil {
 		return nil, fmt.Errorf("download PDF: %w", err)
 	}
-	pr, err := parse.ParsePDFBytes(ctx, body, url, parse.PDFOptions{
-		MaxPages:  e.config.PDFMaxPages,
-		Heuristic: e.config.PDFHeuristic,
-	})
+	pr, err := parse.ParsePDFBytes(ctx, body, url, applyPDFOpts(e.config, opts))
 	if err != nil {
 		return nil, err
 	}
@@ -184,6 +203,7 @@ func pdfParseResultToPDFResult(pr *parse.PDFParseResult) *PDFResult {
 		SourcePath: pr.SourcePath,
 		Title:      pr.Title,
 		PageCount:  pr.PageCount,
+		Pages:      pr.Pages,
 		Method:     pr.Method,
 		Markdown:   pr.Markdown,
 	}
@@ -231,6 +251,16 @@ func (e *Engine) fetchInternal(ctx context.Context, rawURL string, opts *FetchOp
 		MaxInlineChars:   maxChars,
 		MaxContentLength: e.config.MaxContentLength,
 		Store:            e.store,
+	}
+	if opts != nil && (opts.PDFPages != nil || opts.PDFMaxPages != nil) {
+		po := applyPDFOpts(e.config, nil)
+		if opts.PDFPages != nil {
+			po.Pages = opts.PDFPages
+		}
+		if opts.PDFMaxPages != nil {
+			po.MaxPages = *opts.PDFMaxPages
+		}
+		parseOpts.PDF = &po
 	}
 
 	// 3. 第一次尝试

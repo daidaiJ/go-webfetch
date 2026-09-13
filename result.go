@@ -32,7 +32,8 @@ type FetchResult struct {
 type PDFResult struct {
 	SourcePath string `json:"source_path"`
 	Title      string `json:"title"`
-	PageCount  int    `json:"page_count"`
+	PageCount  int    `json:"page_count"`        // 文档总页数（不受 Pages/MaxPages 影响）
+	Pages      []int  `json:"pages,omitempty"`   // 实际提取的页码
 	Method     string `json:"method"` // "go-fitz"
 
 	Mode     string `json:"mode"`
@@ -52,4 +53,10 @@ type PDFResult struct {
 type FetchOptions struct {
 	MaxInlineLines *int
 	MaxInlineChars *int
+
+	// PDF 内容（application/pdf）解析选项，nil 字段用默认值
+	// （MaxPages 200 + Heuristic）。PDFPages 非空时按指定页解析，
+	// 优先于 PDFMaxPages。
+	PDFPages    []int
+	PDFMaxPages *int
 }

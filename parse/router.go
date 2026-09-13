@@ -23,6 +23,8 @@ type Options struct {
 	MaxContentLength int // 内容超过此长度也写文件，默认 100000
 	FileOutputDir    string
 	Store            StoreWriter
+	// PDF 内容（application/pdf）解析选项；nil 时用默认（MaxPages 200 + Heuristic）。
+	PDF *PDFOptions
 }
 
 // Output 内容处理输出
@@ -83,7 +85,11 @@ func ProcessResponse(ctx context.Context, resp *fhttp.Response, baseURL string, 
 		if err != nil {
 			return nil, fmt.Errorf("read pdf body: %w", err)
 		}
-		pdfResult, err := ParsePDFBytes(ctx, body, baseURL, PDFOptions{MaxPages: 200, Heuristic: true})
+		pdfOpts := PDFOptions{MaxPages: 200, Heuristic: true}
+		if opts.PDF != nil {
+			pdfOpts = *opts.PDF
+		}
+		pdfResult, err := ParsePDFBytes(ctx, body, baseURL, pdfOpts)
 		if err != nil {
 			return nil, err
 		}

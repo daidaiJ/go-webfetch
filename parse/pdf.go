@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"regexp"
+	"sort"
 	"strings"
 	"unicode"
 
@@ -15,13 +16,17 @@ import (
 type PDFOptions struct {
 	MaxPages  int
 	Heuristic bool
+	// Pages 指定解析的页码（1-based，自动去重升序、过滤越界页）。
+	// 非空时优先于 MaxPages；全部越界时报错。
+	Pages []int
 }
 
 // PDFParseResult PDF 解析结果（内部）
 type PDFParseResult struct {
 	SourcePath string
 	Title      string
-	PageCount  int
+	PageCount  int   // 文档总页数（不受 Pages/MaxPages 影响）
+	Pages      []int // 实际提取的页码
 	Method     string
 	Markdown   string
 }
@@ -95,13 +100,16 @@ func ParsePDFFile(ctx context.Context, filePath string, opts PDFOptions) (*PDFPa
 	defer f.Close()
 
 	pageCount := r.NumPage()
-	pages := pageCount
-	if opts.MaxPages > 0 && pages > opts.MaxPages {
-		pages = opts.MaxPages
+	selected := selectPages(pageCount, opts)
+	if len(selected) == 0 {
+		return nil, &PDFParseError{
+			Source: filePath,
+			Reason: fmt.Sprintf("no valid pages to extract: document has %d pages, requested %v", pageCount, opts.Pages),
+		}
 	}
 
-	var allText strings.Builder
-	for i := 1; i <= pages; i++ {
+	var pageTexts []string
+	for _, i := range selected {
 		p := r.Page(i)
 		if p.V.IsNull() {
 			continue
@@ -110,13 +118,9 @@ func ParsePDFFile(ctx context.Context, filePath string, opts PDFOptions) (*PDFPa
 		if err != nil || strings.TrimSpace(text) == "" {
 			continue
 		}
-		if i > 1 {
-			allText.WriteString("\n\n---\n\n")
-		}
-		allText.WriteString(text)
+		pageTexts = append(pageTexts, text)
 	}
-
-	raw := allText.String()
+	raw := strings.Join(pageTexts, "\n\n---\n\n")
 	if raw == "" {
 		return nil, &PDFParseError{
 			Source: filePath,
@@ -143,9 +147,37 @@ func ParsePDFFile(ctx context.Context, filePath string, opts PDFOptions) (*PDFPa
 		SourcePath: filePath,
 		Title:      title,
 		PageCount:  pageCount,
+		Pages:      selected,
 		Method:     "ledongthuc/pdf",
 		Markdown:   markdown,
 	}, nil
+}
+
+// selectPages 根据 opts 计算要提取的页码（1-based，升序去重、过滤越界）。
+// Pages 非空时按指定页；否则按 MaxPages 截前 N 页（MaxPages<=0 表示全部）。
+func selectPages(pageCount int, opts PDFOptions) []int {
+	if len(opts.Pages) > 0 {
+		seen := make(map[int]bool, len(opts.Pages))
+		var out []int
+		for _, p := range opts.Pages {
+			if p < 1 || p > pageCount || seen[p] {
+				continue
+			}
+			seen[p] = true
+			out = append(out, p)
+		}
+		sort.Ints(out)
+		return out
+	}
+	n := pageCount
+	if opts.MaxPages > 0 && n > opts.MaxPages {
+		n = opts.MaxPages
+	}
+	out := make([]int, 0, n)
+	for i := 1; i <= n; i++ {
+		out = append(out, i)
+	}
+	return out
 }
 
 // ParsePDFBytes 解析 PDF 字节流
