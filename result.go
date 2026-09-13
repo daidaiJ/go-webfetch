@@ -24,6 +24,10 @@ type FetchResult struct {
 	Summary    string `json:"summary,omitempty"`
 	AgentHint  string `json:"agent_hint,omitempty"`
 
+	// PDF 内容（application/pdf）时携带
+	PageCount int   `json:"page_count,omitempty"` // 文档总页数
+	Pages     []int `json:"pages,omitempty"`      // 实际提取的页码
+
 	Error     string `json:"error,omitempty"`
 	ErrorType string `json:"error_type,omitempty"`
 }

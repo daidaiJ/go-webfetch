@@ -289,6 +289,8 @@ func (e *Engine) fetchInternal(ctx context.Context, rawURL string, opts *FetchOp
 		TotalChars:  out.TotalChars,
 		Summary:     out.Summary,
 		AgentHint:   out.AgentHint,
+		PageCount:   out.PageCount,
+		Pages:       out.Pages,
 		Method:      method,
 		FetchedAt:   time.Now(),
 		Elapsed:     time.Since(start),

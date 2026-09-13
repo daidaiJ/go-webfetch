@@ -39,6 +39,8 @@ type Output struct {
 	AgentHint  string
 	StatusCode int
 	ContType   string
+	PageCount  int   // PDF 内容：文档总页数；非 PDF 为 0
+	Pages      []int // PDF 内容：实际提取的页码
 }
 
 // ProcessResponse 根据 Content-Type 分派处理
@@ -47,6 +49,7 @@ func ProcessResponse(ctx context.Context, resp *fhttp.Response, baseURL string, 
 
 	var md string
 	var title string
+	var pdfMeta *PDFParseResult
 
 	switch {
 	case ct == "text/markdown" || ct == "text/x-markdown":
@@ -96,6 +99,7 @@ func ProcessResponse(ctx context.Context, resp *fhttp.Response, baseURL string, 
 		md = pdfResult.Markdown
 		title = pdfResult.Title
 		ct = "text/markdown"
+		pdfMeta = pdfResult
 
 	case strings.HasPrefix(ct, "text/"):
 		body, err := io.ReadAll(resp.Body)
@@ -110,7 +114,12 @@ func ProcessResponse(ctx context.Context, resp *fhttp.Response, baseURL string, 
 		return nil, fmt.Errorf("unsupported content type: %s", ct)
 	}
 
-	return buildOutput(md, title, resp.StatusCode, ct, opts), nil
+	out := buildOutput(md, title, resp.StatusCode, ct, opts)
+	if pdfMeta != nil {
+		out.PageCount = pdfMeta.PageCount
+		out.Pages = pdfMeta.Pages
+	}
+	return out, nil
 }
 
 // buildOutput 决策 inline / saved_to_file
