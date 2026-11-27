@@ -42,8 +42,8 @@ type Config struct {
 	FileTTL          time.Duration // 文件保留时间，默认 24h
 
 	// ── 反爬 ──
-	FastFailWAF  bool // 遇 WAF 立即失败，默认 true
-	MaxRetries   int  // 最大重试次数，默认 3
+	FastFailWAF bool // 遇 WAF 立即失败，默认 true
+	MaxRetries  int  // 最大重试次数，默认 3
 
 	// ── PDF ──
 	PDFMaxPages  int  // 最大解析页数，默认 200
@@ -277,23 +277,30 @@ func (e *Engine) fetchInternal(ctx context.Context, rawURL string, opts *FetchOp
 
 	// 5. 组装 FetchResult
 	return &FetchResult{
-		URL:         rawURL,
-		FinalURL:    finalURL,
-		Title:       out.Title,
-		StatusCode:  out.StatusCode,
-		ContentType: out.ContType,
-		Mode:        out.Mode,
-		Markdown:    out.Markdown,
-		FilePath:    out.FilePath,
-		TotalLines:  out.TotalLines,
-		TotalChars:  out.TotalChars,
-		Summary:     out.Summary,
-		AgentHint:   out.AgentHint,
-		PageCount:   out.PageCount,
-		Pages:       out.Pages,
-		Method:      method,
-		FetchedAt:   time.Now(),
-		Elapsed:     time.Since(start),
+		URL:                  rawURL,
+		FinalURL:             finalURL,
+		Title:                out.Title,
+		StatusCode:           out.StatusCode,
+		ContentType:          out.ContType,
+		Mode:                 out.Mode,
+		Markdown:             out.Markdown,
+		FilePath:             out.FilePath,
+		TotalLines:           out.TotalLines,
+		TotalChars:           out.TotalChars,
+		Summary:              out.Summary,
+		AgentHint:            out.AgentHint,
+		PageCount:            out.PageCount,
+		Pages:                out.Pages,
+		Byline:               out.Byline,
+		PublishedTime:        out.PublishedTime,
+		PreBlocksInput:       out.PreBlocksInput,
+		PreBlocksRestored:    out.PreBlocksRestored,
+		PreBlocksLost:        out.PreBlocksLost,
+		TableHeadersPromoted: out.TableHeadersPromoted,
+		TitleInjected:        out.TitleInjected,
+		Method:               method,
+		FetchedAt:            time.Now(),
+		Elapsed:              time.Since(start),
 	}, nil
 }
 

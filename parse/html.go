@@ -5,11 +5,12 @@ import (
 	"net/url"
 	"regexp"
 	"strings"
+	"time"
 
-	"github.com/PuerkitoBio/goquery"
-	readability "github.com/go-shiori/go-readability"
 	md "github.com/JohannesKaufmann/html-to-markdown"
 	"github.com/JohannesKaufmann/html-to-markdown/plugin"
+	"github.com/PuerkitoBio/goquery"
+	readability "github.com/go-shiori/go-readability"
 )
 
 // noiseTags 需要移除的噪声标签
@@ -41,21 +42,48 @@ var heuristicSelectors = []string{
 type HTMLResult struct {
 	Title    string
 	Markdown string
+
+	Byline        string
+	PublishedTime *time.Time
+
+	PreBlocksInput       int
+	PreBlocksRestored    int
+	PreBlocksLost        int
+	TableHeadersPromoted int
+	TitleInjected        bool
 }
 
 // ProcessHTML 完整的 HTML → Markdown 管线
-// 管线：预清理 → 结构保护 → readability 提取 → 后处理 → html→md
+// 管线：代码块保护 → 预清理 → 结构保护 → readability 提取 → 回填/后处理 → html→md
 func ProcessHTML(ctx context.Context, htmlContent string, baseURL string) (*HTMLResult, error) {
-	// 6a. goquery 预清理：移除噪声标签（不动正文内的结构）
-	cleaned := preCleanHTML(htmlContent)
+	return processHTML(ctx, htmlContent, baseURL, nil)
+}
 
-	// 6a2. 结构保护：在 readability 提取前，确保关键结构标签不被误删
-	// readability 可能会移除它认为"非内容"的元素，这里预先加固
+func processHTML(ctx context.Context, htmlContent string, baseURL string, diag *DiagnosticInfo) (*HTMLResult, error) {
+	// 0. 代码块必须在任何清理之前提取：preCleanHTML 或 readability 都可能
+	// 删除 <pre> 的祖先容器，内容一旦丢失就无法在 Markdown 阶段恢复。
+	protectedHTML, blocks, perr := protectPreBlocks(htmlContent)
+	if perr != nil {
+		protectedHTML = htmlContent
+		blocks = nil
+	}
+
+	// 1. goquery 预清理：移除噪声标签（不动正文内的结构）
+	cleaned := preCleanHTML(protectedHTML)
+	if diag != nil {
+		diag.StagePreCleanLen = len(cleaned)
+	}
+
+	// 2. 结构保护：在 readability 提取前，确保关键结构标签不被误删
 	anchored := anchorStructure(cleaned)
+	if diag != nil {
+		diag.StageAnchoredLen = len(anchored)
+	}
 
-	// 6b. go-readability 正文提取
+	// 3. go-readability 正文提取
 	var contentHTML string
-	var title string
+	var title, byline string
+	var published *time.Time
 
 	parsedURL, err := url.Parse(baseURL)
 	if err == nil && parsedURL.Host != "" {
@@ -63,35 +91,92 @@ func ProcessHTML(ctx context.Context, htmlContent string, baseURL string) (*HTML
 		if rerr == nil && len(strings.TrimSpace(article.TextContent)) >= 200 {
 			contentHTML = article.Content
 			title = article.Title
+			byline = article.Byline
+			published = article.PublishedTime
+			if diag != nil {
+				diag.ReadabilityOK = true
+				diag.ReadabilityTitle = title
+				diag.StageExtractSrc = "readability"
+			}
 		}
 	}
 
-	// 6c. CSS 启发式 fallback（readability 失败或内容太短）
+	// 4. CSS 启发式 fallback（readability 失败或内容太短）
 	if contentHTML == "" {
 		contentHTML = heuristicExtract(cleaned)
+		if diag != nil {
+			diag.StageExtractSrc = "heuristic"
+		}
 	}
 	if title == "" {
 		title = extractTitle(htmlContent)
 	}
+	if byline == "" || published == nil {
+		fbByline, fbPublished := extractArticleMeta(htmlContent)
+		if byline == "" {
+			byline = fbByline
+		}
+		if published == nil {
+			published = fbPublished
+		}
+	}
 
-	// 6d. 后处理：链接绝对化
+	// 5. 回填代码块；丢失的只计数，不静默当成成功。
+	contentHTML, lost := restorePreBlocks(contentHTML, blocks)
+	restored := len(blocks) - lost
+
+	// 6. 标题补 H1（readability 常把正文 H1 丢掉或改成 H2）
+	contentHTML, titleInjected := injectTitleH1(contentHTML, title)
+
+	// 7. 无 <th> 的表格按保守规则提升表头
+	contentHTML, promoted := promoteTableHeaders(contentHTML)
+
+	// 8. 后处理：链接绝对化
 	contentHTML = absolutizeLinks(contentHTML, baseURL)
+	if diag != nil {
+		diag.StageExtractLen = len(contentHTML)
+	}
 
-	// 6e. HTML → Markdown
+	// 9. HTML → Markdown
 	converter := md.NewConverter("", true, &md.Options{EscapeMode: "disabled"})
 	converter.Use(plugin.GitHubFlavored())
 	registerCustomRules(converter)
 
-	markdown, err := converter.ConvertString(contentHTML)
-	if err != nil {
+	markdown, merr := converter.ConvertString(contentHTML)
+	if merr != nil {
 		markdown = extractPlainText(contentHTML)
+	}
+	if diag != nil {
+		diag.StageConvertLen = len(markdown)
 	}
 
 	markdown = cleanMarkdown(markdown)
 
+	if diag != nil {
+		diag.StageFinalLen = len(markdown)
+		diag.ContentLength = len(contentHTML)
+		diag.PreBlocksInput = len(blocks)
+		diag.PreBlocksRestored = restored
+		diag.PreBlocksLost = lost
+		diag.TableHeadersPromoted = promoted
+		diag.TitleInjected = titleInjected
+		doc, _ := goquery.NewDocumentFromReader(strings.NewReader(anchored))
+		for _, tag := range []string{"h1", "h2", "h3", "h4", "h5", "h6", "table", "ul", "ol", "blockquote"} {
+			diag.StructureTags[tag] = doc.Find(tag).Length()
+		}
+		diag.StructureTags["pre"] = len(blocks)
+	}
+
 	return &HTMLResult{
-		Title:    title,
-		Markdown: markdown,
+		Title:                title,
+		Markdown:             markdown,
+		Byline:               byline,
+		PublishedTime:        published,
+		PreBlocksInput:       len(blocks),
+		PreBlocksRestored:    restored,
+		PreBlocksLost:        lost,
+		TableHeadersPromoted: promoted,
+		TitleInjected:        titleInjected,
 	}, nil
 }
 
@@ -135,11 +220,18 @@ func preCleanHTML(htmlContent string) string {
 	}
 
 	for _, tag := range noiseTags {
-		doc.Find(tag).Remove()
+		doc.Find(tag).Each(func(_ int, s *goquery.Selection) {
+			if !containsProtectedPre(s) {
+				s.Remove()
+			}
+		})
 	}
 
-	// 移除隐藏元素
+	// 移除隐藏元素（含代码块的容器保留，交给后续回填/计数）
 	doc.Find("[style]").Each(func(_ int, s *goquery.Selection) {
+		if containsProtectedPre(s) {
+			return
+		}
 		style, _ := s.Attr("style")
 		lower := strings.ToLower(style)
 		if strings.Contains(lower, "display:none") || strings.Contains(lower, "display: none") ||
@@ -148,17 +240,44 @@ func preCleanHTML(htmlContent string) string {
 		}
 	})
 
-	// 移除广告相关的 class/id
+	// 移除广告相关的 class。class 按 token 匹配，避免 has-sidebar、
+	// sidebar-visible、grid-cols-sidebar-content 这类布局名被当成侧栏整块删除。
 	doc.Find("[class]").Each(func(_ int, s *goquery.Selection) {
+		switch goquery.NodeName(s) {
+		case "html", "body":
+			return
+		}
+		if containsProtectedPre(s) {
+			return
+		}
 		cls, _ := s.Attr("class")
-		lower := strings.ToLower(cls)
-		if containsAny(lower, []string{"sidebar", "widget", "banner", "ad-", "-ad", "advert", "sponsor", "promo"}) {
+		if hasNoiseClass(cls) {
 			s.Remove()
 		}
 	})
 
-	html, _ := doc.Html()
-	return html
+	out, _ := doc.Html()
+	return out
+}
+
+func containsProtectedPre(s *goquery.Selection) bool {
+	return s.Find("[data-wf-pre]").Length() > 0
+}
+
+// hasNoiseClass 只匹配独立的 class token，避免子串误伤布局容器。
+func hasNoiseClass(classAttr string) bool {
+	for _, token := range strings.Fields(strings.ToLower(classAttr)) {
+		switch token {
+		case "sidebar", "widget", "banner", "ad", "advert", "sponsor", "promo":
+			return true
+		}
+		if strings.HasPrefix(token, "ad-") || strings.HasSuffix(token, "-ad") ||
+			strings.HasPrefix(token, "advert") || strings.HasPrefix(token, "sponsor") ||
+			strings.HasPrefix(token, "promo") {
+			return true
+		}
+	}
+	return false
 }
 
 // heuristicExtract CSS 启发式正文提取
@@ -223,6 +342,9 @@ func absolutizeLinks(htmlContent string, baseURL string) string {
 	}
 
 	doc.Find("a[href]").Each(func(_ int, s *goquery.Selection) {
+		if s.ParentsFiltered("pre").Length() > 0 {
+			return
+		}
 		href, _ := s.Attr("href")
 		if href == "" || strings.HasPrefix(href, "http://") || strings.HasPrefix(href, "https://") ||
 			strings.HasPrefix(href, "#") || strings.HasPrefix(href, "mailto:") {
@@ -256,15 +378,6 @@ func cleanMarkdown(input string) string {
 	return strings.TrimSpace(input)
 }
 
-func containsAny(s string, substrs []string) bool {
-	for _, sub := range substrs {
-		if strings.Contains(s, sub) {
-			return true
-		}
-	}
-	return false
-}
-
 // DiagnosticInfo 诊断信息（用于测试和调试）
 type DiagnosticInfo struct {
 	ReadabilityOK    bool
@@ -273,12 +386,18 @@ type DiagnosticInfo struct {
 	StructureTags    map[string]int // 标签名 → 数量
 
 	// 各阶段快照
-	StagePreCleanLen  int    // 预清理后 HTML 长度
-	StageAnchoredLen  int    // 结构锚定后 HTML 长度
+	StagePreCleanLen int    // 预清理后 HTML 长度
+	StageAnchoredLen int    // 结构锚定后 HTML 长度
 	StageExtractSrc  string // 提取来源: "readability" | "heuristic"
 	StageExtractLen  int    // 提取后内容 HTML 长度
 	StageConvertLen  int    // markdown 转换后长度
 	StageFinalLen    int    // 最终 markdown 长度
+
+	PreBlocksInput       int // 保护前 <pre> 数
+	PreBlocksRestored    int // 回填成功数
+	PreBlocksLost        int // 回填失败数
+	TableHeadersPromoted int // 提升表头数
+	TitleInjected        bool
 }
 
 // ProcessHTMLWithDiag 带诊断的 HTML 处理（用于测试）
@@ -286,64 +405,6 @@ func ProcessHTMLWithDiag(ctx context.Context, htmlContent string, baseURL string
 	diag := &DiagnosticInfo{
 		StructureTags: make(map[string]int),
 	}
-
-	// 1. 预清理
-	cleaned := preCleanHTML(htmlContent)
-	diag.StagePreCleanLen = len(cleaned)
-
-	// 2. 结构锚定
-	anchored := anchorStructure(cleaned)
-	diag.StageAnchoredLen = len(anchored)
-
-	// 统计结构标签
-	doc, _ := goquery.NewDocumentFromReader(strings.NewReader(anchored))
-	for _, tag := range []string{"h1", "h2", "h3", "h4", "h5", "h6", "table", "ul", "ol", "pre", "blockquote"} {
-		diag.StructureTags[tag] = doc.Find(tag).Length()
-	}
-
-	// 3. 正文提取
-	var contentHTML string
-	var title string
-
-	parsedURL, err := url.Parse(baseURL)
-	if err == nil && parsedURL.Host != "" {
-		article, rerr := readability.FromReader(strings.NewReader(anchored), parsedURL)
-		if rerr == nil && len(strings.TrimSpace(article.TextContent)) >= 200 {
-			contentHTML = article.Content
-			title = article.Title
-			diag.ReadabilityOK = true
-			diag.ReadabilityTitle = title
-			diag.StageExtractSrc = "readability"
-		}
-	}
-
-	if contentHTML == "" {
-		contentHTML = heuristicExtract(cleaned)
-		diag.StageExtractSrc = "heuristic"
-	}
-	if title == "" {
-		title = extractTitle(htmlContent)
-	}
-	diag.StageExtractLen = len(contentHTML)
-
-	// 4. 链接绝对化
-	contentHTML = absolutizeLinks(contentHTML, baseURL)
-
-	// 5. HTML → Markdown
-	converter := md.NewConverter("", true, &md.Options{EscapeMode: "disabled"})
-	converter.Use(plugin.GitHubFlavored())
-	registerCustomRules(converter)
-
-	markdown, merr := converter.ConvertString(contentHTML)
-	if merr != nil {
-		markdown = extractPlainText(contentHTML)
-	}
-	diag.StageConvertLen = len(markdown)
-
-	markdown = cleanMarkdown(markdown)
-	diag.StageFinalLen = len(markdown)
-
-	diag.ContentLength = len(contentHTML)
-
-	return &HTMLResult{Title: title, Markdown: markdown}, diag, nil
+	result, err := processHTML(ctx, htmlContent, baseURL, diag)
+	return result, diag, err
 }

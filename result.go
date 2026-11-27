@@ -14,7 +14,7 @@ type FetchResult struct {
 	Elapsed     time.Duration `json:"elapsed"`
 
 	// 输出二选一
-	Mode     string `json:"mode"`              // "inline" | "saved_to_file"
+	Mode     string `json:"mode"` // "inline" | "saved_to_file"
 	Markdown string `json:"markdown,omitempty"`
 	FilePath string `json:"file_path,omitempty"`
 
@@ -28,6 +28,15 @@ type FetchResult struct {
 	PageCount int   `json:"page_count,omitempty"` // 文档总页数
 	Pages     []int `json:"pages,omitempty"`      // 实际提取的页码
 
+	// 网页正文元数据与抽取诊断
+	Byline               string     `json:"byline,omitempty"`
+	PublishedTime        *time.Time `json:"published_time,omitempty"`
+	PreBlocksInput       int        `json:"pre_blocks_input,omitempty"`
+	PreBlocksRestored    int        `json:"pre_blocks_restored,omitempty"`
+	PreBlocksLost        int        `json:"pre_blocks_lost,omitempty"`
+	TableHeadersPromoted int        `json:"table_headers_promoted,omitempty"`
+	TitleInjected        bool       `json:"title_injected,omitempty"`
+
 	Error     string `json:"error,omitempty"`
 	ErrorType string `json:"error_type,omitempty"`
 }
@@ -36,9 +45,9 @@ type FetchResult struct {
 type PDFResult struct {
 	SourcePath string `json:"source_path"`
 	Title      string `json:"title"`
-	PageCount  int    `json:"page_count"`        // 文档总页数（不受 Pages/MaxPages 影响）
-	Pages      []int  `json:"pages,omitempty"`   // 实际提取的页码
-	Method     string `json:"method"` // "go-fitz"
+	PageCount  int    `json:"page_count"`      // 文档总页数（不受 Pages/MaxPages 影响）
+	Pages      []int  `json:"pages,omitempty"` // 实际提取的页码
+	Method     string `json:"method"`          // "go-fitz"
 
 	Mode     string `json:"mode"`
 	Markdown string `json:"markdown,omitempty"`

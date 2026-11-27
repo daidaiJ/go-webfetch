@@ -293,12 +293,23 @@ URL
  │
  ▼
 ┌─────────────────────────────────┐
+│ ⑥-0 代码块保护（先于所有清理）    │
+│  提取全部 <pre> 原始 HTML         │
+│  替换为长文本占位符               │
+│  清占位符 div/section 祖先        │
+│  class/id（不依赖具体 class 名）  │
+└───────┬─────────────────────────┘
+        ▼
+┌─────────────────────────────────┐
 │ ⑥-a goquery 预清理              │
 │  移除噪声标签：                   │
 │    header, footer, nav, aside,   │
 │    .sidebar, .ad, .advertisement,│
 │    form, input, button, svg,     │
 │    iframe, embed, object         │
+│  class 按 token 匹配，保留        │
+│  has-sidebar / sidebar-visible   │
+│  等布局名；不删 html/body        │
 │  移除隐藏元素：                   │
 │    [style*="display:none"]       │
 │    [style*="visibility:hidden"]  │
@@ -324,7 +335,11 @@ URL
         ▼
 ┌─────────────────────────────────┐
 │ ⑥-d goquery 后处理               │
+│  回填 <pre> 占位符（丢失计数）     │
+│  正文缺标题时补 H1                │
+│  无 <th> 表格按灰底/粗体提升表头   │
 │  链接绝对化：相对 href → 绝对 URL  │
+│  （跳过 <pre> 内的代码示例）       │
 │  标题提取：og:title > <title> > h1│
 └───────┬─────────────────────────┘
         ▼

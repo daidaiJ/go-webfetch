@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"strings"
+	"time"
 
 	fhttp "github.com/bogdanfinn/fhttp"
 )
@@ -41,6 +42,14 @@ type Output struct {
 	ContType   string
 	PageCount  int   // PDF 内容：文档总页数；非 PDF 为 0
 	Pages      []int // PDF 内容：实际提取的页码
+
+	Byline               string
+	PublishedTime        *time.Time
+	PreBlocksInput       int
+	PreBlocksRestored    int
+	PreBlocksLost        int
+	TableHeadersPromoted int
+	TitleInjected        bool
 }
 
 // ProcessResponse 根据 Content-Type 分派处理
@@ -50,6 +59,7 @@ func ProcessResponse(ctx context.Context, resp *fhttp.Response, baseURL string, 
 	var md string
 	var title string
 	var pdfMeta *PDFParseResult
+	var htmlResult *HTMLResult
 
 	switch {
 	case ct == "text/markdown" || ct == "text/x-markdown":
@@ -75,7 +85,7 @@ func ProcessResponse(ctx context.Context, resp *fhttp.Response, baseURL string, 
 		if err != nil {
 			return nil, fmt.Errorf("read html body: %w", err)
 		}
-		htmlResult, err := ProcessHTML(ctx, string(body), baseURL)
+		htmlResult, err = ProcessHTML(ctx, string(body), baseURL)
 		if err != nil {
 			return nil, fmt.Errorf("process html: %w", err)
 		}
@@ -115,6 +125,15 @@ func ProcessResponse(ctx context.Context, resp *fhttp.Response, baseURL string, 
 	}
 
 	out := buildOutput(md, title, resp.StatusCode, ct, opts)
+	if htmlResult != nil {
+		out.Byline = htmlResult.Byline
+		out.PublishedTime = htmlResult.PublishedTime
+		out.PreBlocksInput = htmlResult.PreBlocksInput
+		out.PreBlocksRestored = htmlResult.PreBlocksRestored
+		out.PreBlocksLost = htmlResult.PreBlocksLost
+		out.TableHeadersPromoted = htmlResult.TableHeadersPromoted
+		out.TitleInjected = htmlResult.TitleInjected
+	}
 	if pdfMeta != nil {
 		out.PageCount = pdfMeta.PageCount
 		out.Pages = pdfMeta.Pages

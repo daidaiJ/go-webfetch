@@ -1,9 +1,19 @@
 # go-webfetch 反反爬改进记录
 
-> 最后更新: 2026-07-19
+> 最后更新: 2026-11-27
 > 版本: v0.2.0（TLS 指纹伪装 + 重试 + 系统代理）
 
 ## 已修复问题
+
+### ✅ 代码块保留与正文元数据（2026-11-27）
+
+**改动**: `parse/html.go`、`parse/protect.go`
+
+- 在任何清理前提取 `<pre>` 原始 HTML，替换为长文本占位符；清掉占位符 `div`/`section` 祖先的 `class`/`id`，避免 readability 的 class 权重误删。
+- `preCleanHTML` 不再删除 `html`/`body`；噪声 class 改为 token 匹配，`has-sidebar`、`sidebar-visible`、`grid-cols-sidebar-content`、`vp-adaptive-theme` 等布局名不会再误删正文。含代码占位符的容器跳过噪声清理。
+- 回填占位符后补 H1、提升无 `<th>` 表格的表头；`HTMLResult`/`Output`/`FetchResult` 暴露 `Byline`、`PublishedTime` 和 `PreBlocksInput/Restored/Lost` 等计数。
+- 覆盖 AWS `code-toolbar`、VitePress `has-sidebar`、React `grid-cols-sidebar-content`、MDN `sidebars`、Rust Book `sidebar-visible`、Docusaurus `thin-scrollbar` 等形状。
+- 已知边界：隐藏 tab 面板里的重复代码块仍可能被 readability 丢弃，通过 `PreBlocksLost` 计数暴露，不再静默丢失。
 
 ### ✅ P0：TLS 指纹伪装（已修复）
 
