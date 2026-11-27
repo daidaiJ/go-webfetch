@@ -414,7 +414,7 @@ func stripSiteNameSuffix(title, siteName string) string {
 }
 
 func startsWithTitleSeparator(s string) bool {
-	for _, sep := range []string{"|", "-", "–", "—", "·", "_", "::", "»"} {
+	for _, sep := range []string{"|", "-", "–", "—", "·", "_", "::", "»", "«"} {
 		if strings.HasPrefix(s, sep) {
 			return true
 		}
