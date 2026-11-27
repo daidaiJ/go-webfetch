@@ -1,0 +1,783 @@
+<!DOCTYPE html><html><head><meta charset="utf-8">
+<title>httpx: A Small, Fluent HTTP Client for Go That Stays Close to 'net/http' - DEV Community</title>
+<meta property="og:title" name="" content="httpx: A Small, Fluent HTTP Client for Go That Stays Close to 'net/http'">
+<meta property="og:site_name" name="" content="DEV Community">
+<meta property="" name="description" content="A lightweight, fluent Go HTTP client built on net/http. Zero dependencies, typed JSON, safe retries, and a simple developer-friendly API. Tagged with go, rest, httpx, client.">
+</head><body>
+<!-- source: https://dev.to/thedevsaddam/httpx-a-small-fluent-http-client-for-go-without-the-extra-dependencies-1cbp | captured: 2026-11-27 | selector: #article-body -->
+<html><head></head><body><div class="crayons-article__body text-styles spec__body" data-article-id="5124768" id="article-body">
+                <p>Go&#39;s standard <code>net/http</code> package is excellent. It&#39;s mature, reliable, performant, and provides almost everything you need to build HTTP clients.</p>
+
+<p>But there is one thing I&#39;ve always found myself writing repeatedly: boilerplate.</p>
+
+<p>Creating requests, attaching headers, configuring authentication, handling response status codes, decoding JSON, closing response bodies, managing timeouts, and implementing retries — these are common tasks in almost every backend application.</p>
+
+<p>I wanted something that would make these operations simpler without introducing another heavy abstraction or a collection of third-party dependencies.</p>
+
+<p>That&#39;s why I built <strong><a href="https://github.com/thedevsaddam/httpx" target="_blank" rel="noopener noreferrer">httpx</a></strong> — a small, fluent HTTP client for Go, built directly on top of the standard library.</p>
+
+<h2>
+  <a name="why-another-http-client" href="#why-another-http-client">
+  </a>
+  Why Another HTTP Client?
+</h2>
+
+<p>Go already has a powerful HTTP client, so why build another one?</p>
+
+<p>The answer isn&#39;t that <code>net/http</code> is missing something. It&#39;s that everyday HTTP operations often require repetitive code.</p>
+
+<p>Consider a simple GET request using the standard library:<br/>
+</p>
+
+<div class="highlight js-code-highlight">
+<pre class="highlight go"><code><span class="n">req</span><span class="p">,</span> <span class="n">err</span> <span class="o">:=</span> <span class="n">http</span><span class="p">.</span><span class="nc">NewRequestWithContext</span><span class="p">(</span>
+    <span class="n">ctx</span><span class="p">,</span>
+    <span class="n">http</span><span class="p">.</span><span class="nc">MethodGet</span><span class="p">,</span>
+    <span class="s2">&#34;https://api.example.com/v1/users/123&#34;</span><span class="p">,</span>
+    <span class="kc">nil</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="k">if</span> <span class="n">err</span> <span class="o">!=</span> <span class="kc">nil</span> <span class="p">{</span>
+    <span class="k">return</span> <span class="kc">nil</span><span class="p">,</span> <span class="n">err</span>
+<span class="p">}</span>
+
+<span class="n">req</span><span class="p">.</span><span class="nc">Header</span><span class="p">.</span><span class="nc">Set</span><span class="p">(</span><span class="s2">&#34;Accept&#34;</span><span class="p">,</span> <span class="s2">&#34;application/json&#34;</span><span class="p">)</span>
+<span class="n">req</span><span class="p">.</span><span class="nc">Header</span><span class="p">.</span><span class="nc">Set</span><span class="p">(</span><span class="s2">&#34;Authorization&#34;</span><span class="p">,</span> <span class="s2">&#34;Bearer &#34;</span><span class="o">+</span><span class="n">token</span><span class="p">)</span>
+
+<span class="n">resp</span><span class="p">,</span> <span class="n">err</span> <span class="o">:=</span> <span class="n">http</span><span class="p">.</span><span class="nc">DefaultClient</span><span class="p">.</span><span class="nc">Do</span><span class="p">(</span><span class="n">req</span><span class="p">)</span>
+<span class="k">if</span> <span class="n">err</span> <span class="o">!=</span> <span class="kc">nil</span> <span class="p">{</span>
+    <span class="k">return</span> <span class="kc">nil</span><span class="p">,</span> <span class="n">err</span>
+<span class="p">}</span>
+<span class="k">defer</span> <span class="n">resp</span><span class="p">.</span><span class="nc">Body</span><span class="p">.</span><span class="nc">Close</span><span class="p">(</span><span class="p">)</span>
+
+<span class="k">if</span> <span class="n">resp</span><span class="p">.</span><span class="nc">StatusCode</span> <span class="o">&lt;</span> <span class="mi">200</span> <span class="o">||</span> <span class="n">resp</span><span class="p">.</span><span class="nc">StatusCode</span> <span class="o">&gt;</span> <span class="mi">299</span> <span class="p">{</span>
+    <span class="n">body</span><span class="p">,</span> <span class="n">_</span> <span class="o">:=</span> <span class="n">io</span><span class="p">.</span><span class="nc">ReadAll</span><span class="p">(</span>
+        <span class="n">io</span><span class="p">.</span><span class="nc">LimitReader</span><span class="p">(</span><span class="n">resp</span><span class="p">.</span><span class="nc">Body</span><span class="p">,</span> <span class="mi">1024</span><span class="p">)</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="k">return</span> <span class="kc">nil</span><span class="p">,</span> <span class="n">fmt</span><span class="p">.</span><span class="nc">Errorf</span><span class="p">(</span>
+        <span class="s2">&#34;unexpected status %d: %s&#34;</span><span class="p">,</span>
+        <span class="n">resp</span><span class="p">.</span><span class="nc">StatusCode</span><span class="p">,</span>
+        <span class="n">body</span><span class="p">,</span>
+    <span class="p">)</span>
+<span class="p">}</span>
+
+<span class="kd">var</span> <span class="n">user</span> <span class="nc">User</span>
+<span class="k">if</span> <span class="n">err</span> <span class="o">:=</span> <span class="n">json</span><span class="p">.</span><span class="nc">NewDecoder</span><span class="p">(</span>
+    <span class="n">io</span><span class="p">.</span><span class="nc">LimitReader</span><span class="p">(</span><span class="n">resp</span><span class="p">.</span><span class="nc">Body</span><span class="p">,</span> <span class="mi">10</span><span class="o">&lt;&lt;</span><span class="mi">20</span><span class="p">)</span><span class="p">,</span>
+<span class="p">)</span><span class="p">.</span><span class="nc">Decode</span><span class="p">(</span><span class="o">&amp;</span><span class="n">user</span><span class="p">)</span><span class="p">;</span> <span class="n">err</span> <span class="o">!=</span> <span class="kc">nil</span> <span class="p">{</span>
+    <span class="k">return</span> <span class="kc">nil</span><span class="p">,</span> <span class="n">err</span>
+<span class="p">}</span>
+
+<span class="k">return</span> <span class="o">&amp;</span><span class="n">user</span><span class="p">,</span> <span class="kc">nil</span>
+</code></pre>
+<div class="highlight__panel js-actions-panel">
+<div class="highlight__panel-action js-fullscreen-code-action">
+    <svg xmlns="http://www.w3.org/2000/svg" width="20px" height="20px" viewBox="0 0 24 24" class="highlight-action crayons-icon highlight-action--fullscreen-on"><title>Enter fullscreen mode</title>
+    <path d="M16 3h6v6h-2V5h-4V3zM2 3h6v2H4v4H2V3zm18 16v-4h2v6h-6v-2h4zM4 19h4v2H2v-6h2v4z"></path>
+</svg>
+
+    <svg xmlns="http://www.w3.org/2000/svg" width="20px" height="20px" viewBox="0 0 24 24" class="highlight-action crayons-icon highlight-action--fullscreen-off"><title>Exit fullscreen mode</title>
+    <path d="M18 7h4v2h-6V3h2v4zM8 9H2V7h4V3h2v6zm10 8v4h-2v-6h6v2h-4zM8 15v6H6v-4H2v-2h6z"></path>
+</svg>
+
+</div>
+</div>
+</div>
+
+
+
+<p>Nothing is wrong with this code. In fact, this is exactly how Go encourages us to work.</p>
+
+<p>However, when you repeat this pattern across dozens of services and integrations, you end up maintaining a lot of similar code.</p>
+
+<p>Now, here&#39;s the same operation using <code>httpx</code>:<br/>
+</p>
+
+<div class="highlight js-code-highlight">
+<pre class="highlight go"><code><span class="n">client</span> <span class="o">:=</span> <span class="n">httpx</span><span class="p">.</span><span class="nc">New</span><span class="p">(</span>
+    <span class="n">httpx</span><span class="p">.</span><span class="nc">WithBaseURL</span><span class="p">(</span><span class="s2">&#34;https://api.example.com/v1&#34;</span><span class="p">)</span><span class="p">,</span>
+    <span class="n">httpx</span><span class="p">.</span><span class="nc">WithAuth</span><span class="p">(</span><span class="n">httpx</span><span class="p">.</span><span class="nc">NewBearerAuth</span><span class="p">(</span><span class="n">token</span><span class="p">)</span><span class="p">)</span><span class="p">,</span>
+    <span class="n">httpx</span><span class="p">.</span><span class="nc">WithRetryPolicy</span><span class="p">(</span><span class="n">httpx</span><span class="p">.</span><span class="nc">StandardRetryPolicy</span><span class="p">(</span><span class="p">)</span><span class="p">)</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="n">user</span><span class="p">,</span> <span class="n">err</span> <span class="o">:=</span> <span class="n">httpx</span><span class="p">.</span><span class="nc">ToJSON</span><span class="p">[</span><span class="nc">User</span><span class="p">]</span><span class="p">(</span>
+    <span class="n">client</span><span class="p">.</span><span class="no">GET</span><span class="p">(</span><span class="s2">&#34;/users/123&#34;</span><span class="p">)</span><span class="p">.</span><span class="nc">Do</span><span class="p">(</span><span class="n">ctx</span><span class="p">)</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="k">if</span> <span class="n">err</span> <span class="o">!=</span> <span class="kc">nil</span> <span class="p">{</span>
+    <span class="k">return</span> <span class="kc">nil</span><span class="p">,</span> <span class="n">err</span>
+<span class="p">}</span>
+
+<span class="k">return</span> <span class="o">&amp;</span><span class="n">user</span><span class="p">,</span> <span class="kc">nil</span>
+</code></pre>
+<div class="highlight__panel js-actions-panel">
+<div class="highlight__panel-action js-fullscreen-code-action">
+    <svg xmlns="http://www.w3.org/2000/svg" width="20px" height="20px" viewBox="0 0 24 24" class="highlight-action crayons-icon highlight-action--fullscreen-on"><title>Enter fullscreen mode</title>
+    <path d="M16 3h6v6h-2V5h-4V3zM2 3h6v2H4v4H2V3zm18 16v-4h2v6h-6v-2h4zM4 19h4v2H2v-6h2v4z"></path>
+</svg>
+
+    <svg xmlns="http://www.w3.org/2000/svg" width="20px" height="20px" viewBox="0 0 24 24" class="highlight-action crayons-icon highlight-action--fullscreen-off"><title>Exit fullscreen mode</title>
+    <path d="M18 7h4v2h-6V3h2v4zM8 9H2V7h4V3h2v6zm10 8v4h-2v-6h6v2h-4zM8 15v6H6v-4H2v-2h6z"></path>
+</svg>
+
+</div>
+</div>
+</div>
+
+
+
+<p>That&#39;s the idea behind httpx: less repetitive code, a straightforward API, and the flexibility of Go&#39;s standard HTTP implementation underneath.</p>
+
+<h2>
+  <a name="what-is-httpx" href="#what-is-httpx">
+  </a>
+  What Is httpx?
+</h2>
+
+<p><a href="https://github.com/thedevsaddam/httpx" target="_blank" rel="noopener noreferrer">httpx</a> is a lightweight, fluent HTTP client for Go.</p>
+
+<p>It is designed to simplify common HTTP operations while keeping the underlying implementation close to <code>net/http</code>.</p>
+
+<p>Some of its core principles are:</p>
+
+<ul>
+<li>
+<strong>Simplicity:</strong> A fluent API that&#39;s easy to read and understand.</li>
+<li>
+<strong>Zero dependencies:</strong> Built using Go&#39;s standard library.</li>
+<li>
+<strong>Type safety:</strong> Generic JSON response decoding.</li>
+<li>
+<strong>Control:</strong> Configurable timeouts, connection pooling, authentication, and retries.</li>
+<li>
+<strong>Observability:</strong> Request hooks, structured logging, and HTTP tracing.</li>
+<li>
+<strong>Flexibility:</strong> Support for custom <code>http.Client</code> and <code>http.Transport</code> implementations.</li>
+</ul>
+
+<p>Let&#39;s look at some of the features.</p>
+
+<h2>
+  <a name="1-fluent-request-building" href="#1-fluent-request-building">
+  </a>
+  1. Fluent Request Building
+</h2>
+
+<p>The fluent API is one of the main reasons I built this package.</p>
+
+<p>Instead of manually constructing every request, you can chain operations together.<br/>
+</p>
+
+<div class="highlight js-code-highlight">
+<pre class="highlight go"><code><span class="n">resp</span><span class="p">,</span> <span class="n">err</span> <span class="o">:=</span> <span class="n">client</span><span class="p">.</span><span class="no">GET</span><span class="p">(</span><span class="s2">&#34;/users&#34;</span><span class="p">)</span><span class="p">.</span>
+    <span class="nc">QueryParam</span><span class="p">(</span><span class="s2">&#34;status&#34;</span><span class="p">,</span> <span class="s2">&#34;active&#34;</span><span class="p">)</span><span class="p">.</span>
+    <span class="nc">QueryParam</span><span class="p">(</span><span class="s2">&#34;limit&#34;</span><span class="p">,</span> <span class="s2">&#34;20&#34;</span><span class="p">)</span><span class="p">.</span>
+    <span class="nc">Header</span><span class="p">(</span><span class="s2">&#34;Accept&#34;</span><span class="p">,</span> <span class="s2">&#34;application/json&#34;</span><span class="p">)</span><span class="p">.</span>
+    <span class="nc">Do</span><span class="p">(</span><span class="n">ctx</span><span class="p">)</span>
+
+<span class="k">if</span> <span class="n">err</span> <span class="o">!=</span> <span class="kc">nil</span> <span class="p">{</span>
+    <span class="k">return</span> <span class="n">err</span>
+<span class="p">}</span>
+<span class="k">defer</span> <span class="n">resp</span><span class="p">.</span><span class="nc">Close</span><span class="p">(</span><span class="p">)</span>
+
+<span class="k">if</span> <span class="o">!</span><span class="n">resp</span><span class="p">.</span><span class="nc">IsSuccess</span><span class="p">(</span><span class="p">)</span> <span class="p">{</span>
+    <span class="k">return</span> <span class="n">fmt</span><span class="p">.</span><span class="nc">Errorf</span><span class="p">(</span><span class="s2">&#34;request failed: %s&#34;</span><span class="p">,</span> <span class="n">resp</span><span class="p">.</span><span class="nc">Status</span><span class="p">)</span>
+<span class="p">}</span>
+</code></pre>
+<div class="highlight__panel js-actions-panel">
+<div class="highlight__panel-action js-fullscreen-code-action">
+    <svg xmlns="http://www.w3.org/2000/svg" width="20px" height="20px" viewBox="0 0 24 24" class="highlight-action crayons-icon highlight-action--fullscreen-on"><title>Enter fullscreen mode</title>
+    <path d="M16 3h6v6h-2V5h-4V3zM2 3h6v2H4v4H2V3zm18 16v-4h2v6h-6v-2h4zM4 19h4v2H2v-6h2v4z"></path>
+</svg>
+
+    <svg xmlns="http://www.w3.org/2000/svg" width="20px" height="20px" viewBox="0 0 24 24" class="highlight-action crayons-icon highlight-action--fullscreen-off"><title>Exit fullscreen mode</title>
+    <path d="M18 7h4v2h-6V3h2v4zM8 9H2V7h4V3h2v6zm10 8v4h-2v-6h6v2h-4zM8 15v6H6v-4H2v-2h6z"></path>
+</svg>
+
+</div>
+</div>
+</div>
+
+
+
+<p>It supports the common HTTP methods:</p>
+
+<ul>
+<li>GET</li>
+<li>POST</li>
+<li>PUT</li>
+<li>PATCH</li>
+<li>DELETE</li>
+<li>HEAD</li>
+<li>OPTIONS</li>
+<li>QUERY</li>
+</ul>
+
+<p>The goal is to make request construction readable without hiding what&#39;s actually happening.</p>
+
+<h2>
+  <a name="2-generic-json-response-decoding" href="#2-generic-json-response-decoding">
+  </a>
+  2. Generic JSON Response Decoding
+</h2>
+
+<p>Go generics make working with JSON responses much cleaner.</p>
+
+<p>With httpx, you can decode a response directly into a type using <code>ToJSON[T]</code>.<br/>
+</p>
+
+<div class="highlight js-code-highlight">
+<pre class="highlight go"><code><span class="k">type</span> <span class="nc">Todo</span> <span class="k">struct</span> <span class="p">{</span>
+    <span class="no">ID</span>        <span class="kt">int</span>    <span class="sb">`json:&#34;id&#34;`</span>
+    <span class="nc">Title</span>     <span class="kt">string</span> <span class="sb">`json:&#34;title&#34;`</span>
+    <span class="nc">Completed</span> <span class="kt">bool</span>   <span class="sb">`json:&#34;completed&#34;`</span>
+<span class="p">}</span>
+
+<span class="n">todo</span><span class="p">,</span> <span class="n">err</span> <span class="o">:=</span> <span class="n">httpx</span><span class="p">.</span><span class="nc">ToJSON</span><span class="p">[</span><span class="nc">Todo</span><span class="p">]</span><span class="p">(</span>
+    <span class="n">client</span><span class="p">.</span><span class="no">GET</span><span class="p">(</span><span class="s2">&#34;/todos/1&#34;</span><span class="p">)</span><span class="p">.</span><span class="nc">Do</span><span class="p">(</span><span class="n">ctx</span><span class="p">)</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="k">if</span> <span class="n">err</span> <span class="o">!=</span> <span class="kc">nil</span> <span class="p">{</span>
+    <span class="k">return</span> <span class="n">err</span>
+<span class="p">}</span>
+
+<span class="n">fmt</span><span class="p">.</span><span class="nc">Println</span><span class="p">(</span><span class="n">todo</span><span class="p">.</span><span class="nc">Title</span><span class="p">)</span>
+</code></pre>
+<div class="highlight__panel js-actions-panel">
+<div class="highlight__panel-action js-fullscreen-code-action">
+    <svg xmlns="http://www.w3.org/2000/svg" width="20px" height="20px" viewBox="0 0 24 24" class="highlight-action crayons-icon highlight-action--fullscreen-on"><title>Enter fullscreen mode</title>
+    <path d="M16 3h6v6h-2V5h-4V3zM2 3h6v2H4v4H2V3zm18 16v-4h2v6h-6v-2h4zM4 19h4v2H2v-6h2v4z"></path>
+</svg>
+
+    <svg xmlns="http://www.w3.org/2000/svg" width="20px" height="20px" viewBox="0 0 24 24" class="highlight-action crayons-icon highlight-action--fullscreen-off"><title>Exit fullscreen mode</title>
+    <path d="M18 7h4v2h-6V3h2v4zM8 9H2V7h4V3h2v6zm10 8v4h-2v-6h6v2h-4zM8 15v6H6v-4H2v-2h6z"></path>
+</svg>
+
+</div>
+</div>
+</div>
+
+
+
+<p>No need to manually create a JSON decoder or remember to close the response body.</p>
+
+<p><code>ToJSON[T]</code> handles successful response decoding and closes the response body automatically.</p>
+
+<p>It also handles non-2xx responses through a typed <code>HTTPError</code>.</p>
+
+<p>This keeps the calling code focused on application logic rather than HTTP response plumbing.</p>
+
+<h2>
+  <a name="3-builtin-authentication" href="#3-builtin-authentication">
+  </a>
+  3. Built-in Authentication
+</h2>
+
+<p>Authentication is another common requirement when integrating external services.</p>
+
+<p>httpx supports several authentication mechanisms:</p>
+
+<ul>
+<li>Bearer token authentication</li>
+<li>Basic authentication</li>
+<li>API key authentication through headers</li>
+<li>API key authentication through query parameters</li>
+</ul>
+
+<p>For example:<br/>
+</p>
+
+<div class="highlight js-code-highlight">
+<pre class="highlight go"><code><span class="n">client</span> <span class="o">:=</span> <span class="n">httpx</span><span class="p">.</span><span class="nc">New</span><span class="p">(</span>
+    <span class="n">httpx</span><span class="p">.</span><span class="nc">WithBaseURL</span><span class="p">(</span><span class="s2">&#34;https://api.example.com&#34;</span><span class="p">)</span><span class="p">,</span>
+    <span class="n">httpx</span><span class="p">.</span><span class="nc">WithAuth</span><span class="p">(</span>
+        <span class="n">httpx</span><span class="p">.</span><span class="nc">NewBearerAuth</span><span class="p">(</span><span class="s2">&#34;your-access-token&#34;</span><span class="p">)</span><span class="p">,</span>
+    <span class="p">)</span><span class="p">,</span>
+<span class="p">)</span>
+</code></pre>
+<div class="highlight__panel js-actions-panel">
+<div class="highlight__panel-action js-fullscreen-code-action">
+    <svg xmlns="http://www.w3.org/2000/svg" width="20px" height="20px" viewBox="0 0 24 24" class="highlight-action crayons-icon highlight-action--fullscreen-on"><title>Enter fullscreen mode</title>
+    <path d="M16 3h6v6h-2V5h-4V3zM2 3h6v2H4v4H2V3zm18 16v-4h2v6h-6v-2h4zM4 19h4v2H2v-6h2v4z"></path>
+</svg>
+
+    <svg xmlns="http://www.w3.org/2000/svg" width="20px" height="20px" viewBox="0 0 24 24" class="highlight-action crayons-icon highlight-action--fullscreen-off"><title>Exit fullscreen mode</title>
+    <path d="M18 7h4v2h-6V3h2v4zM8 9H2V7h4V3h2v6zm10 8v4h-2v-6h6v2h-4zM8 15v6H6v-4H2v-2h6z"></path>
+</svg>
+
+</div>
+</div>
+</div>
+
+
+
+<p>You can also override authentication at the request level when necessary.</p>
+
+<h2>
+  <a name="4-configurable-connection-pooling" href="#4-configurable-connection-pooling">
+  </a>
+  4. Configurable Connection Pooling
+</h2>
+
+<p>HTTP connection management matters, especially in backend applications that communicate with multiple external services.</p>
+
+<p>Go&#39;s <code>http.Transport</code> already provides connection pooling, but configuring it appropriately is important.</p>
+
+<p>httpx provides a <code>PoolConfig</code> option to configure connection-related settings.<br/>
+</p>
+
+<div class="highlight js-code-highlight">
+<pre class="highlight go"><code><span class="n">client</span> <span class="o">:=</span> <span class="n">httpx</span><span class="p">.</span><span class="nc">New</span><span class="p">(</span>
+    <span class="n">httpx</span><span class="p">.</span><span class="nc">WithPoolConfig</span><span class="p">(</span><span class="n">httpx</span><span class="p">.</span><span class="nc">PoolConfig</span><span class="p">{</span>
+        <span class="nc">MaxIdleConns</span><span class="p">:</span>           <span class="mi">100</span><span class="p">,</span>
+        <span class="nc">MaxIdleConnsPerHost</span><span class="p">:</span>    <span class="mi">20</span><span class="p">,</span>
+        <span class="nc">MaxConnsPerHost</span><span class="p">:</span>        <span class="mi">50</span><span class="p">,</span>
+        <span class="nc">IdleConnTimeout</span><span class="p">:</span>        <span class="mi">90</span> <span class="o">*</span> <span class="n">time</span><span class="p">.</span><span class="nc">Second</span><span class="p">,</span>
+        <span class="nc">TLSHandshakeTimeout</span><span class="p">:</span>    <span class="mi">10</span> <span class="o">*</span> <span class="n">time</span><span class="p">.</span><span class="nc">Second</span><span class="p">,</span>
+        <span class="nc">ResponseHeaderTimeout</span><span class="p">:</span>  <span class="mi">5</span> <span class="o">*</span> <span class="n">time</span><span class="p">.</span><span class="nc">Second</span><span class="p">,</span>
+    <span class="p">}</span><span class="p">)</span><span class="p">,</span>
+<span class="p">)</span>
+</code></pre>
+<div class="highlight__panel js-actions-panel">
+<div class="highlight__panel-action js-fullscreen-code-action">
+    <svg xmlns="http://www.w3.org/2000/svg" width="20px" height="20px" viewBox="0 0 24 24" class="highlight-action crayons-icon highlight-action--fullscreen-on"><title>Enter fullscreen mode</title>
+    <path d="M16 3h6v6h-2V5h-4V3zM2 3h6v2H4v4H2V3zm18 16v-4h2v6h-6v-2h4zM4 19h4v2H2v-6h2v4z"></path>
+</svg>
+
+    <svg xmlns="http://www.w3.org/2000/svg" width="20px" height="20px" viewBox="0 0 24 24" class="highlight-action crayons-icon highlight-action--fullscreen-off"><title>Exit fullscreen mode</title>
+    <path d="M18 7h4v2h-6V3h2v4zM8 9H2V7h4V3h2v6zm10 8v4h-2v-6h6v2h-4zM8 15v6H6v-4H2v-2h6z"></path>
+</svg>
+
+</div>
+</div>
+</div>
+
+
+
+<p>You can also configure request timeouts independently.<br/>
+</p>
+
+<div class="highlight js-code-highlight">
+<pre class="highlight go"><code><span class="n">client</span> <span class="o">:=</span> <span class="n">httpx</span><span class="p">.</span><span class="nc">New</span><span class="p">(</span>
+    <span class="n">httpx</span><span class="p">.</span><span class="nc">WithTimeout</span><span class="p">(</span><span class="mi">10</span> <span class="o">*</span> <span class="n">time</span><span class="p">.</span><span class="nc">Second</span><span class="p">)</span><span class="p">,</span>
+<span class="p">)</span>
+</code></pre>
+<div class="highlight__panel js-actions-panel">
+<div class="highlight__panel-action js-fullscreen-code-action">
+    <svg xmlns="http://www.w3.org/2000/svg" width="20px" height="20px" viewBox="0 0 24 24" class="highlight-action crayons-icon highlight-action--fullscreen-on"><title>Enter fullscreen mode</title>
+    <path d="M16 3h6v6h-2V5h-4V3zM2 3h6v2H4v4H2V3zm18 16v-4h2v6h-6v-2h4zM4 19h4v2H2v-6h2v4z"></path>
+</svg>
+
+    <svg xmlns="http://www.w3.org/2000/svg" width="20px" height="20px" viewBox="0 0 24 24" class="highlight-action crayons-icon highlight-action--fullscreen-off"><title>Exit fullscreen mode</title>
+    <path d="M18 7h4v2h-6V3h2v4zM8 9H2V7h4V3h2v6zm10 8v4h-2v-6h6v2h-4zM8 15v6H6v-4H2v-2h6z"></path>
+</svg>
+
+</div>
+</div>
+</div>
+
+
+
+<p>The default timeout is 30 seconds.</p>
+
+<p>For applications with custom networking requirements, you can provide your own <code>http.Client</code> or <code>http.Transport</code>.</p>
+
+<h2>
+  <a name="5-retry-mechanism-with-safe-defaults" href="#5-retry-mechanism-with-safe-defaults">
+  </a>
+  5. Retry Mechanism With Safe Defaults
+</h2>
+
+<p>Network failures happen.</p>
+
+<p>An upstream service might temporarily become unavailable, return a rate-limit response, or experience a gateway timeout.</p>
+
+<p>Retries can help, but implementing them carelessly can introduce serious problems.</p>
+
+<p>For example, automatically retrying a POST request that creates an order could create duplicate orders.</p>
+
+<p>That&#39;s why retries in httpx are opt-in.</p>
+
+<p>You can enable the standard retry policy:<br/>
+</p>
+
+<div class="highlight js-code-highlight">
+<pre class="highlight go"><code><span class="n">client</span> <span class="o">:=</span> <span class="n">httpx</span><span class="p">.</span><span class="nc">New</span><span class="p">(</span>
+    <span class="n">httpx</span><span class="p">.</span><span class="nc">WithRetryPolicy</span><span class="p">(</span>
+        <span class="n">httpx</span><span class="p">.</span><span class="nc">StandardRetryPolicy</span><span class="p">(</span><span class="p">)</span><span class="p">,</span>
+    <span class="p">)</span><span class="p">,</span>
+<span class="p">)</span>
+</code></pre>
+<div class="highlight__panel js-actions-panel">
+<div class="highlight__panel-action js-fullscreen-code-action">
+    <svg xmlns="http://www.w3.org/2000/svg" width="20px" height="20px" viewBox="0 0 24 24" class="highlight-action crayons-icon highlight-action--fullscreen-on"><title>Enter fullscreen mode</title>
+    <path d="M16 3h6v6h-2V5h-4V3zM2 3h6v2H4v4H2V3zm18 16v-4h2v6h-6v-2h4zM4 19h4v2H2v-6h2v4z"></path>
+</svg>
+
+    <svg xmlns="http://www.w3.org/2000/svg" width="20px" height="20px" viewBox="0 0 24 24" class="highlight-action crayons-icon highlight-action--fullscreen-off"><title>Exit fullscreen mode</title>
+    <path d="M18 7h4v2h-6V3h2v4zM8 9H2V7h4V3h2v6zm10 8v4h-2v-6h6v2h-4zM8 15v6H6v-4H2v-2h6z"></path>
+</svg>
+
+</div>
+</div>
+</div>
+
+
+
+<p>The standard policy provides:</p>
+
+<ul>
+<li>Three total attempts, including the initial request.</li>
+<li>Retries for network errors.</li>
+<li>Retries for HTTP 429, 502, 503, and 504.</li>
+<li>Capped exponential backoff.</li>
+</ul>
+
+<p>By default, retries are restricted to supported idempotent HTTP methods and replayable request bodies.</p>
+
+<p>If you explicitly want to retry a POST request, you can opt in:<br/>
+</p>
+
+<div class="highlight js-code-highlight">
+<pre class="highlight go"><code><span class="n">resp</span><span class="p">,</span> <span class="n">err</span> <span class="o">:=</span> <span class="n">client</span><span class="p">.</span><span class="no">POST</span><span class="p">(</span><span class="s2">&#34;/orders&#34;</span><span class="p">)</span><span class="p">.</span>
+    <span class="nc">IdempotencyKey</span><span class="p">(</span><span class="s2">&#34;order-12345&#34;</span><span class="p">)</span><span class="p">.</span>
+    <span class="no">JSON</span><span class="p">(</span><span class="n">payload</span><span class="p">)</span><span class="p">.</span>
+    <span class="nc">Retryable</span><span class="p">(</span><span class="p">)</span><span class="p">.</span>
+    <span class="nc">Do</span><span class="p">(</span><span class="n">ctx</span><span class="p">)</span>
+</code></pre>
+<div class="highlight__panel js-actions-panel">
+<div class="highlight__panel-action js-fullscreen-code-action">
+    <svg xmlns="http://www.w3.org/2000/svg" width="20px" height="20px" viewBox="0 0 24 24" class="highlight-action crayons-icon highlight-action--fullscreen-on"><title>Enter fullscreen mode</title>
+    <path d="M16 3h6v6h-2V5h-4V3zM2 3h6v2H4v4H2V3zm18 16v-4h2v6h-6v-2h4zM4 19h4v2H2v-6h2v4z"></path>
+</svg>
+
+    <svg xmlns="http://www.w3.org/2000/svg" width="20px" height="20px" viewBox="0 0 24 24" class="highlight-action crayons-icon highlight-action--fullscreen-off"><title>Exit fullscreen mode</title>
+    <path d="M18 7h4v2h-6V3h2v4zM8 9H2V7h4V3h2v6zm10 8v4h-2v-6h6v2h-4zM8 15v6H6v-4H2v-2h6z"></path>
+</svg>
+
+</div>
+</div>
+</div>
+
+
+
+<p>For operations with side effects, always prefer server-supported idempotency keys.</p>
+
+<p>The client can retry requests, but it cannot independently guarantee that an operation won&#39;t be executed twice.</p>
+
+<h2>
+  <a name="6-request-and-response-hooks" href="#6-request-and-response-hooks">
+  </a>
+  6. Request and Response Hooks
+</h2>
+
+<p>Observability is important in distributed systems.</p>
+
+<p>When an application communicates with multiple services, understanding what happened during an HTTP request can save significant debugging time.</p>
+
+<p>httpx provides request and response hooks that allow you to integrate custom instrumentation.</p>
+
+<p>You can use them for:</p>
+
+<ul>
+<li>Request and response logging.</li>
+<li>Metrics collection.</li>
+<li>Custom monitoring.</li>
+<li>Request instrumentation.</li>
+<li>Integration with existing observability systems.</li>
+</ul>
+
+<p>It also provides logger and tracer integration points.</p>
+
+<p>The intention is to make observability possible without forcing a particular logging or tracing implementation on users.</p>
+
+<h2>
+  <a name="7-http-tracing-and-diagnostics" href="#7-http-tracing-and-diagnostics">
+  </a>
+  7. HTTP Tracing and Diagnostics
+</h2>
+
+<p>Sometimes an HTTP request is slow, but knowing that it took five seconds isn&#39;t enough.</p>
+
+<p>You want to understand where those five seconds went.</p>
+
+<p>Was it DNS resolution? TCP connection establishment? TLS negotiation? Waiting for response headers?</p>
+
+<p>httpx uses Go&#39;s <code>net/http/httptrace</code> capabilities to provide request-level timing information.</p>
+
+<p>This makes it easier to investigate network latency and understand the behavior of upstream services.</p>
+
+<h2>
+  <a name="8-streaming-large-responses" href="#8-streaming-large-responses">
+  </a>
+  8. Streaming Large Responses
+</h2>
+
+<p>Not every HTTP response should be loaded entirely into memory.</p>
+
+<p>Consider downloading a large archive or exporting a report.</p>
+
+<p>Reading the entire response into a byte slice can unnecessarily increase memory consumption.</p>
+
+<p>httpx provides <code>Response.CopyTo</code> to stream response data directly into an <code>io.Writer</code>.<br/>
+</p>
+
+<div class="highlight js-code-highlight">
+<pre class="highlight go"><code><span class="n">resp</span><span class="p">,</span> <span class="n">err</span> <span class="o">:=</span> <span class="n">client</span><span class="p">.</span><span class="no">GET</span><span class="p">(</span><span class="s2">&#34;/exports/archive&#34;</span><span class="p">)</span><span class="p">.</span><span class="nc">Do</span><span class="p">(</span><span class="n">ctx</span><span class="p">)</span>
+<span class="k">if</span> <span class="n">err</span> <span class="o">!=</span> <span class="kc">nil</span> <span class="p">{</span>
+    <span class="k">return</span> <span class="n">err</span>
+<span class="p">}</span>
+
+<span class="k">if</span> <span class="o">!</span><span class="n">resp</span><span class="p">.</span><span class="nc">IsSuccess</span><span class="p">(</span><span class="p">)</span> <span class="p">{</span>
+    <span class="k">defer</span> <span class="n">resp</span><span class="p">.</span><span class="nc">Close</span><span class="p">(</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">fmt</span><span class="p">.</span><span class="nc">Errorf</span><span class="p">(</span><span class="s2">&#34;download failed: %s&#34;</span><span class="p">,</span> <span class="n">resp</span><span class="p">.</span><span class="nc">Status</span><span class="p">)</span>
+<span class="p">}</span>
+
+<span class="n">file</span><span class="p">,</span> <span class="n">err</span> <span class="o">:=</span> <span class="n">os</span><span class="p">.</span><span class="nc">Create</span><span class="p">(</span><span class="s2">&#34;archive.zip&#34;</span><span class="p">)</span>
+<span class="k">if</span> <span class="n">err</span> <span class="o">!=</span> <span class="kc">nil</span> <span class="p">{</span>
+    <span class="n">_</span> <span class="o">=</span> <span class="n">resp</span><span class="p">.</span><span class="nc">Close</span><span class="p">(</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">err</span>
+<span class="p">}</span>
+<span class="k">defer</span> <span class="n">file</span><span class="p">.</span><span class="nc">Close</span><span class="p">(</span><span class="p">)</span>
+
+<span class="k">if</span> <span class="n">_</span><span class="p">,</span> <span class="n">err</span> <span class="o">:=</span> <span class="n">resp</span><span class="p">.</span><span class="nc">CopyTo</span><span class="p">(</span><span class="n">file</span><span class="p">)</span><span class="p">;</span> <span class="n">err</span> <span class="o">!=</span> <span class="kc">nil</span> <span class="p">{</span>
+    <span class="k">return</span> <span class="n">err</span>
+<span class="p">}</span>
+</code></pre>
+<div class="highlight__panel js-actions-panel">
+<div class="highlight__panel-action js-fullscreen-code-action">
+    <svg xmlns="http://www.w3.org/2000/svg" width="20px" height="20px" viewBox="0 0 24 24" class="highlight-action crayons-icon highlight-action--fullscreen-on"><title>Enter fullscreen mode</title>
+    <path d="M16 3h6v6h-2V5h-4V3zM2 3h6v2H4v4H2V3zm18 16v-4h2v6h-6v-2h4zM4 19h4v2H2v-6h2v4z"></path>
+</svg>
+
+    <svg xmlns="http://www.w3.org/2000/svg" width="20px" height="20px" viewBox="0 0 24 24" class="highlight-action crayons-icon highlight-action--fullscreen-off"><title>Exit fullscreen mode</title>
+    <path d="M18 7h4v2h-6V3h2v4zM8 9H2V7h4V3h2v6zm10 8v4h-2v-6h6v2h-4zM8 15v6H6v-4H2v-2h6z"></path>
+</svg>
+
+</div>
+</div>
+</div>
+
+
+
+<p>This allows you to download large responses without buffering the entire response body in memory.</p>
+
+<p>For JSON and HTTP error helper reads, httpx also provides a configurable maximum response size, which defaults to 10 MiB.</p>
+
+<h2>
+  <a name="9-inspect-requests-and-generate-curl-commands" href="#9-inspect-requests-and-generate-curl-commands">
+  </a>
+  9. Inspect Requests and Generate cURL Commands
+</h2>
+
+<p>Debugging API integrations sometimes requires reproducing a request outside the application.</p>
+
+<p>You might want to inspect the exact URL, headers, and request body, or share a reproducible request with another developer.</p>
+
+<p>httpx provides two useful methods for this:</p>
+
+<ul>
+<li>
+<code>ToText()</code> — returns a human-readable representation of the outgoing request.</li>
+<li>
+<code>ToCURL()</code> — generates an equivalent cURL command.</li>
+</ul>
+
+<p>For example:<br/>
+</p>
+
+<div class="highlight js-code-highlight">
+<pre class="highlight go"><code><span class="n">req</span> <span class="o">:=</span> <span class="n">httpx</span><span class="p">.</span><span class="nc">New</span><span class="p">(</span><span class="p">)</span><span class="p">.</span>
+    <span class="no">POST</span><span class="p">(</span><span class="s2">&#34;https://api.example.com/users&#34;</span><span class="p">)</span><span class="p">.</span>
+    <span class="nc">Header</span><span class="p">(</span><span class="s2">&#34;Authorization&#34;</span><span class="p">,</span> <span class="s2">&#34;Bearer your-token&#34;</span><span class="p">)</span><span class="p">.</span>
+    <span class="no">JSON</span><span class="p">(</span><span class="k">map</span><span class="p">[</span><span class="kt">string</span><span class="p">]</span><span class="kt">any</span><span class="p">{</span>
+        <span class="s2">&#34;name&#34;</span><span class="p">:</span>  <span class="s2">&#34;John Doe&#34;</span><span class="p">,</span>
+        <span class="s2">&#34;email&#34;</span><span class="p">:</span> <span class="s2">&#34;john@example.com&#34;</span><span class="p">,</span>
+    <span class="p">}</span><span class="p">)</span>
+
+<span class="n">curl</span><span class="p">,</span> <span class="n">err</span> <span class="o">:=</span> <span class="n">req</span><span class="p">.</span><span class="nc">ToCURL</span><span class="p">(</span><span class="n">ctx</span><span class="p">)</span>
+<span class="k">if</span> <span class="n">err</span> <span class="o">!=</span> <span class="kc">nil</span> <span class="p">{</span>
+    <span class="k">return</span> <span class="n">err</span>
+<span class="p">}</span>
+
+<span class="n">fmt</span><span class="p">.</span><span class="nc">Println</span><span class="p">(</span><span class="n">curl</span><span class="p">)</span>
+</code></pre>
+<div class="highlight__panel js-actions-panel">
+<div class="highlight__panel-action js-fullscreen-code-action">
+    <svg xmlns="http://www.w3.org/2000/svg" width="20px" height="20px" viewBox="0 0 24 24" class="highlight-action crayons-icon highlight-action--fullscreen-on"><title>Enter fullscreen mode</title>
+    <path d="M16 3h6v6h-2V5h-4V3zM2 3h6v2H4v4H2V3zm18 16v-4h2v6h-6v-2h4zM4 19h4v2H2v-6h2v4z"></path>
+</svg>
+
+    <svg xmlns="http://www.w3.org/2000/svg" width="20px" height="20px" viewBox="0 0 24 24" class="highlight-action crayons-icon highlight-action--fullscreen-off"><title>Exit fullscreen mode</title>
+    <path d="M18 7h4v2h-6V3h2v4zM8 9H2V7h4V3h2v6zm10 8v4h-2v-6h6v2h-4zM8 15v6H6v-4H2v-2h6z"></path>
+</svg>
+
+</div>
+</div>
+</div>
+
+
+
+<p>You can copy the generated command into your terminal to reproduce the request.</p>
+
+<p>Both methods inspect the request without sending it.</p>
+
+<p>One important consideration: generated output may contain sensitive information such as authorization headers, cookies, or API keys. Be careful when logging or sharing it.</p>
+
+<h2>
+  <a name="getting-started" href="#getting-started">
+  </a>
+  Getting Started
+</h2>
+
+<p>Getting started with httpx is straightforward.</p>
+
+<p>You need Go 1.22 or newer.</p>
+
+<p>Install the package:<br/>
+</p>
+
+<div class="highlight js-code-highlight">
+<pre class="highlight shell"><code>go get github.com/thedevsaddam/httpx
+</code></pre>
+<div class="highlight__panel js-actions-panel">
+<div class="highlight__panel-action js-fullscreen-code-action">
+    <svg xmlns="http://www.w3.org/2000/svg" width="20px" height="20px" viewBox="0 0 24 24" class="highlight-action crayons-icon highlight-action--fullscreen-on"><title>Enter fullscreen mode</title>
+    <path d="M16 3h6v6h-2V5h-4V3zM2 3h6v2H4v4H2V3zm18 16v-4h2v6h-6v-2h4zM4 19h4v2H2v-6h2v4z"></path>
+</svg>
+
+    <svg xmlns="http://www.w3.org/2000/svg" width="20px" height="20px" viewBox="0 0 24 24" class="highlight-action crayons-icon highlight-action--fullscreen-off"><title>Exit fullscreen mode</title>
+    <path d="M18 7h4v2h-6V3h2v4zM8 9H2V7h4V3h2v6zm10 8v4h-2v-6h6v2h-4zM8 15v6H6v-4H2v-2h6z"></path>
+</svg>
+
+</div>
+</div>
+</div>
+
+
+
+<p>Import it:<br/>
+</p>
+
+<div class="highlight js-code-highlight">
+<pre class="highlight go"><code><span class="k">import</span> <span class="s2">&#34;github.com/thedevsaddam/httpx&#34;</span>
+</code></pre>
+<div class="highlight__panel js-actions-panel">
+<div class="highlight__panel-action js-fullscreen-code-action">
+    <svg xmlns="http://www.w3.org/2000/svg" width="20px" height="20px" viewBox="0 0 24 24" class="highlight-action crayons-icon highlight-action--fullscreen-on"><title>Enter fullscreen mode</title>
+    <path d="M16 3h6v6h-2V5h-4V3zM2 3h6v2H4v4H2V3zm18 16v-4h2v6h-6v-2h4zM4 19h4v2H2v-6h2v4z"></path>
+</svg>
+
+    <svg xmlns="http://www.w3.org/2000/svg" width="20px" height="20px" viewBox="0 0 24 24" class="highlight-action crayons-icon highlight-action--fullscreen-off"><title>Exit fullscreen mode</title>
+    <path d="M18 7h4v2h-6V3h2v4zM8 9H2V7h4V3h2v6zm10 8v4h-2v-6h6v2h-4zM8 15v6H6v-4H2v-2h6z"></path>
+</svg>
+
+</div>
+</div>
+</div>
+
+
+
+<p>Create a client and start making requests.<br/>
+</p>
+
+<div class="highlight js-code-highlight">
+<pre class="highlight go"><code><span class="n">client</span> <span class="o">:=</span> <span class="n">httpx</span><span class="p">.</span><span class="nc">New</span><span class="p">(</span>
+    <span class="n">httpx</span><span class="p">.</span><span class="nc">WithBaseURL</span><span class="p">(</span><span class="s2">&#34;https://api.example.com&#34;</span><span class="p">)</span><span class="p">,</span>
+    <span class="n">httpx</span><span class="p">.</span><span class="nc">WithTimeout</span><span class="p">(</span><span class="mi">10</span><span class="o">*</span><span class="n">time</span><span class="p">.</span><span class="nc">Second</span><span class="p">)</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="n">resp</span><span class="p">,</span> <span class="n">err</span> <span class="o">:=</span> <span class="n">client</span><span class="p">.</span><span class="no">GET</span><span class="p">(</span><span class="s2">&#34;/health&#34;</span><span class="p">)</span><span class="p">.</span><span class="nc">Do</span><span class="p">(</span><span class="n">ctx</span><span class="p">)</span>
+<span class="k">if</span> <span class="n">err</span> <span class="o">!=</span> <span class="kc">nil</span> <span class="p">{</span>
+    <span class="k">return</span> <span class="n">err</span>
+<span class="p">}</span>
+<span class="k">defer</span> <span class="n">resp</span><span class="p">.</span><span class="nc">Close</span><span class="p">(</span><span class="p">)</span>
+
+<span class="k">if</span> <span class="o">!</span><span class="n">resp</span><span class="p">.</span><span class="nc">IsSuccess</span><span class="p">(</span><span class="p">)</span> <span class="p">{</span>
+    <span class="k">return</span> <span class="n">fmt</span><span class="p">.</span><span class="nc">Errorf</span><span class="p">(</span><span class="s2">&#34;unexpected response: %s&#34;</span><span class="p">,</span> <span class="n">resp</span><span class="p">.</span><span class="nc">Status</span><span class="p">)</span>
+<span class="p">}</span>
+</code></pre>
+<div class="highlight__panel js-actions-panel">
+<div class="highlight__panel-action js-fullscreen-code-action">
+    <svg xmlns="http://www.w3.org/2000/svg" width="20px" height="20px" viewBox="0 0 24 24" class="highlight-action crayons-icon highlight-action--fullscreen-on"><title>Enter fullscreen mode</title>
+    <path d="M16 3h6v6h-2V5h-4V3zM2 3h6v2H4v4H2V3zm18 16v-4h2v6h-6v-2h4zM4 19h4v2H2v-6h2v4z"></path>
+</svg>
+
+    <svg xmlns="http://www.w3.org/2000/svg" width="20px" height="20px" viewBox="0 0 24 24" class="highlight-action crayons-icon highlight-action--fullscreen-off"><title>Exit fullscreen mode</title>
+    <path d="M18 7h4v2h-6V3h2v4zM8 9H2V7h4V3h2v6zm10 8v4h-2v-6h6v2h-4zM8 15v6H6v-4H2v-2h6z"></path>
+</svg>
+
+</div>
+</div>
+</div>
+
+
+
+<p>For more examples and configuration options, check the project documentation.</p>
+
+<p><strong>GitHub:</strong> <a href="https://github.com/thedevsaddam/httpx" target="_blank" rel="noopener noreferrer">https://github.com/thedevsaddam/httpx</a></p>
+
+<h2>
+  <a name="a-few-design-decisions" href="#a-few-design-decisions">
+  </a>
+  A Few Design Decisions
+</h2>
+
+<p>While building httpx, I wanted to avoid turning a small HTTP client into a framework.</p>
+
+<p>There are already excellent HTTP libraries in the Go ecosystem. I don&#39;t think every project needs another abstraction layer with its own configuration system, middleware architecture, or dependency tree.</p>
+
+<p>I wanted to keep a few things simple:</p>
+
+<p><strong>1. Stay close to the standard library.</strong></p>
+
+<p>Developers should still understand what&#39;s happening underneath. httpx should make common operations easier, not hide the HTTP implementation.</p>
+
+<p><strong>2. Avoid unnecessary dependencies.</strong></p>
+
+<p>The package uses the Go standard library. Fewer dependencies mean less dependency management and a smaller third-party dependency surface.</p>
+
+<p><strong>3. Make retries explicit.</strong></p>
+
+<p>Retries are useful, but they should never silently introduce unexpected side effects.</p>
+
+<p><strong>4. Keep the API predictable.</strong></p>
+
+<p>A developer familiar with Go&#39;s HTTP package should be able to understand httpx without learning an entirely new programming model.</p>
+
+<p><strong>5. Make the common path simple.</strong></p>
+
+<p>Most HTTP integrations involve building a request, sending it, handling the response, and decoding the result. That workflow should not require excessive boilerplate.</p>
+
+<h2>
+  <a name="whats-next" href="#whats-next">
+  </a>
+  What&#39;s Next?
+</h2>
+
+<p>httpx is an ongoing project, and I intend to keep improving it while maintaining its core philosophy: simplicity, flexibility, and minimal dependencies.</p>
+
+<p>I&#39;m particularly interested in feedback from developers who use it in real-world backend applications.</p>
+
+<p>If you work with Go and frequently integrate with REST APIs, give it a try.</p>
+
+<p>Contributions, suggestions, bug reports, and discussions are welcome.</p>
+
+<h2>
+  <a name="final-thoughts" href="#final-thoughts">
+  </a>
+  Final Thoughts
+</h2>
+
+<p>Go&#39;s standard library is already powerful enough to build production-grade HTTP clients.</p>
+
+<p>I built httpx because I wanted a more convenient developer experience without sacrificing that foundation.</p>
+
+<p>It&#39;s not intended to replace <code>net/http</code>. It&#39;s intended to make working with it a little more enjoyable.</p>
+
+<p>If that sounds useful, check out the project:</p>
+
+<p><strong><a href="https://github.com/thedevsaddam/httpx" target="_blank" rel="noopener noreferrer">GitHub — thedevsaddam/httpx</a></strong></p>
+
+<p>Happy coding! 🚀</p>
+
+
+            </div></body></html>
+</body></html>

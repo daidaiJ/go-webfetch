@@ -1,0 +1,274 @@
+<!DOCTYPE html><html><head><meta charset="utf-8">
+<title>Know the identity behind the role: Authorize and audit with trusted identity propagation | AWS Security Blog</title>
+<meta property="og:title" name="" content="Know the identity behind the role: Authorize and audit with trusted identity propagation | Amazon Web Services">
+<meta property="og:site_name" name="" content="Amazon Web Services">
+<meta property="article:published_time" name="" content="2026-11-23T19:52:38-07:00">
+</head><body>
+<!-- source: https://aws.amazon.com/cn/blogs/security/know-the-identity-behind-the-role-authorize-and-audit-with-trusted-identity-propagation/ | captured: 2026-11-27 | selector: article -->
+<html><head></head><body><article class="blog-post" vocab="https://schema.org/" typeof="TechArticle">
+      <meta property="inLanguage" content="en-US"/>
+      <meta property="image" content="https://d2908q01vomqb2.cloudfront.net/22d200f8670dbdb3e253a90eee5098477c95c23d/2026/05/13/AdobeStock_1376596821-1260x630.jpeg"/>
+      <h1 class="lb-h2 blog-post-title" property="name headline">Know the identity behind the role: Authorize and audit with trusted identity propagation</h1>
+      <footer class="blog-post-meta" data-lb-comp="aws-blog:share-dialog">
+       <span>by <span property="author" typeof="Person"><span property="name">Laura Reith</span></span>, <span property="author" typeof="Person"><span property="name">Shweta Motwani</span></span>, <span property="author" typeof="Person"><span property="name">Rishi Tripathy</span></span>, and <span property="author" typeof="Person"><span property="name">Songzhi Liu</span></span></span> <span>on <time property="datePublished" datetime="2026-11-23T19:52:38-07:00">23 NOV 2026</time></span> <span>in <span class="blog-post-categories"><a href="/blogs/security/category/security-identity-compliance/aws-single-sign-on-sso/" title="View all posts in AWS IAM Identity Center"><span property="articleSection">AWS IAM Identity Center</span></a>, <a href="/blogs/security/category/security-identity-compliance/aws-identity-and-access-management-iam/" title="View all posts in AWS Identity and Access Management (IAM)"><span property="articleSection">AWS Identity and Access Management (IAM)</span></a>, <a href="/blogs/security/category/security-identity-compliance/aws-organizations/" title="View all posts in AWS Organizations"><span property="articleSection">AWS Organizations</span></a>, <a href="/blogs/security/category/learning-levels/intermediate-200/" title="View all posts in Intermediate (200)"><span property="articleSection">Intermediate (200)</span></a>, <a href="/blogs/security/category/security-identity-compliance/" title="View all posts in Security, Identity, &amp; Compliance"><span property="articleSection">Security, Identity, &amp; Compliance</span></a>, <a href="/blogs/security/category/post-types/technical-how-to/" title="View all posts in Technical How-to"><span property="articleSection">Technical How-to</span></a></span></span> <span><a href="/blogs/security/know-the-identity-behind-the-role-authorize-and-audit-with-trusted-identity-propagation/" property="url">Permalink</a></span> <span><a href="/blogs/security/know-the-identity-behind-the-role-authorize-and-audit-with-trusted-identity-propagation/#Comments"><i class="icon-comment"></i> Comments</a> </span> <span><a href="#" role="button" data-share-dialog-toggle=""><span class="span icon-share"></span> Share</a></span>
+       <div class="blog-share-dialog" data-share-dialog="" style="display: none;">
+        <ul>
+         <li><a class="lb-txt" href="https://www.facebook.com/sharer/sharer.php?u=https://aws.amazon.com/blogs/security/know-the-identity-behind-the-role-authorize-and-audit-with-trusted-identity-propagation/" target="_blank" rel="noopener noreferrer" aria-label="Share on Facebook"><span class="icon-facebook-square"></span></a></li>
+         <li><a class="lb-txt" href="https://twitter.com/intent/tweet/?text=Know%20the%20identity%20behind%20the%20role%3A%20Authorize%20and%20audit%20with%20trusted%20identity%20propagation&amp;via=awscloud&amp;url=https://aws.amazon.com/blogs/security/know-the-identity-behind-the-role-authorize-and-audit-with-trusted-identity-propagation/" target="_blank" rel="noopener noreferrer" aria-label="Share on Twitter"><span class="icon-twitter-square"></span></a></li>
+         <li><a class="lb-txt" href="https://www.linkedin.com/shareArticle?mini=true&amp;title=Know%20the%20identity%20behind%20the%20role%3A%20Authorize%20and%20audit%20with%20trusted%20identity%20propagation&amp;source=Amazon%20Web%20Services&amp;url=https://aws.amazon.com/blogs/security/know-the-identity-behind-the-role-authorize-and-audit-with-trusted-identity-propagation/" target="_blank" rel="noopener noreferrer" aria-label="Share on LinkedIn"><span class="icon-linkedin-square"></span></a></li>
+         <li><a class="lb-txt" href="mailto:?subject=Know%20the%20identity%20behind%20the%20role%3A%20Authorize%20and%20audit%20with%20trusted%20identity%20propagation&amp;body=Know%20the%20identity%20behind%20the%20role%3A%20Authorize%20and%20audit%20with%20trusted%20identity%20propagation%0A%0Ahttps://aws.amazon.com/blogs/security/know-the-identity-behind-the-role-authorize-and-audit-with-trusted-identity-propagation/" target="_blank" rel="noopener noreferrer" aria-label="Share on Email"><span class="icon-envelope-square"></span></a></li>
+         <li class="blog-share-dialog-url"><input type="text" value="https://aws.amazon.com/blogs/security/know-the-identity-behind-the-role-authorize-and-audit-with-trusted-identity-propagation/" title="Link to Know the identity behind the role: Authorize and audit with trusted identity propagation" readonly="" data-share-dialog-url=""/></li>
+        </ul>
+       </div>
+      </footer>
+      <section class="blog-post-content lb-rtxt" property="articleBody">
+       <p>Today, AWS is making it easier to grant access and audit activity based on the user or workload (a non-human caller, such as an application, service, or an automated workflow) behind an <span class="LinkEnhancement"><a class="Link" href="/iam" target="_blank" rel="noopener" data-cms-ai="0" data-ofc400="" aria-label="AWS Identity and Access Management (IAM), Opens in a new window">AWS Identity and Access Management (IAM)</a></span> role. <span class="LinkEnhancement"><a class="Link" href="https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_providers_tip.html" target="_blank" rel="noopener" data-cms-ai="0" data-ofc400="" aria-label="AWS CloudTrail, Opens in a new window">Trusted identity propagation (TIP)</a></span> carries the identity of the user or workload with each AWS request, so you can grant permissions to that user or workload and trace its actions in <span class="LinkEnhancement"><a class="Link" href="/cloudtrail" target="_blank" rel="noopener" data-cms-ai="0" data-ofc400="" aria-label="AWS CloudTrail, Opens in a new window">AWS CloudTrail</a></span>. Until now, TIP was available only for users who access AWS through <span class="LinkEnhancement"><a class="Link" href="/iam/identity-center/" target="_blank" rel="noopener" data-cms-ai="0" data-ofc400="" aria-label="Opens in a new window">AWS IAM Identity Center</a></span>. We’ve extended TIP to IAM federation and <span class="LinkEnhancement"><a class="Link" href="/iam/roles-anywhere" target="_blank" rel="noopener" data-cms-ai="0" data-ofc400="" aria-label="AWS IAM Roles Anywhere, Opens in a new window">AWS IAM Roles Anywhere</a></span>, making it work for users and workloads that federate directly into IAM roles or use X.509 certificates to obtain AWS credentials. We’ve also made TIP simpler to use with IAM Identity Center.</p>
+       <p>This post explains how TIP works and what’s new with this launch. It then shows two examples of how TIP improves auditability and access control based on the user or workload behind an IAM role. The post ends with how to get started depending on your preferred federation path into AWS.</p>
+       <div class="RichTextHeading">
+        <h2>How trusted identity propagation works</h2>
+       </div>
+       <p>Customers have told us they want to control access to AWS resources and audit activity based on the user or workload behind an IAM role. Today, access control decisions apply to the role, and CloudTrail attributes each action to the role session. To give two users or workloads different access, you either create a separate role or share one role and write policies that check session attributes. Separate roles lead to role proliferation. Session attributes carry across role sessions only when you grant additional permissions, and the session doesn’t record who set each attribute.</p>
+       <p>TIP addresses this gap by attaching identity context from a trusted source, such as your identity provider (IdP), to the role session at the time of credential issuance. This identity context identifies the user or workload behind a request and can include optional claims for the session, such as a risk score or a continuous integration and delivery (CI/CD) workflow name. Trusted sources include external SAML or OIDC IdPs configured for IAM federation, IAM Identity Center, and X.509 certificates configured for IAM Roles Anywhere.</p>
+       <p>After AWS attaches identity context to a role session, the context can’t be changed for the lifetime of the session. This approach gives IAM policies and audit records a stable reference to the user or workload behind each request. The context also carries forward to supported downstream requests. When a TIP session (a role session that carries identity context) assumes another role, <span class="LinkEnhancement"><a class="Link" href="/sts" target="_blank" rel="noopener" data-cms-ai="0" data-ofc400="" aria-label="AWS Security Token Service (AWS STS), Opens in a new window">AWS Security Token Service (AWS STS)</a></span> carries the context into the new role session. Similarly, when an AWS service makes a downstream request on your behalf, the request uses <span class="LinkEnhancement"><a class="Link" href="https://docs.aws.amazon.com/IAM/latest/UserGuide/access_forward_access_sessions.html" target="_blank" rel="noopener" data-cms-ai="0" data-ofc400="" aria-label="forward access sessions (FAS), Opens in a new window">forward access sessions (FAS)</a></span>, and the FAS credentials carry the identity context from your session.</p>
+       <blockquote>
+        <p><b>Note:</b> TIP context propagates to a new role session only when the target role is in the account where the identity provider is configured, or if the target role is in another account in the same AWS organization. To learn how account and organization boundaries determine TIP context propagation, see <span class="LinkEnhancement"><a class="Link" href="https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_providers_tip.html#id_roles_providers_tip_propagation" target="_blank" rel="noopener" data-cms-ai="0" data-ofc400="" aria-label="AWS Security Token Service (AWS STS), Opens in a new window">Understand where TIP context propagates</a></span> in the IAM User Guide.</p>
+       </blockquote>
+       <p>Figure 1 shows how this flow works end-to-end. A user or workload obtains AWS credentials through one of three paths. With IAM federation, the source is a SAML assertion or OIDC token for a user or workload. With IAM Identity Center, the source is the username that IAM Identity Center receives from your identity source. With IAM Roles Anywhere, the source is an X.509 certificate for a user or workload. AWS validates the source and attaches identity context to the role session. That context stays with the session’s requests, whether the session calls an AWS service directly, assumes another role, or causes an AWS service to make downstream requests through FAS. IAM policies then evaluate the identity context to authorize requests, as the<span class="LinkEnhancement"><a class="Link" href="/s3" target="_blank" rel="noopener" data-cms-ai="0" data-ofc400="" aria-label="Amazon Simple Storage Service (Amazon S3), Opens in a new window"> Amazon Simple Storage Service (Amazon S3)</a></span> bucket policy example later in this post shows, and <span class="LinkEnhancement"><a class="Link" href="/cloudtrail" target="_blank" rel="noopener" data-cms-ai="0" data-ofc400="" aria-label="AWS CloudTrail, Opens in a new window">AWS CloudTrail</a></span> records it, as the <span class="LinkEnhancement"><a class="Link" href="/lambda" target="_blank" rel="noopener" data-cms-ai="0" data-ofc400="" aria-label="AWS Lambda, Opens in a new window">AWS Lambda</a></span> example shows. With IAM outbound identity federation, the session can also request a signed JSON Web Token (JWT) that carries identity context to an external service.</p>
+       <div id="attachment_45010" style="width: 3610px" class="wp-caption aligncenter">
+        <a href="https://d2908q01vomqb2.cloudfront.net/22d200f8670dbdb3e253a90eee5098477c95c23d/2026/11/24/figure-1-identity-context-flow-v12-3600x1820-2.png"><img aria-describedby="caption-attachment-45010" src="https://d2908q01vomqb2.cloudfront.net/22d200f8670dbdb3e253a90eee5098477c95c23d/2026/11/24/figure-1-identity-context-flow-v12-3600x1820-2.png" alt="Figure 1: How TIP carries identity information into authorization and audit workflows" width="3600" height="1820" class="size-full wp-image-45010"/></a>
+        <p id="caption-attachment-45010" class="wp-caption-text">Figure 1: How TIP carries identity information into authorization and audit workflows</p>
+       </div>
+       <p>AWS represents the identity context carried in a TIP session through three groups of context keys. The following table summarizes their purpose and points to the corresponding documentation. For details about what these context keys contain and when they appear in a TIP session, see <span class="LinkEnhancement"><a class="Link" href="https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_providers_tip_federation_context_keys.html" target="_blank" rel="noopener" data-cms-ai="0" data-ofc400="" aria-label="Amazon Simple Storage Service (Amazon S3), Opens in a new window">TIP context keys in IAM policies</a></span>.</p>
+       <table class="Table-table" data-ofc481="" style="border-collapse: collapse;border: 1px solid #000">
+        <tbody>
+         <tr>
+          <td class="Table-cell" colspan="1" rowspan="1" style="border: 1px solid #000;padding: 6px;background-color: #f2f2f2"><b>Context keys</b></td>
+          <td class="Table-cell" colspan="1" rowspan="1" style="border: 1px solid #000;padding: 6px;background-color: #f2f2f2"><b>Purpose</b></td>
+         </tr>
+         <tr>
+          <td class="Table-cell" colspan="1" rowspan="1" style="border: 1px solid #000;padding: 6px">aws:OriginIdentity/*</td>
+          <td class="Table-cell" colspan="1" rowspan="1" style="border: 1px solid #000;padding: 6px">Identifies the user or workload that started the request and the source that issued its identity.</td>
+         </tr>
+         <tr>
+          <td class="Table-cell" colspan="1" rowspan="1" style="border: 1px solid #000;padding: 6px">aws:TransactionContext/IdentityProvider/*</td>
+          <td class="Table-cell" colspan="1" rowspan="1" style="border: 1px solid #000;padding: 6px">Carries optional claims from your IdP, such as a risk score or a CI/CD workflow name. Available only for IAM federation.</td>
+         </tr>
+         <tr>
+          <td class="Table-cell" colspan="1" rowspan="1" style="border: 1px solid #000;padding: 6px">aws:IdentityCenterInstanceArn and aws:IdentityStoreArn</td>
+          <td class="Table-cell" colspan="1" rowspan="1" style="border: 1px solid #000;padding: 6px">Identifies the IAM Identity Center instance and identity store behind a session. If you use IAM Identity Center permission sets or IAM account access manager, you can use these keys in IAM policy conditions. For example, you can allow access only to workforce users from a specific instance.</td>
+         </tr>
+        </tbody>
+       </table>
+       <p><i>Table 1: TIP context key categories and what they represent.</i></p>
+       <p><code class="CodeInline" style="color: #000">aws:OriginIdentity/*</code> is the common namespace for identity information from IAM federation, IAM Identity Center, and IAM Roles Anywhere. Across all three paths, <code class="CodeInline" style="color: #000">aws:OriginIdentity/Subject</code> identifies the user or workload that started the request, <code class="CodeInline" style="color: #000">aws:OriginIdentity/SubjectType</code> indicates whether the request was started by a user or workload, and <code class="CodeInline" style="color: #000">aws:OriginIdentity/Issuer</code> identifies the source that issued the identity. For IAM federation and IAM Roles Anywhere, <code class="CodeInline" style="color: #000">aws:OriginIdentity/FederatedProviderArn</code> also contains the Amazon Resource Name ARN) of the IAM IdP or IAM Roles Anywhere trust anchor that authenticated the identity.</p>
+       <p>IAM policies can evaluate TIP context keys when those keys are present in the request. CloudTrail records identity context in the <code class="CodeInline" style="color: #000">userIdentity</code> element of events. The <code class="CodeInline" style="color: #000">userIdentity.onBehalfOf</code> section records the user or workload identity from <code class="CodeInline" style="color: #000">aws:OriginIdentity</code> context keys, and the <code class="CodeInline" style="color: #000">userIdentity.transactionContext</code> section records IdP claims from <code class="CodeInline" style="color: #000">aws:TransactionContext/IdentityProvider</code> context keys. For field definitions and examples see <span class="LinkEnhancement"><a class="Link" href="https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_providers_tip_cloudtrail.html#id_roles_providers_tip_cloudtrail-find-tip-identity-context-in-a-cloudtrail-event" target="_blank" rel="noopener" data-cms-ai="0" data-ofc400="" aria-label="Amazon Simple Storage Service (Amazon S3), Opens in a new window">Logging TIP activity with AWS CloudTrail</a></span>.</p>
+       <div class="RichTextHeading">
+        <h3>Key benefits of trusted identity propagation</h3>
+       </div>
+       <p>TIP gives you the following benefits for authorizing and auditing access based on the user or workload behind an IAM role.</p>
+       <ul id="rte-60bb3552-de69-11f1-93f2-4996728253fe" class="rte2-style-ul">
+        <li><b>Audit by identity, not only by role</b> – CloudTrail records the user or workload behind each request.</li>
+        <li><b>Authorize based on who’s asking</b> – IAM policies can grant or restrict access based on the user or workload, or on optional claims from your IdP, such as a risk score. This gives you precise access control for each session.</li>
+        <li><b>Rely on identity you can trust</b> – AWS attaches identity context from a trusted source when it issues credentials. That context can’t be changed for the life of the session, and it carries forward when the session assumes another role or an AWS service makes requests on your behalf.</li>
+        <li><b>Use one model across federation paths</b> – IAM federation, IAM Identity Center, and IAM Roles Anywhere share the same core <code class="CodeInline" style="color: #000">aws:OriginIdentity</code> context keys, so you write policies and review CloudTrail consistently across more than <span class="LinkEnhancement"><a class="Link" href="https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_providers_tip_services.html" target="_blank" rel="noopener" data-cms-ai="0" data-ofc400="" aria-label="250 supported AWS services, Opens in a new window">250 supported AWS services</a></span>. Across supported workflows, identity context propagates without adding the <code class="CodeInline" style="color: #000">sts:SetContext</code> permission to role trust policies.</li>
+       </ul>
+       <div class="RichTextHeading">
+        <h2>What’s new with this launch</h2>
+       </div>
+       <p>This launch extends TIP to IAM federation and IAM Roles Anywhere, and simplifies TIP in IAM Identity Center. You can also share identity context with services outside AWS through IAM outbound identity federation.</p>
+       <ul id="rte-0d4b92e2-decb-11f1-bd4a-3951320daf08" class="rte2-style-ul">
+        <li><b>AWS IAM Identity Center</b> – TIP already allows AWS applications integrated with IAM Identity Center, such as <span class="LinkEnhancement"><a class="Link" href="/lake-formation" target="_blank" rel="noopener" data-cms-ai="0" data-ofc400="" aria-label="AWS Lake Formation, Opens in a new window">AWS Lake Formation</a></span> and <span class="LinkEnhancement"><a class="Link" href="/s3/features/access-grants/" target="_blank" rel="noopener" data-cms-ai="0" data-ofc400="" aria-label="Amazon S3 Access Grants, Opens in a new window">Amazon S3 Access Grants</a></span>, to audit user activity and control access based on the user’s identity. When you enable the simplified experience, Identity Center adds a username, an identifier from your identity source, alongside the system-generated identity store user ID. This identity information is carried consistently across all access paths, including application access, account access through IAM Identity Center permission sets, and IAM account access manager. With this launch, you can now use the propagated username, mapped to the <code class="CodeInline" style="color: #000">aws:OriginIdentity/Subject</code> context key, in IAM policy conditions and view it in CloudTrail events. For more information, see <span class="LinkEnhancement"><a class="Link" href="https://docs.aws.amazon.com/singlesignon/latest/userguide/simplified-tip-overview.html" target="_blank" rel="noopener" data-cms-ai="0" data-ofc400="" aria-label="Amazon S3 Access Grants, Opens in a new window">Simplified experience for trusted identity propagation</a></span>.</li>
+        <li><b>IAM federation</b> – For users and workloads that use direct <span class="LinkEnhancement"><a class="Link" href="https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_providers.html" target="_blank" rel="noopener" data-cms-ai="0" data-ofc400="" aria-label="SAML or OIDC federation into IAM roles, Opens in a new window">SAML or OIDC federation into IAM roles</a></span>, you choose the SAML assertion field or OIDC token claim that identifies the user or workload, and TIP attaches it to the role session. You can also map optional SAML attributes or OIDC claims, such as a risk score or a CI/CD workflow name, into <code class="CodeInline" style="color: #000">aws:TransactionContext/IdentityProvider/*</code> context keys. TIP is turned on by default for new IAM IdPs, and you can turn it on for existing providers. For more information, see <span class="LinkEnhancement"><a class="Link" href="https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_providers_tip_federation.html" target="_blank" rel="noopener" data-cms-ai="0" data-ofc400="" aria-label="SAML or OIDC federation into IAM roles, Opens in a new window">TIP for IAM Federation</a></span>.</li>
+        <li><b>IAM Roles Anywhere</b> – For users and workloads outside AWS that use X.509 certificates with IAM Roles Anywhere, TIP attaches the identity from the certificate to the role session. After IAM Roles Anywhere validates the certificate against the configured trust anchor, AWS sets <code class="CodeInline" style="color: #000">aws:OriginIdentity/Subject</code> to the certificate’s Subject common name by default, or to its URI Subject Alternative Name. TIP is turned on by default for new IAM Roles Anywhere profiles, and you can turn it on for existing profiles. For details, see <span class="LinkEnhancement"><a class="Link" href="https://docs.aws.amazon.com/rolesanywhere/latest/userguide/trusted-identity-propagation.html" target="_blank" rel="noopener" data-cms-ai="0" data-ofc400="" aria-label="Trusted identity propagation with IAM Roles Anywhere, Opens in a new window">Trusted identity propagation with IAM Roles Anywhere</a></span>.</li>
+        <li><b>IAM outbound identity federation</b> – A TIP session can now use the AWS STS GetWebIdentityToken API operation to request a signed JSON Web Toke that includes TIP session identity context for an external service. The external service validates the token and determines how to use the information. For details, see <span class="LinkEnhancement"><a class="Link" href="https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_providers_outbound.html" target="_blank" rel="noopener" data-cms-ai="0" data-ofc400="" aria-label="Trusted identity propagation with IAM Roles Anywhere, Opens in a new window">Federating AWS identities to external services</a></span>.</li>
+       </ul>
+       <div class="RichTextHeading">
+        <h2>Use identity context for auditability and access control</h2>
+       </div>
+       <p>The following examples demonstrate two core benefits of TIP: auditability—tracing actions back to the user or workload—and access control based on that identity. In the first example, AnyCompany uses identity context logged in CloudTrail to identify the GitHub Actions workflow run that deployed new code to a production <span class="LinkEnhancement"><a class="Link" href="/lambda" target="_blank" rel="noopener" data-cms-ai="0" data-ofc400="" aria-label="AWS Lambda, Opens in a new window">AWS Lambda</a></span> function. In the second, AnyCompany uses an <span class="LinkEnhancement"><a class="Link" href="/s3" target="_blank" rel="noopener" data-cms-ai="0" data-ofc400="" aria-label="Amazon Simple Storage Service (Amazon S3), Opens in a new window">Amazon Simple Storage Service (Amazon S3)</a></span> bucket policy that grants read access only to low-risk sessions initiated from a specific IdP.</p>
+       <div class="RichTextHeading">
+        <h3>Trace a Lambda deployment to its GitHub Actions run</h3>
+       </div>
+       <p>This example shows how TIP improves auditability: identity context in CloudTrail identifies the workload, and the specific workflow run, behind an action taken with a shared role. AnyCompany stores the backend code for its payment-processing application in the anycompany/payments-api GitHub repository. A code change merged into the repository’s main branch triggers the GitHub Actions workflow defined in <code class="CodeInline" style="color: #000">.github/workflows/deploy.yml</code>. The workflow uses GitHub OIDC federation to assume a shared CICDDeployRole role, then calls the Lambda <code class="CodeInline" style="color: #000">UpdateFunctionCode</code> API operation to deploy the new code to the production <code class="CodeInline" style="color: #000">payments-api-prod</code> function. CloudTrail records this operation as an <code class="CodeInline" style="color: #000">UpdateFunctionCode20150331v2</code> management event.</p>
+       <p>Before TIP, the CloudTrail event shows that the CICDDeployRole/GitHubActions role session updated <code class="CodeInline" style="color: #000">payments-api-prod</code>. It doesn’t identify the GitHub repository, workflow file, or workflow run that performed the update. Investigators must match the event timestamp with GitHub records to find the responsible workflow run.</p>
+       <div id="attachment_45011" style="width: 3210px" class="wp-caption aligncenter">
+        <a href="https://d2908q01vomqb2.cloudfront.net/22d200f8670dbdb3e253a90eee5098477c95c23d/2026/11/24/figure-2-github-actions-audit-v2-3200x1800-2.png"><img aria-describedby="caption-attachment-45011" loading="lazy" src="https://d2908q01vomqb2.cloudfront.net/22d200f8670dbdb3e253a90eee5098477c95c23d/2026/11/24/figure-2-github-actions-audit-v2-3200x1800-2.png" alt="Figure 2: How TIP enables attribution of a production Lambda code update to the GitHub Actions run that performed it" width="3200" height="1800" class="size-full wp-image-45011"/></a>
+        <p id="caption-attachment-45011" class="wp-caption-text">Figure 2: How TIP enables attribution of a production Lambda code update to the GitHub Actions run that performed it</p>
+       </div>
+       <p>AnyCompany enables TIP on its GitHub OIDC IdP. It maps the GitHub OIDC token subject to <code class="CodeInline" style="color: #000">aws:OriginIdentity/Subject</code>, configures <code class="CodeInline" style="color: #000">aws:OriginIdentity/SubjectType</code> as workload, and maps the <code class="CodeInline" style="color: #000">repository</code>, <code class="CodeInline" style="color: #000">workflow_ref</code>, and <code class="CodeInline" style="color: #000">run_id claims</code> into <code class="CodeInline" style="color: #000">aws:TransactionContext/IdentityProvider/*</code> context keys. The resulting role session identifies the workload and carries the information needed to trace the deployment to its GitHub Actions run.</p>
+       <p>With TIP, the CloudTrail management event for the Lambda <code class="CodeInline" style="color: #000">UpdateFunctionCode</code> API operation on <code class="CodeInline" style="color: #000">payments-api-prod</code> now contains the workload and workflow information:</p>
+       <div class="Enhancement CodeBlockEnhancement" data-align-center="">
+        <div class="Enhancement-item">
+         <div class="CodeBlockWP hide-language">
+          <div class="code-toolbar">
+           <pre class="unlimited-height-code language-text"><code class="language-JSON">{ 
+  &#34;eventSource&#34;: &#34;lambda.amazonaws.com&#34;, 
+  &#34;eventName&#34;: &#34;UpdateFunctionCode20150331v2&#34;, 
+  &#34;recipientAccountId&#34;: &#34;111122223333&#34;, 
+  &#34;requestParameters&#34;: { 
+    &#34;functionName&#34;: &#34;payments-api-prod&#34; 
+  }, 
+  &#34;userIdentity&#34;: { 
+    &#34;type&#34;: &#34;AssumedRole&#34;, 
+    &#34;arn&#34;: &#34;arn:aws:sts::111122223333:assumed-role/CICDDeployRole/GitHubActions&#34;, 
+    &#34;onBehalfOf&#34;: { 
+      &#34;federatedProviderArn&#34;: &#34;arn:aws:iam::111122223333:oidc-provider/token.actions.githubusercontent.com&#34;, 
+      &#34;subject&#34;: &#34;repo:anycompany/payments-api:environment:production&#34;, 
+      &#34;subjectType&#34;: &#34;workload&#34;, 
+      &#34;issuer&#34;: &#34;token.actions.githubusercontent.com&#34; 
+    }, 
+    &#34;transactionContext&#34;: { 
+      &#34;IdentityProvider&#34;: { 
+        &#34;repository&#34;: &#34;anycompany/payments-api&#34;, 
+        &#34;workflow_ref&#34;: &#34;anycompany/payments-api/.github/workflows/deploy.yml@refs/heads/main&#34;, 
+        &#34;run_id&#34;: &#34;19283746550&#34; 
+      } 
+    } 
+  } 
+} 
+
+</code></pre>
+          </div>
+         </div>
+        </div>
+       </div>
+       <p>An investigator can now see that GitHub Actions run 19283746550 from the <code class="CodeInline" style="color: #000">anycompany/payments-api</code> repository updated the production <code class="CodeInline" style="color: #000">payments-api-prod</code> function through the <code class="CodeInline" style="color: #000">deploy.yml</code> workflow. The shared role, its trust policy, and its permissions remain unchanged. TIP adds workload and workflow attribution to the existing deployment model.</p>
+       <div class="RichTextHeading">
+        <h3>Authorize access based on session risk</h3>
+       </div>
+       <p>This example shows how TIP supports access control: an Amazon S3 bucket policy uses a runtime risk signal from an IdP to decide, per session, whether a user of a shared role can read sensitive data. AnyCompany’s workforce users federate to AWS through an OIDC IdP and use a shared DataAccessRole to read objects from an Amazon S3 bucket. AnyCompany configures its IdP to evaluate each authentication and add a numeric risk score, from 0 to 100, to the OIDC token as a custom claim. AnyCompany enables TIP on the IAM OIDC IdP and maps the <code class="CodeInline" style="color: #000">riskScore</code> claim to the <code class="CodeInline" style="color: #000">aws:TransactionContext/IdentityProvider/riskScore</code> context key. During federation, AWS validates the token and attaches the mapped <code class="CodeInline" style="color: #000">riskScore</code> value to the role session. AWS derives <code class="CodeInline" style="color: #000">aws:OriginIdentity/Issuer</code> from the <code class="CodeInline" style="color: #000">iss</code> (issuer) claim in the OIDC token.</p>
+       <p>Before TIP, a bucket policy that grants access to DataAccessRole gives every user who assumes the role the same access, regardless of how risky their authentication was. With TIP, an S3 bucket policy can evaluate both the IdP that issued the token and the risk score carried in the session. The following policy grants read access only when the expected IdP (issuer) issued the identity, and the current session has a risk score of 30 or lower. The issuer condition prevents a <code class="CodeInline" style="color: #000">riskScore</code> value from another IdP from satisfying the policy.</p>
+       <div id="attachment_45012" style="width: 3210px" class="wp-caption aligncenter">
+        <a href="https://d2908q01vomqb2.cloudfront.net/22d200f8670dbdb3e253a90eee5098477c95c23d/2026/11/24/figure-3-runtime-risk-access-v4-3200x1800-2.png"><img aria-describedby="caption-attachment-45012" loading="lazy" src="https://d2908q01vomqb2.cloudfront.net/22d200f8670dbdb3e253a90eee5098477c95c23d/2026/11/24/figure-3-runtime-risk-access-v4-3200x1800-2.png" alt="Figure 3: How an S3 bucket policy uses trusted identity context to make a per-session access decision" width="3200" height="1800" class="size-full wp-image-45012"/></a>
+        <p id="caption-attachment-45012" class="wp-caption-text">Figure 3: How an S3 bucket policy uses trusted identity context to make a per-session access decision</p>
+       </div>
+       <blockquote>
+        <p><b>Note:</b> This policy example is for the IAM federation access path. Mapping SAML attributes or OIDC claims to optional <code class="CodeInline" style="color: #000">aws:TransactionContext/IdentityProvider/*</code> context keys is available only for IAM federation.</p>
+       </blockquote>
+       <p><b>Amazon S3 bucket policy using trusted runtime context</b></p>
+       <div class="Enhancement CodeBlockEnhancement" data-align-center="">
+        <div class="Enhancement-item">
+         <div class="CodeBlockWP hide-language">
+          <div class="code-toolbar">
+           <pre class="unlimited-height-code language-text"><code class="language-text">{
+  &#34;Version&#34;: &#34;2012-10-17&#34;,
+  &#34;Statement&#34;: [
+    {
+      &#34;Sid&#34;: &#34;AllowLowRiskSensitiveDataRead&#34;,
+      &#34;Effect&#34;: &#34;Allow&#34;,
+      &#34;Principal&#34;: {
+        &#34;AWS&#34;: &#34;arn:aws:iam::111122223333:role/DataAccessRole&#34;
+      },
+      &#34;Action&#34;: &#34;s3:GetObject&#34;,
+      &#34;Resource&#34;: &#34;arn:aws:s3:::amzn-s3-demo-bucket/restricted/*&#34;,
+      &#34;Condition&#34;: {
+        &#34;StringEquals&#34;: {
+          &#34;aws:OriginIdentity/Issuer&#34;: &#34;idp.example.com&#34;
+        },
+        &#34;NumericLessThanEquals&#34;: {
+          &#34;aws:TransactionContext/IdentityProvider/riskScore&#34;: &#34;30&#34;
+        }
+      }
+    }
+  ]
+}
+</code></pre>
+          </div>
+         </div>
+        </div>
+       </div>
+       <p>The policy has two conditions: the identity must come from idp.example.com, and the session’s risk score must be 30 or lower. A low-risk session from <code class="CodeInline" style="color: #000">idp.example.com</code> satisfies both conditions. A session with a risk score above 30, a missing risk score, or a different issuer doesn’t receive access from this policy. The risk score remains fixed for the lifetime of the role session, so choose a session duration appropriate for the sensitivity of the access.</p>
+       <div class="RichTextHeading">
+        <h2>Additional considerations</h2>
+       </div>
+       <p><b>Missing TIP context keys.</b> A TIP context key is missing when the session carries no identity context or the request goes to an AWS service that doesn’t support TIP. To prevent an Allow statement from granting access when a required key is missing, use operators without <code class="CodeInline" style="color: #000">IfExists</code>, such as <code class="CodeInline" style="color: #000">StringEquals</code> or <code class="CodeInline" style="color: #000">NumericLessThanEquals</code>, as the preceding bucket policy does. Avoid operators such as <code class="CodeInline" style="color: #000">StringEqualsIfExists</code> in an Allow statement because they evaluate to true when the key is missing. In a Deny statement, add <code class="CodeInline" style="color: #000">IfExists</code> when the Deny should also apply if the key is missing. Such a Deny also applies to requests sent to AWS services that don’t support TIP, so confirm service support before adding TIP conditions. For more information, see <span class="LinkEnhancement"><a class="Link" href="https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_elements_condition_operators.html" target="_blank" rel="noopener" data-cms-ai="0" data-ofc400="" aria-label="Condition operators, Opens in a new window"><u>Condition operators</u></a></span>.</p>
+       <p><b>TIP conditions with cached AWS KMS data keys.</b> Some AWS services, such as <span class="LinkEnhancement"><a class="Link" href="https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-key-management.html" target="_blank" rel="noopener" data-cms-ai="0" data-ofc400="" aria-label="Amazon SQS, Opens in a new window">Amazon SQS</a></span>, reuse cached AWS KMS data keys across requests from different sessions of the same IAM role, because the cache key is based on the role and does not include TIP context. When an AWS service reuses a cached data key, it does not send a new authorization request to AWS KMS, so AWS KMS does not evaluate the later session’s TIP context. If you use TIP context to control access to encrypted data, enforce the TIP conditions in the policy for the encrypted resource, such as an Amazon S3 bucket policy, rather than relying only on the AWS KMS key policy. For more information, see <span class="LinkEnhancement"><a class="Link" href="https://docs.aws.amazon.com/kms/latest/developerguide/conditions-aws.html#conditions-aws-session-data-key-caching" target="_blank" rel="noopener" data-cms-ai="0" data-ofc400="" aria-label="Opens in a new window">AWS KMS guidance for cached data keys</a></span>.</p>
+       <div class="RichTextHeading">
+        <h2>Choose your TIP approach and get started</h2>
+       </div>
+       <p>Your first step to getting started with TIP depends on how your users and workloads obtain AWS credentials. Use the following table to find the TIP option for your use case and get started.</p>
+       <table class="Table-table" data-ofc481="" style="border-collapse: collapse;border: 1px solid #000">
+        <tbody>
+         <tr>
+          <td class="Table-cell" colspan="1" rowspan="1" style="border: 1px solid #000;padding: 6px;background-color: #f2f2f2"><b>Use case</b></td>
+          <td class="Table-cell" colspan="1" rowspan="1" style="border: 1px solid #000;padding: 6px;background-color: #f2f2f2"><b>TIP option</b></td>
+          <td class="Table-cell" colspan="1" rowspan="1" style="border: 1px solid #000;padding: 6px;background-color: #f2f2f2"><b>How to start</b></td>
+         </tr>
+         <tr>
+          <td class="Table-cell" colspan="1" rowspan="1" style="border: 1px solid #000;padding: 6px">Centrally managed workforce access</td>
+          <td class="Table-cell" colspan="1" rowspan="1" style="border: 1px solid #000;padding: 6px">IAM Identity Center</td>
+          <td class="Table-cell" colspan="1" rowspan="1" style="border: 1px solid #000;padding: 6px">All IAM Identity Center instances can upgrade to the simplified experience for TIP. Before you upgrade, review the considerations for the simplified experience. For more information, see <span class="LinkEnhancement"><a class="Link" href="https://docs.aws.amazon.com/singlesignon/latest/userguide/simplified-tip-overview.html" target="_blank" rel="noopener" data-cms-ai="0" data-ofc400="" aria-label="Amazon SQS, Opens in a new window">Simplified experience for trusted identity propagation</a></span>.</td>
+         </tr>
+         <tr>
+          <td class="Table-cell" colspan="1" rowspan="1" style="border: 1px solid #000;padding: 6px">Direct SAML or OIDC federation into IAM roles</td>
+          <td class="Table-cell" colspan="1" rowspan="1" style="border: 1px solid #000;padding: 6px">IAM federation</td>
+          <td class="Table-cell" colspan="1" rowspan="1" style="border: 1px solid #000;padding: 6px">New IAM IdPs have TIP turned on by default. For an existing IdP, turn on TIP on that provider, then map the claim that identifies the user or workload, and any optional claims your policies need, to TIP context keys. For more information see <span class="LinkEnhancement"><a class="Link" href="https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_providers_tip_federation.html" target="_blank" rel="noopener" data-cms-ai="0" data-ofc400="" aria-label="Amazon SQS, Opens in a new window">TIP for IAM Federation</a></span>.</td>
+         </tr>
+         <tr>
+          <td class="Table-cell" colspan="1" rowspan="1" style="border: 1px solid #000;padding: 6px">X.509-based access for users and workloads outside AWS</td>
+          <td class="Table-cell" colspan="1" rowspan="1" style="border: 1px solid #000;padding: 6px">IAM Roles Anywhere</td>
+          <td class="Table-cell" colspan="1" rowspan="1" style="border: 1px solid #000;padding: 6px">New profiles have TIP turned on by default. For an existing profile, enable TIP on the profile. For details, see <span class="LinkEnhancement"><a class="Link" href="https://docs.aws.amazon.com/rolesanywhere/latest/userguide/trusted-identity-propagation.html" target="_blank" rel="noopener" data-cms-ai="0" data-ofc400="" aria-label="Amazon SQS, Opens in a new window">Trusted identity propagation with IAM Roles Anywhere</a></span>.</td>
+         </tr>
+        </tbody>
+       </table>
+       <div class="RichTextHeading">
+        <h2>Conclusion</h2>
+       </div>
+       <p>With this launch, TIP carries the identity of the user or workload from a trusted identity source into the role session for IAM federation, IAM Identity Center, and IAM Roles Anywhere. You can grant access based on the user or workload making the request and use CloudTrail to trace actions across more than 250 supported AWS services back to that identity. This gives you a consistent authorization and audit model across federation paths, without creating a separate role for every identity or adding the sts:SetContext permission to role trust policies.</p>
+       <p>To get started, find your federation path in the preceding table and follow the steps in the <b>How to start</b> column.</p>
+       <p>If you have questions about this post, contact <a href="/contact-us/" target="_blank" rel="noopener">AWS Support</a> or start a new thread on <a href="https://repost.aws/" target="_blank" rel="noopener">AWS re:Post</a>.</p>
+       <hr/>
+       <footer>
+        <div class="blog-author-box">
+         <div class="blog-author-image">
+          <img loading="lazy" src="https://d2908q01vomqb2.cloudfront.net/22d200f8670dbdb3e253a90eee5098477c95c23d/2026/11/17/Laura-Reith.png" alt="Laura Reith" width="120" height="160" class="aligncenter size-full wp-image-44740"/>
+         </div>
+         <h3 class="lb-h4">Laura Reith</h3>
+         <p>Laura is an Identity Solutions Architect at AWS, where she thrives on helping customers overcome security and identity challenges. In her free time, she enjoys wreck diving and traveling around the world.</p>
+         <p></p>
+        </div>
+       </footer>
+       <footer>
+        <div class="blog-author-box">
+         <div class="blog-author-image">
+          <img loading="lazy" src="https://d2908q01vomqb2.cloudfront.net/22d200f8670dbdb3e253a90eee5098477c95c23d/2026/06/23/Rishi-Tripathy.jpg" alt="Rishi Tripathy" width="120" height="160" class="aligncenter size-full wp-image-42668"/>
+         </div>
+         <h3 class="lb-h4">Rishi Tripathy</h3>
+         <p>Rishi is a Principal Product Manager on the AWS Identity and Access Management (IAM) team. He focuses on access control mechanisms that help enterprises secure their AWS environments at scale. He is passionate about building security primitives that are straightforward to adopt and hard to misconfigure.</p>
+         <p></p>
+        </div>
+       </footer>
+       <footer>
+        <div class="blog-author-box">
+         <div class="blog-author-image">
+          <img loading="lazy" src="https://d2908q01vomqb2.cloudfront.net/22d200f8670dbdb3e253a90eee5098477c95c23d/2026/11/17/Songzhi-Liu.jpg" alt="Songzhi Liu" width="120" height="160" class="aligncenter size-full wp-image-44741"/>
+         </div>
+         <h3 class="lb-h4">Songzhi Liu</h3>
+         <p>Songzhi is a Principal Big Data Architect with the AWS Identity Solutions team. In this role, he collaborates closely with AWS customers and cross-functional teams to design and implement scalable data architectures, focusing on integrating big data and machine learning solutions to enhance identity awareness within the AWS ecosystem.</p>
+         <p></p>
+        </div>
+       </footer>
+       <footer>
+        <div class="blog-author-box">
+         <div class="blog-author-image">
+          <img loading="lazy" src="https://d2908q01vomqb2.cloudfront.net/22d200f8670dbdb3e253a90eee5098477c95c23d/2026/11/17/Shweta-Motwani.jpg" alt="Shweta Motwani" width="120" height="160" class="aligncenter size-full wp-image-44742"/>
+         </div>
+         <h3 class="lb-h4">Shweta Motwani</h3>
+         <p>Shweta is a Senior Product Manager on the AWS IAM Identity Center team, focused on increasing identity awareness across AWS services to allow for improved auditing and access control. Shweta joined AWS in 2017 and has previously worked as a product manager in Amazon EBS, driving Provisioned IOPS growth and with software partners in the AWS Partner Network.</p>
+         <p></p>
+        </div>
+       </footer><!-- '"` -->
+      </section>
+      <footer>
+       <div class="blog-tag-list">
+        TAGS: <span property="keywords"><a href="/blogs/security/tag/iam/" rel="tag">IAM</a>, <a href="/blogs/security/tag/iam-identity-center/" rel="tag">IAM Identity Center</a>, <a href="/blogs/security/tag/security-blog/" rel="tag">Security Blog</a></span>
+       </div>
+      </footer>
+      <aside id="Comments" class="blog-comments">
+       <div data-lb-comp="aws-blog:cosmic-comments" data-env="prod" data-content-id="0be60892-ec34-4049-90d8-c59f5043acc7" data-title="Know the identity behind the role: Authorize and audit with trusted identity propagation" data-url="https://aws.amazon.com/blogs/security/know-the-identity-behind-the-role-authorize-and-audit-with-trusted-identity-propagation/">
+        <p data-failed-message="Comments cannot be loaded… Please refresh and try again.">Loading comments…</p>
+       </div>
+      </aside>
+      <div class="js-mbox" data-mbox="en_blog_post_comments"></div>
+     </article></body></html>
+</body></html>

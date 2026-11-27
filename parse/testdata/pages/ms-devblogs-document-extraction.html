@@ -1,0 +1,401 @@
+<!DOCTYPE html><html><head><meta charset="utf-8">
+<title>Introducing DocumentExtractionClient (preview): Extract documents in .NET - .NET Blog</title>
+<meta property="og:title" name="" content="Introducing DocumentExtractionClient (preview): Extract documents in .NET - .NET Blog">
+<meta property="og:site_name" name="" content=".NET Blog">
+<meta property="" name="author" content="Luis Quintanilla">
+<meta property="article:published_time" name="" content="2026-11-24T18:05:00+00:00">
+</head><body>
+<!-- source: https://devblogs.microsoft.com/dotnet/document-extraction-dotnet-preview/ | captured: 2026-11-27 | selector: article -->
+<html><head></head><body><article data-clarity-region="article" class="middle-column pe-xl-198" id="post-61302">
+        <div class="entry-content sharepostcontent  " data-bi-area="body_article" data-bi-id="post_page_body_article">
+            <p>A lot of the information your apps need lives in documents. Invoices, contracts, reports, forms, and slide decks arrive as PDFs, scans, images, and Office files. Getting their content and structure out is the first step for search, automation, data entry, and archiving. It’s also how AI apps get the context they need. Before a model can answer questions about a document, your app has to turn that document into something the model can work with. Until now, each parser or service came with its own SDK and object model. Moving to another tool meant rewriting the code that used the results.</p>
+<p>Today we’re introducing a preview of <code>DocumentExtractionClient</code> in <code>Microsoft.Extensions.DocumentExtraction</code>, along with a set of starter providers in the <a href="https://github.com/CommunityToolkit/AI/tree/main/DocumentExtraction">.NET AI Community Toolkit</a>. Whichever provider you choose, the flow is the same. You load a document, pick a provider, and extract its contents into a common structure. Providers include a PDF parser that runs in process, a vision model behind any <code>IChatClient</code>, and cloud services like Azure Content Understanding.</p>
+<p>In this post, you’ll learn what document extraction is, where <code>DocumentExtractionClient</code> fits among the .NET AI building blocks, and how to extract your first document, swap providers, and add middleware. Then you’ll feed the results into a data ingestion pipeline with <code>Microsoft.Extensions.DataIngestion</code>, the foundation for context engineering, agentic workflows, and retrieval-augmented generation (RAG). Every sample is a single C# file you can run with <code>dotnet run</code>. They’re all in the <a href="https://github.com/luisquintanilla/dotnet-document-extraction-samples">document extraction samples repo</a>.</p>
+<h2>What is document extraction?</h2>
+<p>Document extraction turns a file, such as a PDF, a scanned image, or an Office document, into structured content. A document shows text on a page, but the file often doesn’t say what that text <em>is</em>. A heading, a table cell, and a page number can all look like ordinary characters. Extraction recovers that structure, including:</p>
+<ul>
+<li><strong>Headings and paragraphs</strong>, so you know how the document is organized.</li>
+<li><strong>Tables</strong>, as a grid of cells, including merged header cells.</li>
+<li><strong>Figures</strong>, with their position and any description the provider can produce.</li>
+<li><strong>Sources</strong>, the page and region each element came from, so you can cite it or highlight it later.</li>
+</ul>
+<p>Getting there is harder than it sounds. Office files and many PDFs store their text digitally, so you can read it directly. Scans and photos are only pictures of pages, so they need optical character recognition (OCR). Tables have merged header cells, pages have running headers and footers, and multi-column layouts confuse a naive reading order. Different tools solve different parts of the problem. Each one returns its results in a different shape.</p>
+<p>Structure matters wherever you use the content, especially in AI apps. Models answer better when you give them the right context, and the right context depends on structure. When you chunk a document at its headings, each chunk covers one topic. When you flatten a table into a list of words, the model can no longer tell which number belongs to which row.</p>
+<h2>Introducing DocumentExtractionClient</h2>
+<p><code>DocumentExtractionClient</code> gives you one API for document extraction in .NET, regardless of which tool does the work. Its main method, <code>ExtractAsync</code>, takes a stream and returns an <code>ExtractionDocument</code>. That’s a tree of sections that contain text, tables, and images. Each element has sources that point back to where it came from. Providers implement this abstraction, so your code works with the same result type whether a PDF parser, a vision model, or a cloud service read the document.</p>
+<p>If you’ve used <code>IChatClient</code> or <code>IEmbeddingGenerator</code> from <code>Microsoft.Extensions.AI</code>, the pattern will feel familiar, with a common abstraction, interchangeable providers, and middleware you can layer on top.</p>
+<h2>Where it fits</h2>
+<p><img decoding="async" src="https://devblogs.microsoft.com/dotnet/wp-content/uploads/sites/10/2026/11/document-extraction-ai-stack.webp" alt=".NET AI stack by library, from your app and agents down to models, with DocumentExtraction as the read step in context"/></p>
+<p>The .NET AI stack is a set of libraries, organized in layers:</p>
+<ul>
+<li><strong>Your app</strong>: web, desktop, mobile, and service apps built with .NET.</li>
+<li><strong>Agents and tools</strong>: agents that reason and call tools.
+<ul>
+<li><a href="https://www.nuget.org/packages/Microsoft.Agents.AI"><code>Microsoft.Agents.AI</code></a>: Microsoft Agent Framework, for agents and workflows.</li>
+<li><a href="https://www.nuget.org/packages/ModelContextProtocol"><code>ModelContextProtocol</code></a>: the MCP C# SDK, to connect tools and data.</li>
+</ul>
+</li>
+<li><strong>Context</strong>: the data your app and agents work with. Document extraction is the <em>read</em> step of this layer.
+<ul>
+<li><a href="https://www.nuget.org/packages/Microsoft.Extensions.DocumentExtraction"><code>Microsoft.Extensions.DocumentExtraction</code></a>: turns files into structured documents.</li>
+<li><a href="https://www.nuget.org/packages/Microsoft.Extensions.DataIngestion"><code>Microsoft.Extensions.DataIngestion</code></a>: chunks and enriches them.</li>
+<li><a href="https://www.nuget.org/packages/Microsoft.Extensions.VectorData.Abstractions"><code>Microsoft.Extensions.VectorData</code></a>: stores them so you can search them.</li>
+</ul>
+</li>
+<li><strong>Models</strong>: models that work with text, images, or audio, whether they run locally or in the cloud.
+<ul>
+<li><a href="https://www.nuget.org/packages/Microsoft.Extensions.AI"><code>Microsoft.Extensions.AI</code></a>: one way to call any model, with middleware.</li>
+</ul>
+</li>
+</ul>
+<p>Think of these libraries as building blocks. You compose the ones you need to build rich AI experiences, add capabilities as your app grows, and swap in a different provider or implementation without rewriting the rest of your app. You don’t need the whole stack, either. Document extraction works on its own, with or without AI.</p>
+<h2>Pick a provider</h2>
+<p>To help you get started, the <a href="https://github.com/CommunityToolkit/AI/tree/main/DocumentExtraction">.NET AI Community Toolkit</a> includes a set of starter providers. Like <code>DocumentExtractionClient</code>, they’re in preview. PdfPig runs in process. The vision language model runs wherever your <code>IChatClient</code> does, locally or hosted. The rest are hosted services.</p>
+<p><img decoding="async" src="https://devblogs.microsoft.com/dotnet/wp-content/uploads/sites/10/2026/11/document-extraction-providers.webp" alt="Document extraction providers, including PdfPig in process, a vision model on any IChatClient, hosted services, or your own"/></p>
+<table>
+<thead>
+<tr>
+<th>Provider</th>
+<th>Package</th>
+<th>Runs</th>
+<th>Good for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PdfPig</td>
+<td><a href="https://www.nuget.org/packages/CommunityToolkit.DocumentExtraction.PdfPig"><code>CommunityToolkit.DocumentExtraction.PdfPig</code></a></td>
+<td>In process</td>
+<td>PDFs that already have a text layer</td>
+</tr>
+<tr>
+<td>Vision language model</td>
+<td><a href="https://www.nuget.org/packages/CommunityToolkit.DocumentExtraction.VisionLanguageModel"><code>CommunityToolkit.DocumentExtraction.VisionLanguageModel</code></a></td>
+<td>Any <code>IChatClient</code> that accepts images, local or hosted</td>
+<td>Scans and images, when you can review the output</td>
+</tr>
+<tr>
+<td>Azure Content Understanding</td>
+<td><a href="https://www.nuget.org/packages/CommunityToolkit.DocumentExtraction.AzureContentUnderstanding"><code>CommunityToolkit.DocumentExtraction.AzureContentUnderstanding</code></a></td>
+<td>Azure</td>
+<td>OCR, layout, tables, and figures, plus analyzers you can customize</td>
+</tr>
+<tr>
+<td>Azure AI Document Intelligence</td>
+<td><a href="https://www.nuget.org/packages/CommunityToolkit.DocumentExtraction.AzureDocumentIntelligence"><code>CommunityToolkit.DocumentExtraction.AzureDocumentIntelligence</code></a></td>
+<td>Azure</td>
+<td>OCR, layout, tables, and page coordinates</td>
+</tr>
+<tr>
+<td>Mistral OCR</td>
+<td><a href="https://www.nuget.org/packages/CommunityToolkit.DocumentExtraction.Mistral"><code>CommunityToolkit.DocumentExtraction.Mistral</code></a></td>
+<td>Microsoft Foundry or the Mistral API</td>
+<td>Fast OCR to Markdown</td>
+</tr>
+</tbody>
+</table>
+<p>There’s no single best provider, because their capabilities differ. PdfPig is fast, but it reads only PDFs and only the text that’s already in them. A vision model can read scans and images, but you should review its output. A local model can also be slow. Mistral OCR reads PDFs and images. The Azure services also accept formats like Office documents and handle OCR and layout analysis for tables and figures. With any hosted provider, including a hosted vision model, your document leaves your machine. Choose the provider whose capabilities match your documents, and change it later if your needs change.</p>
+<p>These providers are a starting point to help bootstrap the ecosystem. If you need a different parser, an internal service, or a model they don’t cover, you can write your own provider. Derive from <code>DocumentExtractionClient</code> and implement <code>ExtractAsync</code>. Your provider works with the same middleware, dependency injection, and data ingestion code as the starter providers. We’d love to see the community build and share providers for more tools and services.</p>
+<h2>What you’ll need</h2>
+<ul>
+<li><a href="https://dotnet.microsoft.com/download/dotnet/11.0">.NET 11 SDK</a>. On Windows, you can install it with <code>winget install Microsoft.DotNet.SDK.11</code>.</li>
+<li>Optional: <a href="https://ollama.com">Ollama</a> for the vision model and embedding samples.</li>
+<li>Optional: an Azure subscription and the <a href="https://aka.ms/azd">Azure Developer CLI</a> for the cloud providers.</li>
+</ul>
+<p>Don’t want to install anything? Open the samples repo in <a href="https://codespaces.new/luisquintanilla/dotnet-document-extraction-samples">GitHub Codespaces</a>. The dev container has .NET 11 and an Ollama sidecar with the models already pulled.</p>
+<p>The samples use three short intro books I wrote for this post: <em>Tokens, Explained</em>, <em>Tensors in Ten Pages</em>, and <em>Agents Propose, Tools Decide</em>. Each one has headings, running headers and footers, a table with a merged header cell, a figure, and code. That’s enough structure to see how each provider handles a real document. Each book also comes as a scanned copy with no text layer, which you’ll use later in this post.</p>
+<h2>Extract your first document</h2>
+<p>Clone the repo:</p>
+<pre><code class="language-bash">git clone https://github.com/luisquintanilla/dotnet-document-extraction-samples
+cd dotnet-document-extraction-samples</code></pre>
+<p>Here’s the first sample, <code>01-extract.cs</code>. It reads a PDF with PdfPig and prints the outline.</p>
+<pre><code class="language-csharp">#!/usr/bin/env dotnet
+#:package Microsoft.Extensions.DocumentExtraction@11.0.0-preview.1.26560.3
+#:package CommunityToolkit.DocumentExtraction.PdfPig@1.0.0-preview
+#:property PublishAot=false
+#:property NoWarn=$(NoWarn);MEDE0001;EXTEXP0019;CTDE0001
+
+using CommunityToolkit.DocumentExtraction.PdfPig;
+using Microsoft.Extensions.AI;
+using Microsoft.Extensions.DocumentExtraction;
+using Microsoft.Extensions.Documents;
+using UglyToad.PdfPig.DocumentLayoutAnalysis.PageSegmenter;
+
+string path = args.Length &gt; 0 ? args[0] : Path.Combine(&#34;books&#34;, &#34;pdf&#34;, &#34;tokens-explained.pdf&#34;);
+
+// PdfPig reads the PDF text layer. Docstrum groups words into paragraph-sized blocks,
+// and the role callback marks large text as a heading. Both are local heuristics.
+using DocumentExtractionClient extractor = new PdfPigDocumentExtractionClient(
+    pageSegmenter: DocstrumBoundingBoxes.Instance,
+    roleResolver: block =&gt; block.TextLines[0].Words[0].Letters[0].PointSize &gt;= 13 ? &#34;heading&#34; : null);
+
+await using var input = File.OpenRead(path);
+ExtractionDocument document = await extractor.ExtractAsync(input, Path.GetFileName(path), &#34;application/pdf&#34;);
+
+Console.WriteLine($&#34;{document.Identifier}: {document.Sections.Count} sections&#34;);
+Console.WriteLine();
+
+foreach (var section in document.Sections)
+{
+    int? page = section.Sources.FirstOrDefault()?.Page.PageNumber;
+    Console.WriteLine($&#34;Section (page {page?.ToString() ?? &#34;?&#34;}), {section.Elements.Count} elements&#34;);
+
+    foreach (var element in section.Elements)
+    {
+        string text = element.Content is TextContent t ? t.Text.ReplaceLineEndings(&#34; &#34;) : &#34;&#34;;
+        if (text.Length &gt; 70) text = text[..67] + &#34;...&#34;;
+
+        string kind = element switch
+        {
+            ExtractionDocumentTextElement { HeadingLevel: { } level } =&gt; $&#34;heading {level}&#34;,
+            ExtractionDocumentTextElement e =&gt; e.Role ?? &#34;text&#34;,
+            ExtractionDocumentTableElement table =&gt; $&#34;table {table.Cells.RowCount}x{table.Cells.ColumnCount}&#34;,
+            ExtractionDocumentImageElement =&gt; &#34;image&#34;,
+            _ =&gt; element.GetType().Name,
+        };
+        Console.WriteLine($&#34;  [{kind}] {text}&#34;);
+    }
+}</code></pre>
+<h2>Run the app</h2>
+<pre><code class="language-bash">dotnet run 01-extract.cs</code></pre>
+<p>You’ll see one section per page. Here’s the start of the output:</p>
+<pre><code class="language-text">tokens-explained.pdf: 5 sections
+
+Section (page 1), 5 elements
+  [heading] Tokens, Explained
+  [heading] A short introduction to tokenization in .NET By Luis Quintanilla In...
+  [text] What a token is, and why models read tokens instead of words The to...
+  [text] Before you start. All examples use the Microsoft.ML.Tokenizers NuGe...
+  [text] Page 1 of 5
+Section (page 2), 14 elements
+  [text] Tokens, Explained
+  [text] Sample book for document extraction
+  [heading] What is a token?
+  [text] A language model never sees your text directly. Before the model ru...
+  ...</code></pre>
+<h2>How it works</h2>
+<p><code>DocumentExtractionClient</code> is the abstraction every provider derives from, so the rest of your code depends only on it. You call <code>ExtractAsync</code> with a stream, an identifier such as the file name, and a media type, and you get back an <code>ExtractionDocument</code>.</p>
+<p>That result is a tree. An <code>ExtractionDocument</code> has <code>Sections</code>, and each section has <code>Elements</code> such as text, tables, and images. Text elements can carry a heading level or a role like <code>pageHeader</code>, and every element can carry <code>Sources</code> that point back to the page it came from.</p>
+<p>A PDF text layer records where letters are on the page but not what they mean. So the sample tells PdfPig how to group words into blocks and which text to treat as a heading (anything 13 points or larger). You can see that heuristic misfire in the output above, where the subtitle and byline are tagged as a heading. It’s a reasonable first pass. When you need more structure, you can swap providers.</p>
+<h2>Swap providers without changing your code</h2>
+<p>The second sample, <code>02-swap-providers.cs</code>, picks a provider by name, and everything after that line is the same for every provider:</p>
+<pre><code class="language-csharp">using DocumentExtractionClient? extractor = Providers.Create(provider, out string? skipped);
+
+// From here down, nothing knows or cares which provider is running.
+ExtractionDocument document = await Samples.ExtractFileAsync(extractor, path);
+Samples.PrintOutline(document);</code></pre>
+<p><code>Providers.Create</code> lives in <a href="https://github.com/luisquintanilla/dotnet-document-extraction-samples/blob/main/common/Providers.cs"><code>common/Providers.cs</code></a>. Here’s how it creates each provider. The Azure providers sign in with <code>DefaultAzureCredential</code>, so there are no keys in the code.</p>
+<pre><code class="language-csharp">// Azure Content Understanding
+DocumentExtractionClient contentUnderstanding = new ContentUnderstandingClient(new Uri(endpoint), new DefaultAzureCredential())
+    .AsDocumentExtractionClient(new() { AnalyzerId = &#34;prebuilt-layout&#34; });
+
+// Azure AI Document Intelligence
+DocumentExtractionClient docIntel = new DocumentIntelligenceClient(new Uri(endpoint), new DefaultAzureCredential())
+    .AsDocumentExtractionClient(new() { DefaultModel = &#34;prebuilt-layout&#34; });
+
+// Mistral OCR in Microsoft Foundry
+DocumentExtractionClient mistral = new MistralDocumentExtractionClient(
+    new MistralDocumentExtractionClientOptions
+    {
+        OcrEndpoint = new Uri(mistralUri),
+        DefaultModel = &#34;mistral-ocr-4-0&#34;,
+        TokenScope = &#34;https://cognitiveservices.azure.com/.default&#34;,
+    },
+    new DefaultAzureCredential());
+
+// A vision language model, using any IChatClient. Here, Ollama.
+IChatClient chat = new OllamaApiClient(new Uri(&#34;http://localhost:11434&#34;), &#34;qwen3.5:4b&#34;);
+DocumentExtractionClient vision = new VisionLanguageModelDocumentExtractionClient(
+    chat, new() { UseStructuredOutput = true });</code></pre>
+<p>The vision model provider takes any <code>IChatClient</code> that accepts images, so you can use a local or a hosted model. This sample uses a local model through Ollama, which accepts images but not PDFs. So <code>Providers.cs</code> renders each PDF page as an image before sending it to the model.</p>
+<p>Samples 02 through 04 all read the same page, page 3 of <em>Tokens, Explained</em> (<code>books/pages/tokens-explained-hero.pdf</code>), because it has a bit of everything, including running headers, a heading, a table with merged cells, a figure, and code. Here it is, labeled with the roles that a service like Azure Content Understanding might return for each part:</p>
+<p><img decoding="async" src="https://devblogs.microsoft.com/dotnet/wp-content/uploads/sites/10/2026/11/document-extraction-sample-page.webp" alt="Page 3 of Tokens, Explained labeled with header, heading, text, table, image, and page number roles"/></p>
+<p>Now run that page through a few providers:</p>
+<pre><code class="language-bash">dotnet run 02-swap-providers.cs -- pdfpig
+dotnet run 02-swap-providers.cs -- cu
+dotnet run 02-swap-providers.cs -- ollama</code></pre>
+<p>Here’s what came back:</p>
+<pre><code class="language-text">PdfPig (local, text layer) took 0.4s
+  p1 [text] Tokens, Explained
+  p1 [text] Sample book for document extraction
+  p1 [heading] Tokenizers in .NET
+  p1 [text] The Microsoft.ML.Tokenizers library brings popular model tokenizers...
+  p1 [text] Tokenizer
+  p1 [text] Algorithm
+  p1 [text] .NET type
+  ... 23 more lines, one per table cell ...
+
+Azure Content Understanding took 10.2s
+  p1 [pageHeader] Tokens, Explained
+  p1 [pageHeader] Sample book for document extraction
+  p1 [heading] Tokenizers in .NET
+  p1 [text] The Microsoft. ML. Tokenizers library brings popular model tokenize...
+  p1 [table 6x5]
+  p1 [image]
+  ...
+  p1 [pageNumber] Page 3 of 5
+
+Vision language model (Ollama) took 23.6s
+  p1 [text] # Tokens, Explained  Sample book for document extraction  ## Tokeni...
+  p1 [table 6x5]
+  p1 [image]</code></pre>
+<p>The same extraction code produces different results because each provider handles extraction differently. PdfPig was fastest, but it returned the table as loose lines of text. Content Understanding recognized the table, the figure, and the running headers, and labeled each one with a role. The vision model also found the table, and it returned the text as Markdown.</p>
+<p>The third sample, <code>03-compare.cs</code>, runs every provider you’ve configured on the same page and writes a side-by-side report:</p>
+<pre><code class="language-text">pdfpig      0.4s  1 headings, 34 text, 0 tables, 0 images
+ollama     26.9s  0 headings, 1 text, 1 tables, 1 images
+mistral    10.2s  0 headings, 2 text, 0 tables, 1 images
+docintel   13.0s  2 headings, 9 text, 1 tables, 1 images
+cu         10.4s  1 headings, 10 text, 1 tables, 1 images</code></pre>
+<p>Even the two Azure services differ here. Document Intelligence tagged both headings on the page, while Content Understanding returned the second one as plain text. These timings come from my machine and the cloud services I provisioned, so yours might vary depending on your setup. The shape of the results is what matters, so try a few providers on your own documents before you choose one.</p>
+<h2>Work with the results</h2>
+<h3>Walk the whole tree</h3>
+<p>An <code>ExtractionDocument</code> is a tree by design. <code>document.Sections</code> holds the root sections, and a section’s <code>Elements</code> can include nested sections as well as content. How deeply sections nest depends on the provider. PdfPig returns one section per page, while layout-aware providers like Content Understanding and Document Intelligence map the document’s own hierarchy into nested sections. On the sample page, a loop over <code>document.Sections</code> and their <code>Elements</code> reaches only 4 of the 13 content elements that Content Understanding returns.</p>
+<p><img decoding="async" src="https://devblogs.microsoft.com/dotnet/wp-content/uploads/sites/10/2026/11/document-extraction-result-tree.webp" alt="Content Understanding result tree where a two-level loop reaches 4 of 13 elements and EnumerateContent reaches all 13"/></p>
+<p>To reach all of the content, use <code>EnumerateContent()</code>, which walks the tree depth-first in document order and returns every element that isn’t a section:</p>
+<pre><code class="language-csharp">foreach (var table in document.EnumerateContent().OfType&lt;ExtractionDocumentTableElement&gt;())
+{
+    Console.WriteLine($&#34;Table: {table.Cells.RowCount} rows x {table.Cells.ColumnCount} columns&#34;);
+}</code></pre>
+<h3>Read tables cell by cell</h3>
+<p>Tables are a grid in which each cell knows its row, its column, and how many rows and columns it spans. A merged cell appears once, at its top-left position. The fourth sample, <code>04-tables-and-sources.cs</code>, prints every cell:</p>
+<pre><code class="language-csharp">foreach (var cell in table.Cells)
+{
+    if (cell is null) continue; // an empty position in the grid
+
+    string span = (cell.RowSpan, cell.ColumnSpan) switch
+    {
+        (1, 1) =&gt; &#34;&#34;,
+        var (rows, cols) =&gt; $&#34; spans {rows}x{cols}&#34;,
+    };
+    string role = cell.Role is null ? &#34;&#34; : $&#34; ({cell.Role})&#34;;
+    Console.WriteLine($&#34;  [{cell.RowIndex},{cell.ColumnIndex}]{span}{role} {Samples.TextOf(cell.Content)}&#34;);
+}</code></pre>
+<p>Here’s the start of the table from Content Understanding (<code>dotnet run 04-tables-and-sources.cs -- cu</code>). It found the merged header cells and marked them as column headers:</p>
+<pre><code class="language-text">Table: 6 rows x 5 columns
+  [0,0] spans 2x1 (columnHeader) Tokenizer
+  [0,1] spans 2x1 (columnHeader) Algorithm
+  [0,2] spans 2x1 (columnHeader) .NET type
+  [0,3] spans 1x2 (columnHeader) Where you&#39;ll see it
+  [1,3] (columnHeader) Model families
+  [1,4] (columnHeader) Typical use
+  [2,0] (content) Tiktoken
+  [2,1] (content) Optimized BPE
+  [2,2] (content) TiktokenTokenizer
+  ...</code></pre>
+<p>The vision model also got every cell’s text right, but it didn’t report the spans. Differences like that matter when you turn a table back into Markdown for a model to read.</p>
+<h3>Know where things came from</h3>
+<p>Each element has <code>Sources</code>. A source points to a page and, when the provider knows it, a polygon around the element on that page:</p>
+<pre><code class="language-text">&#34;Tokenizers in .NET&#34;
+  page 1, Inch: (0.79,0.81) (2.95,0.81) (2.95,1.06) (0.79,1.06)</code></pre>
+<p>That’s what you need to show a citation or highlight the paragraph an answer came from.</p>
+<h2>Add logging and middleware</h2>
+<p>Because every provider is a <code>DocumentExtractionClient</code>, you can wrap any of them with middleware, the same way you do with <code>IChatClient</code>. Register a client in dependency injection, then layer behavior on top:</p>
+<pre><code class="language-csharp">services.AddKeyedDocumentExtractionClient(&#34;documents&#34;, sp =&gt; new PdfPigDocumentExtractionClient())
+    .UseLogging()
+    .Use((inner, sp) =&gt; new ScannedPdfFallback(inner, sp.GetRequiredKeyedService&lt;DocumentExtractionClient&gt;(&#34;ocr&#34;)));</code></pre>
+<p>To write your own middleware, derive from <code>DelegatingDocumentExtractionClient</code> and override <code>ExtractAsync</code>. Providers have different capabilities, and documents have different needs. A PDF with a text layer only needs PdfPig, a scan needs OCR, and a page full of tables benefits from layout analysis. The fallback in <code>05-pipeline.cs</code> tries PdfPig first. If the PDF comes back with almost no text, it treats the file as a scan and sends the same bytes to an OCR provider instead.</p>
+<p><img decoding="async" src="https://devblogs.microsoft.com/dotnet/wp-content/uploads/sites/10/2026/11/document-extraction-middleware.webp" alt="Flow where PdfPig reads PDFs with a text layer and a scanned PDF falls back to Content Understanding for OCR"/></p>
+<pre><code class="language-csharp">sealed class ScannedPdfFallback(DocumentExtractionClient inner, DocumentExtractionClient ocr) : DelegatingDocumentExtractionClient(inner)
+{
+    public override async Task&lt;ExtractionDocument&gt; ExtractAsync(Stream stream, string identifier, string mediaType,
+        DocumentExtractionOptions? options = null, CancellationToken cancellationToken = default)
+    {
+        // Buffer the input so it can be read twice.
+        using var buffer = new MemoryStream();
+        await stream.CopyToAsync(buffer, cancellationToken);
+        buffer.Position = 0;
+
+        var document = await base.ExtractAsync(buffer, identifier, mediaType, options, cancellationToken);
+        int characters = document.EnumerateContent().Sum(e =&gt; e.Content is TextContent t ? t.Text.Trim().Length : 0);
+        if (characters &gt; 100)
+        {
+            return document;
+        }
+
+        Console.WriteLine($&#34;   No text layer in {identifier} ({characters} characters). Falling back to OCR.&#34;);
+        buffer.Position = 0;
+        return await ocr.ExtractAsync(buffer, identifier, mediaType, options, cancellationToken);
+    }
+}</code></pre>
+<p>Here it is on the regular book and on its scanned copy, with Content Understanding as the OCR provider:</p>
+<pre><code class="language-text">== tokens-explained.pdf
+   pdfpig read tokens-explained.pdf in 1.1s
+   5 sections, about 739 words
+
+== tokens-explained-scanned.pdf
+   pdfpig read tokens-explained-scanned.pdf in 0.0s
+   No text layer in tokens-explained-scanned.pdf (0 characters). Falling back to OCR.
+   cu read tokens-explained-scanned.pdf in 13.1s
+   5 sections, about 767 words</code></pre>
+<p>The app asked for a document and got one, without needing to know that the second file was a scan. The same pattern works for any capability. You can route documents with tables to a layout-aware provider or images to a vision model, and the rest of your code stays the same.</p>
+<h2>Feed a data ingestion pipeline</h2>
+<p>Last year we introduced <a href="https://devblogs.microsoft.com/dotnet/introducing-data-ingestion-building-blocks-preview/">data ingestion building blocks for .NET</a>. <code>Microsoft.Extensions.DataIngestion</code> gives you a pipeline that reads documents, splits them into chunks, and writes them to a vector store. Document extraction fits in at the start. What you ingest becomes context you can use in many ways. You can ground answers in a RAG app, engineer the context you give a model, or give an agent knowledge to search with a tool.</p>
+<p>The sixth sample, <code>06-ingest.cs</code>, shows the RAG case. It extracts the three books, chunks them at their headings, embeds the chunks with an embedding model, and searches them:</p>
+<p><img decoding="async" src="https://devblogs.microsoft.com/dotnet/wp-content/uploads/sites/10/2026/11/document-extraction-rag-pipeline.webp" alt="Pipeline that extracts, chunks, embeds, and stores three books, then answers a question with matching sections"/></p>
+<pre><code class="language-csharp">// Any DocumentExtractionClient works here. This one uses Azure Content Understanding.
+DocumentExtractionClient extractor = new ContentUnderstandingClient(new Uri(endpoint), new DefaultAzureCredential())
+    .AsDocumentExtractionClient(new() { AnalyzerId = &#34;prebuilt-layout&#34; });
+
+IngestionDocumentReader reader = new ExtractionReader(extractor);
+
+var tokenizer = TiktokenTokenizer.CreateForModel(&#34;gpt-4o&#34;);
+IngestionChunker&lt;string&gt; chunker = new HeaderChunker(new IngestionChunkerOptions(tokenizer)
+{
+    MaxTokensPerChunk = 256,
+    OverlapTokens = 32,
+});
+
+IEmbeddingGenerator&lt;string, Embedding&lt;float&gt;&gt; embeddings =
+    new OllamaApiClient(new Uri(&#34;http://localhost:11434&#34;), &#34;embeddinggemma&#34;);
+using var store = new InMemoryVectorStore(new() { EmbeddingGenerator = embeddings });
+using var writer = new VectorStoreWriter&lt;string&gt;(store, dimensionCount: 768);
+
+using var pipeline = new IngestionPipeline&lt;string&gt;(reader, chunker, writer);
+await foreach (var result in pipeline.ProcessAsync(books))
+{
+    Console.WriteLine($&#34;Ingested {Path.GetFileName(result.DocumentId)}: {(result.Succeeded ? &#34;ok&#34; : result.Exception?.Message)}&#34;);
+}</code></pre>
+<p>The pipeline reads documents through an <code>IngestionDocumentReader</code>, so the sample includes its own reader, <code>ExtractionReader</code>, for convenience. It calls <code>ExtractAsync</code> and maps the resulting <code>ExtractionDocument</code> to the <code>IngestionDocument</code> the pipeline chunks:</p>
+<pre><code class="language-csharp">sealed class ExtractionReader(DocumentExtractionClient client) : IngestionDocumentReader
+{
+    public override async Task&lt;IngestionDocument&gt; ReadAsync(Stream source, string identifier, string mediaType,
+        CancellationToken cancellationToken = default)
+    {
+        var extracted = await client.ExtractAsync(source, identifier, mediaType, cancellationToken: cancellationToken);
+        var document = new IngestionDocument(identifier);
+        // Map each section&#39;s headings, paragraphs, and tables to ingestion elements.
+        ...
+        return document;
+    }
+}</code></pre>
+<p>It walks every nested section, keeps headings as headings, and turns tables into Markdown. It skips running headers and page numbers, which only add noise to chunks. For now, if you’re combining the two in your own apps, you can copy the <a href="https://github.com/luisquintanilla/dotnet-document-extraction-samples/blob/main/06-ingest.cs">full reader from the sample</a>. We intend to make composing document extraction and data ingestion simpler in upcoming releases.</p>
+<p>Run it with Content Understanding and ask a question:</p>
+<pre><code class="language-bash">dotnet run 06-ingest.cs -- cu &#34;How do I count tokens before calling a model?&#34;</code></pre>
+<pre><code class="language-text">Ingested agents-propose-tools-decide.pdf: ok
+Ingested tensors-in-ten-pages.pdf: ok
+Ingested tokens-explained.pdf: ok
+
+Q: How do I count tokens before calling a model?
+
+[0.60] tokens-explained.pdf | Plan your budget
+   Plan your budget Think of the context window as a budget you split between the parts of your
+   prompt. ... | Part of the request | Example tokens | | --- | --- | | System prompt | 1,000 | ...
+
+[0.60] tokens-explained.pdf | Three things to remember
+   Three things to remember . A token is not a word. A token often includes its leading space...
+
+[0.55] tokens-explained.pdf | Counting tokens and staying in budget
+   Counting tokens and staying in budget Every model has a context window, the maximum number...</code></pre>
+<p>Each result knows which section it came from, because extraction found the headings and the chunker split there. The top result even includes the budget table as Markdown. Good structure gives you chunks that each cover one topic, with enough context to be useful.</p>
+<h2>Next steps</h2>
+<p>We’re excited to see what you build. Here’s where to go next:</p>
+<ul>
+<li>Try out the <a href="https://github.com/luisquintanilla/dotnet-document-extraction-samples">document extraction samples</a> and run them on your own documents.</li>
+<li>Learn how <a href="https://learn.microsoft.com/dotnet/ai/conceptual/data-ingestion">data ingestion works in .NET</a>.</li>
+</ul>
+<p>We want to hear from you. Share your feedback, ideas, and suggestions, and let us know if something doesn’t work as expected. For <code>DocumentExtractionClient</code> itself, <a href="https://github.com/dotnet/extensions/issues">open an issue in dotnet/extensions</a>. For a specific provider, <a href="https://github.com/CommunityToolkit/AI/issues">open an issue in the .NET AI Community Toolkit</a>.</p>
+        </div><!-- .entry-content -->
+
+        <!-- AI Disclaimer -->
+            </article></body></html>
+</body></html>

@@ -1,0 +1,247 @@
+<!DOCTYPE html><html><head><meta charset="utf-8">
+<title>Building and testing Go - GitHub Docs</title>
+<meta property="og:title" name="" content="Building and testing Go - GitHub Docs">
+<meta property="og:site_name" name="" content="GitHub Docs">
+<meta property="" name="description" content="Learn how to create a continuous integration (CI) workflow to build and test your Go project.">
+</head><body>
+<!-- source: https://docs.github.com/en/actions/tutorials/build-and-test-code/go | captured: 2026-11-27 | selector: .markdown-body -->
+<html><head></head><body><div class="MarkdownContent_markdownBody__v5MYy markdown-body"><h2 id="introduction" tabindex="-1"><a class="heading-link" href="#introduction">Introduction<span class="heading-link-symbol" aria-hidden="true"></span></a></h2>
+<p>This guide shows you how to build, test, and publish a Go package.</p>
+<p>GitHub-hosted runners have a tools cache with preinstalled software, which includes the dependencies for Go. For a full list of up-to-date software and the preinstalled versions of Go, see <a href="/en/actions/concepts/runners/github-hosted-runners#preinstalled-software-for-github-owned-images">GitHub-hosted runners</a>.</p>
+<h2 id="prerequisites" tabindex="-1"><a class="heading-link" href="#prerequisites">Prerequisites<span class="heading-link-symbol" aria-hidden="true"></span></a></h2>
+<p>You should already be familiar with YAML syntax and how it&#39;s used with GitHub Actions. For more information, see <a href="/en/actions/reference/workflows-and-actions/workflow-syntax">Workflow syntax for GitHub Actions</a>.</p>
+<p>We recommend that you have a basic understanding of the Go language. For more information, see <a href="https://golang.org/doc/tutorial/getting-started">Getting started with Go</a>.</p>
+<h2 id="using-a-go-workflow-template" tabindex="-1"><a class="heading-link" href="#using-a-go-workflow-template">Using a Go workflow template<span class="heading-link-symbol" aria-hidden="true"></span></a></h2>
+<p>To get started quickly, add a workflow template to the <code>.github/workflows</code> directory of your repository.</p>
+<p>GitHub provides a Go workflow template that should work for most Go projects. The subsequent sections of this guide give examples of how you can customize this workflow template.</p>
+<ol>
+<li>
+<p>On GitHub, navigate to the main page of the repository.</p>
+</li>
+<li>
+<p>Under your repository name, click <strong><svg version="1.1" width="16" height="16" viewBox="0 0 16 16" class="octicon octicon-play" aria-label="play" role="img"><path d="M8 0a8 8 0 1 1 0 16A8 8 0 0 1 8 0ZM1.5 8a6.5 6.5 0 1 0 13 0 6.5 6.5 0 0 0-13 0Zm4.879-2.773 4.264 2.559a.25.25 0 0 1 0 .428l-4.264 2.559A.25.25 0 0 1 6 10.559V5.442a.25.25 0 0 1 .379-.215Z"></path></svg> Actions</strong>.</p>
+<p><picture><source srcset="/assets/cb-12958/mw-1440/images/help/repository/actions-tab-global-nav-update.webp 1x" type="image/webp"/><img alt="Screenshot of the tabs for the &#34;github/docs&#34; repository. The &#34;Actions&#34; tab is highlighted with an orange outline." class="Primer_Brand__Image-module__Image___FgVuK" src="/assets/cb-12958/images/help/repository/actions-tab-global-nav-update.png"/></picture></p>
+</li>
+<li>
+<p>If you already have a workflow in your repository, click <strong>New workflow</strong>.</p>
+</li>
+<li>
+<p>The &#34;Choose a workflow&#34; page shows a selection of recommended workflow templates. Search for &#34;go&#34;.</p>
+</li>
+<li>
+<p>Filter the selection of workflows by clicking <strong>Continuous integration</strong>.</p>
+</li>
+<li>
+<p>On the &#34;Go - by GitHub Actions&#34; workflow, click <strong>Configure</strong>.</p>
+<p><picture><source srcset="/assets/cb-101514/mw-1440/images/help/actions/starter-workflow-go.webp 1x" type="image/webp"/><img alt="Screenshot of the &#34;Choose a workflow&#34; page. The &#34;Configure&#34; button on the &#34;Go&#34; workflow is highlighted with an orange outline." class="Primer_Brand__Image-module__Image___FgVuK" src="/assets/cb-101514/images/help/actions/starter-workflow-go.png"/></picture></p>
+</li>
+<li>
+<p>Edit the workflow as required. For example, change the version of Go.</p>
+</li>
+<li>
+<p>Click <strong>Commit changes</strong>.</p>
+<p>The <code>go.yml</code> workflow file is added to the <code>.github/workflows</code> directory of your repository.</p>
+</li>
+</ol>
+<h2 id="specifying-a-go-version" tabindex="-1"><a class="heading-link" href="#specifying-a-go-version">Specifying a Go version<span class="heading-link-symbol" aria-hidden="true"></span></a></h2>
+<p>The easiest way to specify a Go version is by using the <code>setup-go</code> action provided by GitHub. For more information see, the <a href="https://github.com/actions/setup-go/"><code>setup-go</code> action</a>.</p>
+<p>To use a preinstalled version of Go on a GitHub-hosted runner, pass the relevant version to the <code>go-version</code> property of the <code>setup-go</code> action. This action finds a specific version of Go from the tools cache on each runner, and adds the necessary binaries to <code>PATH</code>. These changes will persist for the remainder of the job.</p>
+<p>The <code>setup-go</code> action is the recommended way of using Go with GitHub Actions, because it helps ensure consistent behavior across different runners and different versions of Go. If you are using a self-hosted runner, you must install Go and add it to <code>PATH</code>.</p>
+<h3 id="using-multiple-versions-of-go" tabindex="-1"><a class="heading-link" href="#using-multiple-versions-of-go">Using multiple versions of Go<span class="heading-link-symbol" aria-hidden="true"></span></a></h3>
+<div class="code-example"><header class="d-flex flex-items-center flex-justify-between p-2 text-small rounded-top-1 border-top border-left border-right"><span class="flex-1">YAML</span><button type="button" aria-label="Copy YAML code to clipboard" data-clipboard="3436309650" class="js-btn-copy btn btn-sm tooltipped tooltipped-nw"><svg version="1.1" width="16" height="16" viewBox="0 0 16 16" class="octicon octicon-copy" aria-hidden="true"><path d="M0 6.75C0 5.784.784 5 1.75 5h1.5a.75.75 0 0 1 0 1.5h-1.5a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25v-1.5a.75.75 0 0 1 1.5 0v1.5A1.75 1.75 0 0 1 9.25 16h-7.5A1.75 1.75 0 0 1 0 14.25Z"></path><path d="M5 1.75C5 .784 5.784 0 6.75 0h7.5C15.216 0 16 .784 16 1.75v7.5A1.75 1.75 0 0 1 14.25 11h-7.5A1.75 1.75 0 0 1 5 9.25Zm1.75-.25a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25v-7.5a.25.25 0 0 0-.25-.25Z"></path></svg></button><pre hidden="" data-clipboard="3436309650">name: Go
+
+on: [push]
+
+jobs:
+  build:
+
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        go-version: [ &#39;1.19&#39;, &#39;1.20&#39;, &#39;1.21.x&#39; ]
+
+    steps:
+      - uses: actions/checkout@v6
+      - name: Setup Go ${{ matrix.go-version }}
+        uses: actions/setup-go@v5
+        with:
+          go-version: ${{ matrix.go-version }}
+      # You can test your matrix by printing the current Go version
+      - name: Display Go version
+        run: go version
+</pre></header><pre><code class="hljs language-yaml"><span class="hljs-attr">name:</span> <span class="hljs-string">Go</span>
+
+<span class="hljs-attr">on:</span> [<span class="hljs-string">push</span>]
+
+<span class="hljs-attr">jobs:</span>
+  <span class="hljs-attr">build:</span>
+
+    <span class="hljs-attr">runs-on:</span> <span class="hljs-string">ubuntu-latest</span>
+    <span class="hljs-attr">strategy:</span>
+      <span class="hljs-attr">matrix:</span>
+        <span class="hljs-attr">go-version:</span> [ <span class="hljs-string">&#39;1.19&#39;</span>, <span class="hljs-string">&#39;1.20&#39;</span>, <span class="hljs-string">&#39;1.21.x&#39;</span> ]
+
+    <span class="hljs-attr">steps:</span>
+      <span class="hljs-bullet">-</span> <span class="hljs-attr">uses:</span> <span class="hljs-string">actions/checkout@v6</span>
+      <span class="hljs-bullet">-</span> <span class="hljs-attr">name:</span> <span class="hljs-string">Setup</span> <span class="hljs-string">Go</span> <span class="hljs-string">${{</span> <span class="hljs-string">matrix.go-version</span> <span class="hljs-string">}}</span>
+        <span class="hljs-attr">uses:</span> <span class="hljs-string">actions/setup-go@v5</span>
+        <span class="hljs-attr">with:</span>
+          <span class="hljs-attr">go-version:</span> <span class="hljs-string">${{</span> <span class="hljs-string">matrix.go-version</span> <span class="hljs-string">}}</span>
+      <span class="hljs-comment"># You can test your matrix by printing the current Go version</span>
+      <span class="hljs-bullet">-</span> <span class="hljs-attr">name:</span> <span class="hljs-string">Display</span> <span class="hljs-string">Go</span> <span class="hljs-string">version</span>
+        <span class="hljs-attr">run:</span> <span class="hljs-string">go</span> <span class="hljs-string">version</span>
+</code></pre></div>
+<h3 id="using-a-specific-go-version" tabindex="-1"><a class="heading-link" href="#using-a-specific-go-version">Using a specific Go version<span class="heading-link-symbol" aria-hidden="true"></span></a></h3>
+<p>You can configure your job to use a specific version of Go, such as <code>1.20.8</code>. Alternatively, you can use semantic version syntax to get the latest minor release. This example uses the latest patch release of Go 1.21:</p>
+<div class="code-example"><header class="d-flex flex-items-center flex-justify-between p-2 text-small rounded-top-1 border-top border-left border-right"><span class="flex-1">YAML</span><button type="button" aria-label="Copy YAML code to clipboard" data-clipboard="2455159441" class="js-btn-copy btn btn-sm tooltipped tooltipped-nw"><svg version="1.1" width="16" height="16" viewBox="0 0 16 16" class="octicon octicon-copy" aria-hidden="true"><path d="M0 6.75C0 5.784.784 5 1.75 5h1.5a.75.75 0 0 1 0 1.5h-1.5a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25v-1.5a.75.75 0 0 1 1.5 0v1.5A1.75 1.75 0 0 1 9.25 16h-7.5A1.75 1.75 0 0 1 0 14.25Z"></path><path d="M5 1.75C5 .784 5.784 0 6.75 0h7.5C15.216 0 16 .784 16 1.75v7.5A1.75 1.75 0 0 1 14.25 11h-7.5A1.75 1.75 0 0 1 5 9.25Zm1.75-.25a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25v-7.5a.25.25 0 0 0-.25-.25Z"></path></svg></button><pre hidden="" data-clipboard="2455159441">      - name: Setup Go 1.21.x
+        uses: actions/setup-go@v5
+        with:
+          # Semantic version range syntax or exact version of Go
+          go-version: &#39;1.21.x&#39;
+</pre></header><pre><code class="hljs language-yaml">      <span class="hljs-bullet">-</span> <span class="hljs-attr">name:</span> <span class="hljs-string">Setup</span> <span class="hljs-string">Go</span> <span class="hljs-number">1.21</span><span class="hljs-string">.x</span>
+        <span class="hljs-attr">uses:</span> <span class="hljs-string">actions/setup-go@v5</span>
+        <span class="hljs-attr">with:</span>
+          <span class="hljs-comment"># Semantic version range syntax or exact version of Go</span>
+          <span class="hljs-attr">go-version:</span> <span class="hljs-string">&#39;1.21.x&#39;</span>
+</code></pre></div>
+<h2 id="installing-dependencies" tabindex="-1"><a class="heading-link" href="#installing-dependencies">Installing dependencies<span class="heading-link-symbol" aria-hidden="true"></span></a></h2>
+<p>You can use <code>go get</code> to install dependencies:</p>
+<div class="code-example"><header class="d-flex flex-items-center flex-justify-between p-2 text-small rounded-top-1 border-top border-left border-right"><span class="flex-1">YAML</span><button type="button" aria-label="Copy YAML code to clipboard" data-clipboard="2843166614" class="js-btn-copy btn btn-sm tooltipped tooltipped-nw"><svg version="1.1" width="16" height="16" viewBox="0 0 16 16" class="octicon octicon-copy" aria-hidden="true"><path d="M0 6.75C0 5.784.784 5 1.75 5h1.5a.75.75 0 0 1 0 1.5h-1.5a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25v-1.5a.75.75 0 0 1 1.5 0v1.5A1.75 1.75 0 0 1 9.25 16h-7.5A1.75 1.75 0 0 1 0 14.25Z"></path><path d="M5 1.75C5 .784 5.784 0 6.75 0h7.5C15.216 0 16 .784 16 1.75v7.5A1.75 1.75 0 0 1 14.25 11h-7.5A1.75 1.75 0 0 1 5 9.25Zm1.75-.25a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25v-7.5a.25.25 0 0 0-.25-.25Z"></path></svg></button><pre hidden="" data-clipboard="2843166614">    steps:
+      - uses: actions/checkout@v6
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: &#39;1.21.x&#39;
+      - name: Install dependencies
+        run: |
+          go get .
+          go get example.com/octo-examplemodule
+          go get example.com/octo-examplemodule@v1.3.4
+</pre></header><pre><code class="hljs language-yaml">    <span class="hljs-attr">steps:</span>
+      <span class="hljs-bullet">-</span> <span class="hljs-attr">uses:</span> <span class="hljs-string">actions/checkout@v6</span>
+      <span class="hljs-bullet">-</span> <span class="hljs-attr">name:</span> <span class="hljs-string">Setup</span> <span class="hljs-string">Go</span>
+        <span class="hljs-attr">uses:</span> <span class="hljs-string">actions/setup-go@v5</span>
+        <span class="hljs-attr">with:</span>
+          <span class="hljs-attr">go-version:</span> <span class="hljs-string">&#39;1.21.x&#39;</span>
+      <span class="hljs-bullet">-</span> <span class="hljs-attr">name:</span> <span class="hljs-string">Install</span> <span class="hljs-string">dependencies</span>
+        <span class="hljs-attr">run:</span> <span class="hljs-string">|
+          go get .
+          go get example.com/octo-examplemodule
+          go get example.com/octo-examplemodule@v1.3.4
+</span></code></pre></div>
+<h3 id="caching-dependencies" tabindex="-1"><a class="heading-link" href="#caching-dependencies">Caching dependencies<span class="heading-link-symbol" aria-hidden="true"></span></a></h3>
+<p>You can cache and restore dependencies using the <a href="https://github.com/actions/setup-go"><code>setup-go</code> action</a>. By default, caching is enabled when using the <code>setup-go</code> action.</p>
+<p>The <code>setup-go</code> action searches for the dependency file, <code>go.sum</code>, in the repository root and uses the hash of the dependency file as a part of the cache key.</p>
+<p>You can use the <code>cache-dependency-path</code> parameter for cases when multiple dependency files are used, or when they are located in different subdirectories.</p>
+<div class="code-example"><header class="d-flex flex-items-center flex-justify-between p-2 text-small rounded-top-1 border-top border-left border-right"><span class="flex-1">YAML</span><button type="button" aria-label="Copy YAML code to clipboard" data-clipboard="1086668017" class="js-btn-copy btn btn-sm tooltipped tooltipped-nw"><svg version="1.1" width="16" height="16" viewBox="0 0 16 16" class="octicon octicon-copy" aria-hidden="true"><path d="M0 6.75C0 5.784.784 5 1.75 5h1.5a.75.75 0 0 1 0 1.5h-1.5a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25v-1.5a.75.75 0 0 1 1.5 0v1.5A1.75 1.75 0 0 1 9.25 16h-7.5A1.75 1.75 0 0 1 0 14.25Z"></path><path d="M5 1.75C5 .784 5.784 0 6.75 0h7.5C15.216 0 16 .784 16 1.75v7.5A1.75 1.75 0 0 1 14.25 11h-7.5A1.75 1.75 0 0 1 5 9.25Zm1.75-.25a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25v-7.5a.25.25 0 0 0-.25-.25Z"></path></svg></button><pre hidden="" data-clipboard="1086668017">      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: &#39;1.17&#39;
+          cache-dependency-path: subdir/go.sum
+</pre></header><pre><code class="hljs language-yaml">      <span class="hljs-bullet">-</span> <span class="hljs-attr">name:</span> <span class="hljs-string">Setup</span> <span class="hljs-string">Go</span>
+        <span class="hljs-attr">uses:</span> <span class="hljs-string">actions/setup-go@v5</span>
+        <span class="hljs-attr">with:</span>
+          <span class="hljs-attr">go-version:</span> <span class="hljs-string">&#39;1.17&#39;</span>
+          <span class="hljs-attr">cache-dependency-path:</span> <span class="hljs-string">subdir/go.sum</span>
+</code></pre></div>
+<p>If you have a custom requirement or need finer controls for caching, you can use the <a href="https://github.com/marketplace/actions/cache"><code>cache</code> action</a>. For more information, see <a href="/en/actions/reference/workflows-and-actions/dependency-caching">Dependency caching reference</a>.</p>
+<h2 id="building-and-testing-your-code" tabindex="-1"><a class="heading-link" href="#building-and-testing-your-code">Building and testing your code<span class="heading-link-symbol" aria-hidden="true"></span></a></h2>
+<p>You can use the same commands that you use locally to build and test your code. This example workflow demonstrates how to use <code>go build</code> and <code>go test</code> in a job:</p>
+<div class="code-example"><header class="d-flex flex-items-center flex-justify-between p-2 text-small rounded-top-1 border-top border-left border-right"><span class="flex-1">YAML</span><button type="button" aria-label="Copy YAML code to clipboard" data-clipboard="1219819661" class="js-btn-copy btn btn-sm tooltipped tooltipped-nw"><svg version="1.1" width="16" height="16" viewBox="0 0 16 16" class="octicon octicon-copy" aria-hidden="true"><path d="M0 6.75C0 5.784.784 5 1.75 5h1.5a.75.75 0 0 1 0 1.5h-1.5a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25v-1.5a.75.75 0 0 1 1.5 0v1.5A1.75 1.75 0 0 1 9.25 16h-7.5A1.75 1.75 0 0 1 0 14.25Z"></path><path d="M5 1.75C5 .784 5.784 0 6.75 0h7.5C15.216 0 16 .784 16 1.75v7.5A1.75 1.75 0 0 1 14.25 11h-7.5A1.75 1.75 0 0 1 5 9.25Zm1.75-.25a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25v-7.5a.25.25 0 0 0-.25-.25Z"></path></svg></button><pre hidden="" data-clipboard="1219819661">name: Go
+on: [push]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v6
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: &#39;1.21.x&#39;
+      - name: Install dependencies
+        run: go get .
+      - name: Build
+        run: go build -v ./...
+      - name: Test with the Go CLI
+        run: go test
+</pre></header><pre><code class="hljs language-yaml"><span class="hljs-attr">name:</span> <span class="hljs-string">Go</span>
+<span class="hljs-attr">on:</span> [<span class="hljs-string">push</span>]
+
+<span class="hljs-attr">jobs:</span>
+  <span class="hljs-attr">build:</span>
+    <span class="hljs-attr">runs-on:</span> <span class="hljs-string">ubuntu-latest</span>
+
+    <span class="hljs-attr">steps:</span>
+      <span class="hljs-bullet">-</span> <span class="hljs-attr">uses:</span> <span class="hljs-string">actions/checkout@v6</span>
+      <span class="hljs-bullet">-</span> <span class="hljs-attr">name:</span> <span class="hljs-string">Setup</span> <span class="hljs-string">Go</span>
+        <span class="hljs-attr">uses:</span> <span class="hljs-string">actions/setup-go@v5</span>
+        <span class="hljs-attr">with:</span>
+          <span class="hljs-attr">go-version:</span> <span class="hljs-string">&#39;1.21.x&#39;</span>
+      <span class="hljs-bullet">-</span> <span class="hljs-attr">name:</span> <span class="hljs-string">Install</span> <span class="hljs-string">dependencies</span>
+        <span class="hljs-attr">run:</span> <span class="hljs-string">go</span> <span class="hljs-string">get</span> <span class="hljs-string">.</span>
+      <span class="hljs-bullet">-</span> <span class="hljs-attr">name:</span> <span class="hljs-string">Build</span>
+        <span class="hljs-attr">run:</span> <span class="hljs-string">go</span> <span class="hljs-string">build</span> <span class="hljs-string">-v</span> <span class="hljs-string">./...</span>
+      <span class="hljs-bullet">-</span> <span class="hljs-attr">name:</span> <span class="hljs-string">Test</span> <span class="hljs-string">with</span> <span class="hljs-string">the</span> <span class="hljs-string">Go</span> <span class="hljs-string">CLI</span>
+        <span class="hljs-attr">run:</span> <span class="hljs-string">go</span> <span class="hljs-string">test</span>
+</code></pre></div>
+<h2 id="packaging-workflow-data-as-artifacts" tabindex="-1"><a class="heading-link" href="#packaging-workflow-data-as-artifacts">Packaging workflow data as artifacts<span class="heading-link-symbol" aria-hidden="true"></span></a></h2>
+<p>After a workflow completes, you can upload the resulting artifacts for analysis. For example, you may need to save log files, core dumps, test results, or screenshots. The following example demonstrates how you can use the <code>upload-artifact</code> action to upload test results.</p>
+<p>For more information, see <a href="/en/actions/tutorials/store-and-share-data">Store and share data with workflow artifacts</a>.</p>
+<div class="code-example"><header class="d-flex flex-items-center flex-justify-between p-2 text-small rounded-top-1 border-top border-left border-right"><span class="flex-1">YAML</span><button type="button" aria-label="Copy YAML code to clipboard" data-clipboard="2121361589" class="js-btn-copy btn btn-sm tooltipped tooltipped-nw"><svg version="1.1" width="16" height="16" viewBox="0 0 16 16" class="octicon octicon-copy" aria-hidden="true"><path d="M0 6.75C0 5.784.784 5 1.75 5h1.5a.75.75 0 0 1 0 1.5h-1.5a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25v-1.5a.75.75 0 0 1 1.5 0v1.5A1.75 1.75 0 0 1 9.25 16h-7.5A1.75 1.75 0 0 1 0 14.25Z"></path><path d="M5 1.75C5 .784 5.784 0 6.75 0h7.5C15.216 0 16 .784 16 1.75v7.5A1.75 1.75 0 0 1 14.25 11h-7.5A1.75 1.75 0 0 1 5 9.25Zm1.75-.25a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25v-7.5a.25.25 0 0 0-.25-.25Z"></path></svg></button><pre hidden="" data-clipboard="2121361589">name: Upload Go test results
+
+on: [push]
+
+jobs:
+  build:
+
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        go-version: [ &#39;1.19&#39;, &#39;1.20&#39;, &#39;1.21.x&#39; ]
+
+    steps:
+      - uses: actions/checkout@v6
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: ${{ matrix.go-version }}
+      - name: Install dependencies
+        run: go get .
+      - name: Test with Go
+        run: go test -json &gt; TestResults-${{ matrix.go-version }}.json
+      - name: Upload Go test results
+        uses: actions/upload-artifact@v4
+        with:
+          name: Go-results-${{ matrix.go-version }}
+          path: TestResults-${{ matrix.go-version }}.json
+</pre></header><pre><code class="hljs language-yaml"><span class="hljs-attr">name:</span> <span class="hljs-string">Upload</span> <span class="hljs-string">Go</span> <span class="hljs-string">test</span> <span class="hljs-string">results</span>
+
+<span class="hljs-attr">on:</span> [<span class="hljs-string">push</span>]
+
+<span class="hljs-attr">jobs:</span>
+  <span class="hljs-attr">build:</span>
+
+    <span class="hljs-attr">runs-on:</span> <span class="hljs-string">ubuntu-latest</span>
+    <span class="hljs-attr">strategy:</span>
+      <span class="hljs-attr">matrix:</span>
+        <span class="hljs-attr">go-version:</span> [ <span class="hljs-string">&#39;1.19&#39;</span>, <span class="hljs-string">&#39;1.20&#39;</span>, <span class="hljs-string">&#39;1.21.x&#39;</span> ]
+
+    <span class="hljs-attr">steps:</span>
+      <span class="hljs-bullet">-</span> <span class="hljs-attr">uses:</span> <span class="hljs-string">actions/checkout@v6</span>
+      <span class="hljs-bullet">-</span> <span class="hljs-attr">name:</span> <span class="hljs-string">Setup</span> <span class="hljs-string">Go</span>
+        <span class="hljs-attr">uses:</span> <span class="hljs-string">actions/setup-go@v5</span>
+        <span class="hljs-attr">with:</span>
+          <span class="hljs-attr">go-version:</span> <span class="hljs-string">${{</span> <span class="hljs-string">matrix.go-version</span> <span class="hljs-string">}}</span>
+      <span class="hljs-bullet">-</span> <span class="hljs-attr">name:</span> <span class="hljs-string">Install</span> <span class="hljs-string">dependencies</span>
+        <span class="hljs-attr">run:</span> <span class="hljs-string">go</span> <span class="hljs-string">get</span> <span class="hljs-string">.</span>
+      <span class="hljs-bullet">-</span> <span class="hljs-attr">name:</span> <span class="hljs-string">Test</span> <span class="hljs-string">with</span> <span class="hljs-string">Go</span>
+        <span class="hljs-attr">run:</span> <span class="hljs-string">go</span> <span class="hljs-string">test</span> <span class="hljs-string">-json</span> <span class="hljs-string">&gt;</span> <span class="hljs-string">TestResults-${{</span> <span class="hljs-string">matrix.go-version</span> <span class="hljs-string">}}.json</span>
+      <span class="hljs-bullet">-</span> <span class="hljs-attr">name:</span> <span class="hljs-string">Upload</span> <span class="hljs-string">Go</span> <span class="hljs-string">test</span> <span class="hljs-string">results</span>
+        <span class="hljs-attr">uses:</span> <span class="hljs-string">actions/upload-artifact@v4</span>
+        <span class="hljs-attr">with:</span>
+          <span class="hljs-attr">name:</span> <span class="hljs-string">Go-results-${{</span> <span class="hljs-string">matrix.go-version</span> <span class="hljs-string">}}</span>
+          <span class="hljs-attr">path:</span> <span class="hljs-string">TestResults-${{</span> <span class="hljs-string">matrix.go-version</span> <span class="hljs-string">}}.json</span>
+</code></pre></div></div></body></html>
+</body></html>

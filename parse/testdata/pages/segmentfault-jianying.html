@@ -1,0 +1,295 @@
+<!DOCTYPE html><html><head><meta charset="utf-8">
+<title>python - 【开源剪映小助手】开发者指南 - Hommy - SegmentFault 思否</title>
+<meta property="" name="description" content="开发者指南目录简介项目结构核心组件架构概览详细组件分析依赖关系分析性能考虑故障排除指南结论附录简介capcut-mate 是一个开源的剪映自动化工具，提供基于 ...">
+</head><body>
+<!-- source: https://segmentfault.com/a/1190000047730941 | captured: 2026-11-27 | selector: article -->
+<html><head></head><body><article class="article fmt article-content "><h2>开发者指南</h2><h3>目录</h3><ol><li><a href="#简介" target="_blank">简介</a></li><li><a href="#项目结构" target="_blank">项目结构</a></li><li><a href="#核心组件" target="_blank">核心组件</a></li><li><a href="#架构概览" target="_blank">架构概览</a></li><li><a href="#详细组件分析" target="_blank">详细组件分析</a></li><li><a href="#依赖关系分析" target="_blank">依赖关系分析</a></li><li><a href="#性能考虑" target="_blank">性能考虑</a></li><li><a href="#故障排除指南" target="_blank">故障排除指南</a></li><li><a href="#结论" target="_blank">结论</a></li><li><a href="#附录" target="_blank">附录</a></li></ol><h3>简介</h3><p>capcut-mate 是一个开源的剪映自动化工具，提供基于 API 的草稿管理、媒体素材处理和视频导出能力。该项目采用 Python FastAPI 构建后端服务，并结合 Electron 构建桌面客户端，支持 Windows 和 Linux 平台。项目现已实现完整的跨平台兼容性，通过可选依赖管理和优雅降级机制，确保在不同操作系统上的开发体验一致。</p><p>项目现在使用条件依赖安装机制，根据操作系统自动选择合适的依赖包，避免在不支持的平台上安装不兼容的组件。</p><h3>项目结构</h3><p>项目采用分层架构设计，主要分为以下几个层次：</p><pre style="display:none;"><code class="mermaid">graph TB
+subgraph &#34;桌面客户端层&#34;
+DC[Electron Desktop Client]
+UI[React Web UI]
+end
+subgraph &#34;API 层&#34;
+API[FastAPI 应用]
+ROUTER[路由层]
+MIDDLEWARE[中间件层]
+end
+subgraph &#34;业务逻辑层&#34;
+SERVICE[服务层]
+SCHEMAS[数据模型]
+end
+subgraph &#34;工具层&#34;
+UTILS[工具模块]
+LOGGER[日志系统]
+DOWNLOADER[草稿下载器]
+end
+subgraph &#34;底层系统&#34;
+PYJY[剪映自动化]
+CONFIG[配置管理]
+TEMPLATES[模板系统]
+end
+DC --&gt; API
+UI --&gt; API
+API --&gt; ROUTER
+API --&gt; MIDDLEWARE
+ROUTER --&gt; SERVICE
+SERVICE --&gt; UTILS
+SERVICE --&gt; PYJY
+UTILS --&gt; DOWNLOADER
+UTILS --&gt; LOGGER
+SERVICE --&gt; SCHEMAS
+SERVICE --&gt; CONFIG
+SERVICE --&gt; TEMPLATES</code></pre><h3>核心组件</h3><p>项目包含多个核心组件，每个组件都有明确的职责分工：</p><h4>1. 应用入口组件</h4><ul><li><strong>main.py</strong>: FastAPI 应用入口，负责应用初始化、路由注册和中间件配置</li><li><strong>桌面客户端</strong>: Electron 应用，提供图形化界面和本地文件管理</li></ul><h4>2. 中间件组件</h4><ul><li><strong>PrepareMiddleware</strong>: 环境初始化中间件，负责创建必要的目录结构</li><li><strong>ResponseMiddleware</strong>: 统一响应处理中间件，标准化 API 响应格式</li></ul><h4>3. 服务组件</h4><ul><li><strong>草稿服务</strong>: 草稿创建、管理和导出的核心业务逻辑</li><li><strong>媒体处理服务</strong>: 视频、音频、图片和字幕的处理能力</li><li><strong>自动化服务</strong>: 剪映应用程序的自动化控制</li></ul><h4>4. 工具组件</h4><ul><li><strong>日志系统</strong>: 结构化的日志记录和格式化</li><li><strong>草稿下载器</strong>: 远程草稿文件的下载和本地化处理</li><li><strong>配置管理</strong>: 环境变量和路径配置的集中管理</li></ul><h3>架构概览</h3><p>系统采用分层架构，各层之间通过清晰的接口进行通信：</p><pre style="display:none;"><code class="mermaid">sequenceDiagram
+participant Client as 客户端
+participant API as FastAPI
+participant Middleware as 中间件
+participant Service as 服务层
+participant Utils as 工具层
+participant Jianying as 剪映自动化
+Client-&gt;&gt;API : HTTP 请求
+API-&gt;&gt;Middleware : 请求进入
+Middleware-&gt;&gt;Service : 调用业务逻辑
+Service-&gt;&gt;Utils : 使用工具函数
+Utils-&gt;&gt;Jianying : 控制剪映应用
+Jianying--&gt;&gt;Utils : 返回执行结果
+Utils--&gt;&gt;Service : 返回处理结果
+Service--&gt;&gt;Middleware : 返回业务结果
+Middleware--&gt;&gt;API : 统一响应格式
+API--&gt;&gt;Client : HTTP 响应</code></pre><h3>详细组件分析</h3><h4>FastAPI 应用架构</h4><p>应用采用模块化设计，主要组件包括：</p><pre style="display:none;"><code class="mermaid">classDiagram
+class FastAPIApp {
++title : str
++version : str
++include_router()
++add_middleware()
++run()
+}
+class Router {
++prefix : str
++tags : list
++post()
++get()
+}
+class Middleware {
++dispatch()
++process_request()
++process_response()
+}
+class ServiceLayer {
++business_logic()
++validation()
++error_handling()
+}
+FastAPIApp --&gt; Router : &#34;包含&#34;
+Router --&gt; ServiceLayer : &#34;调用&#34;
+FastAPIApp --&gt; Middleware : &#34;注册&#34;
+ServiceLayer --&gt; ServiceLayer : &#34;内部调用&#34;</code></pre><h4>中间件处理流程</h4><p>中间件系统提供请求预处理和响应后处理能力：</p><pre style="display:none;"><code class="mermaid">flowchart TD
+Start([请求到达]) --&gt; Prepare[&#34;PrepareMiddleware&lt;br/&gt;创建目录结构&#34;]
+Prepare --&gt; Next[&#34;调用下一个中间件&#34;]
+Next --&gt; Response[&#34;ResponseMiddleware&lt;br/&gt;统一响应处理&#34;]
+Response --&gt; Validation{&#34;参数验证&#34;}
+Validation --&gt; |通过| Business[&#34;调用业务逻辑&#34;]
+Validation --&gt; |失败| Error422[&#34;处理422错误&#34;]
+Business --&gt; Success[&#34;成功响应&#34;]
+Error422 --&gt; ErrorResp[&#34;返回错误响应&#34;]
+Success --&gt; ErrorCheck{&#34;是否有异常&#34;}
+ErrorCheck --&gt; |是| CustomError[&#34;处理自定义异常&#34;]
+ErrorCheck --&gt; |否| JsonFormat[&#34;JSON响应格式化&#34;]
+CustomError --&gt; FinalResp[&#34;最终响应&#34;]
+JsonFormat --&gt; FinalResp
+ErrorResp --&gt; FinalResp</code></pre><h4>草稿管理系统</h4><p>草稿管理是系统的核心功能，包含完整的生命周期管理：</p><pre style="display:none;"><code class="mermaid">stateDiagram-v2
+[*] --&gt; 草稿创建
+草稿创建 --&gt; 草稿初始化 : 创建模板
+草稿初始化 --&gt; 媒体添加 : 添加素材
+媒体添加 --&gt; 草稿保存 : 保存更改
+草稿保存 --&gt; 草稿导出 : 导出视频
+草稿导出 --&gt; 草稿清理 : 清理临时文件
+草稿清理 --&gt; [*]
+草稿创建 --&gt; 草稿删除 : 删除草稿
+草稿删除 --&gt; [*]</code></pre><h4>剪映自动化控制</h4><p>剪映自动化控制系统提供完整的应用交互能力：</p><pre style="display:none;"><code class="mermaid">classDiagram
+class JianyingController {
++app : WindowControl
++app_status : str
++app_sub_status : str
++find_and_click_draft()
++click_export_button()
++export_draft()
++get_window()
++switch_to_home()
+}
+class ControlFinder {
++desc_matcher()
++class_name_matcher()
+}
+class ExportResolution {
++RES_8K
++RES_4K
++RES_2K
++RES_1080P
++RES_720P
++RES_480P
+}
+class ExportFramerate {
++FR_24
++FR_25
++FR_30
++FR_50
++FR_60
+}
+JianyingController --&gt; ControlFinder : &#34;使用&#34;
+JianyingController --&gt; ExportResolution : &#34;设置&#34;
+JianyingController --&gt; ExportFramerate : &#34;设置&#34;</code></pre><h4>跨平台兼容性架构</h4><p>项目实现了完整的跨平台兼容性，通过可选依赖管理和优雅降级机制：</p><pre style="display:none;"><code class="mermaid">flowchart TD
+Platform[平台检测] --&gt; WinCheck{Windows?}
+WinCheck --&gt; |是| WinDeps[加载Windows依赖]
+WinCheck --&gt; |否| BaseDeps[加载基础依赖]
+WinDeps --&gt; SysCheck{系统完整性?}
+SysCheck --&gt; |是| FullFunc[完整功能]
+SysCheck --&gt; |否| Graceful[优雅降级]
+BaseDeps --&gt; Graceful
+Graceful --&gt; BasicFunc[基础功能]
+FullFunc --&gt; AutoExport[自动导出功能]
+BasicFunc --&gt; ManualExport[手动导出功能]</code></pre><p>项目现在使用条件依赖安装机制，通过 <code>sys_platform</code> 条件确保只在支持的平台上安装相应的依赖包。</p><h3>依赖关系分析</h3><h4>外部依赖管理</h4><p>项目使用 Poetry 进行依赖管理，主要依赖包括：</p><pre style="display:none;"><code class="mermaid">graph TB
+subgraph &#34;核心依赖&#34;
+FASTAPI[fastapi&gt;=0.100.0]
+UVICORN[&#34;uvicorn[standard]&gt;=0.35.0&#34;]
+REQUESTS[requests&gt;=2.32.5]
+end
+subgraph &#34;系统集成&#34;
+PYWIN32[pywin32&gt;=311]
+UIAUTOMATION[uiautomation&gt;=2.0.29]
+MEDIAINFO[pymediainfo&gt;=7.0.1]
+end
+subgraph &#34;云存储&#34;
+COS[cos-python-sdk-v5&gt;=1.9.38]
+end
+subgraph &#34;邮件验证&#34;
+EMAIL[email-validator&gt;=2.2.0]
+end
+subgraph &#34;应用入口&#34;
+MAIN[main.py]
+end
+MAIN --&gt; FASTAPI
+MAIN --&gt; UVICORN
+MAIN --&gt; REQUESTS
+MAIN --&gt; PYWIN32
+MAIN --&gt; UIAUTOMATION
+MAIN --&gt; MEDIAINFO
+MAIN --&gt; COS
+MAIN --&gt; EMAIL</code></pre><p>Windows 特定依赖现在通过可选依赖组 <code>windows</code> 提供，并使用 <code>sys_platform == &#39;win32&#39;</code> 条件确保只在 Windows 平台上安装。</p><h4>可选依赖策略</h4><p>项目采用可选依赖策略，将 Windows 特定依赖设为可选：</p><pre style="display:none;"><code class="mermaid">graph TD
+BaseDeps[基础依赖] --&gt; Core[核心功能]
+BaseDeps --&gt; CrossPlatform[跨平台支持]
+CrossPlatform --&gt; Linux[Linux支持]
+CrossPlatform --&gt; Windows[Windows支持]
+Windows --&gt; WinSpecific[Windows特定功能]
+WinSpecific --&gt; AutoExport[自动导出]
+WinSpecific --&gt; UIAutomation[UI自动化]
+Core --&gt; AllFeatures[完整功能集]
+Linux --&gt; BasicFeatures[基础功能集]</code></pre><p>可选依赖现在使用 <code>sys_platform</code> 条件，确保依赖安装与操作系统匹配。</p><h4>内部模块依赖</h4><p>内部模块之间的依赖关系如下：</p><pre style="display:none;"><code class="mermaid">graph TD
+MAIN[main.py] --&gt; ROUTER[src/router/v1.py]
+MAIN --&gt; PREPARE[src/middlewares/prepare.py]
+MAIN --&gt; RESPONSE[src/middlewares/response.py]
+MAIN --&gt; DOWNLOADER[src/utils/draft_downloader.py]
+MAIN --&gt; LOGGER[src/utils/logger.py]
+ROUTER --&gt; SERVICE[src/service/]
+ROUTER --&gt; SCHEMAS[src/schemas/]
+SERVICE --&gt; PYJY[src/pyJianYingDraft/]
+SERVICE --&gt; UTILS[src/utils/]
+SERVICE --&gt; CONFIG[config.py]
+PYJY --&gt; EXCEPTIONS[exceptions.py]
+UTILS --&gt; LOGGER
+UTILS --&gt; CONFIG</code></pre><h3>性能考虑</h3><p>系统在设计时充分考虑了性能优化：</p><h4>1. 缓存策略</h4><ul><li>草稿缓存：使用内存缓存减少重复创建开销</li><li>文件下载缓存：避免重复下载相同文件</li><li>路由信息缓存：减少路由注册时的计算开销</li></ul><h4>2. 异步处理</h4><ul><li>文件下载采用异步模式</li><li>剪映自动化操作使用非阻塞等待</li><li>日志记录采用异步写入</li></ul><h4>3. 资源管理</h4><ul><li>连接池管理数据库连接</li><li>文件句柄自动释放</li><li>内存使用监控和回收</li></ul><h4>4. 网络优化</h4><ul><li>HTTP 请求超时设置</li><li>重试机制和退避算法</li><li>连接复用和持久连接</li></ul><h4>5. 跨平台性能优化</h4><ul><li>条件导入减少不必要的模块加载</li><li>平台特定功能的延迟初始化</li><li>优雅降级避免功能缺失时的性能损失</li></ul><p>项目现在使用条件导入机制，避免在不支持的平台上加载不兼容的模块，提高启动性能。</p><h3>故障排除指南</h3><h4>跨平台兼容性问题</h4><ol><li><p><strong>Windows 上缺少依赖</strong></p><ul><li>检查是否正确安装了 Windows 可选依赖</li><li>验证 pywin32 和 uiautomation 是否正确安装</li><li>确认 Windows 版本兼容性</li></ul></li><li><p><strong>Linux 上功能受限</strong></p><ul><li>确认基础依赖已正确安装</li><li>验证自动导出功能是否按预期降级</li><li>检查日志输出确认功能状态</li></ul></li><li><p><strong>导入错误</strong></p><ul><li>检查 sys.platform 是否正确识别</li><li>验证可选依赖的条件安装</li><li>确认模块路径配置正确</li></ul></li></ol><h4>错误处理模式</h4><p>系统采用统一的错误处理模式：</p><pre style="display:none;"><code class="mermaid">flowchart TD
+Request[请求处理] --&gt; PlatformCheck{平台检查}
+PlatformCheck --&gt; WinCheck{Windows?}
+WinCheck --&gt; |是| WinImport[导入Windows模块]
+WinCheck --&gt; |否| BaseImport[导入基础模块]
+WinImport --&gt; ImportCheck{导入成功?}
+ImportCheck --&gt; |是| WinReady[Windows功能就绪]
+ImportCheck --&gt; |否| GracefulDowngrade[优雅降级]
+BaseImport --&gt; BaseReady[基础功能就绪]
+GracefulDowngrade --&gt; BaseReady
+WinReady --&gt; Validate{参数验证}
+BaseReady --&gt; Validate
+Validate --&gt; |通过| Business[业务逻辑]
+Validate --&gt; |失败| ParamError[参数验证错误]
+Business --&gt; Success{业务成功}
+Success --&gt; |是| SuccessResp[成功响应]
+Success --&gt; |否| BusinessException[业务异常]
+ParamError --&gt; ErrorResp[错误响应]
+BusinessException --&gt; ErrorResp
+ErrorResp --&gt; Log[日志记录]</code></pre><h3>结论</h3><p>capcut-mate 项目展现了良好的软件工程实践，采用分层架构设计、模块化组件和完善的错误处理机制。项目现已实现完整的跨平台兼容性，通过可选依赖管理和优雅降级机制，确保在不同操作系统上的开发体验一致。项目提供了完整的草稿管理和剪映自动化能力，为开发者提供了清晰的扩展路径和维护指南。</p><p>项目现在具备完善的跨平台开发支持，通过条件依赖安装和优雅降级机制，为不同平台的开发者提供了最佳的开发体验。</p><h3>附录</h3><h4>开发环境搭建步骤</h4><h5>Windows 平台（完整功能）</h5><p>在 Windows 上安装完整功能，包括 UI 自动化：</p><pre><code class="bash"># 使用 uv 安装（推荐）
+uv sync
+
+# 或者使用 pip 安装 Windows 可选依赖
+pip install -e .[windows]</code></pre><p>这将安装所有依赖，包括：</p><ul><li><code>pywin32</code> - Windows API 接口</li><li><code>uiautomation</code> - UI 自动化库</li></ul><h5>Linux 平台（基础功能）</h5><p>在 Linux 上安装基础功能，UI 自动化相关功能将不可用：</p><pre><code class="bash"># 使用 uv 安装（推荐）
+uv sync
+
+# 或者使用 pip 安装基础依赖
+pip install -e .</code></pre><p>这将只安装跨平台依赖，不包括 Windows 特定的库。</p><h5>环境变量配置</h5><p>无论在哪个平台，都需要配置以下环境变量：</p><pre><code class="bash"># 基础配置
+export DRAFT_DIR=&#34;/path/to/drafts&#34;
+export OUTPUT_DIR=&#34;/path/to/output&#34;
+
+# 腾讯云配置（可选）
+export SECRET_ID=&#34;your_secret_id&#34;
+export SECRET_KEY=&#34;your_secret_key&#34;
+export REGION=&#34;your_region&#34;
+export BUCKET=&#34;your_bucket&#34;</code></pre><h5>使用示例</h5><h6>在 Windows 上运行完整服务</h6><pre><code class="bash"># 启动 API 服务
+uvicorn main:app --host 0.0.0.0 --port 8000
+
+# 视频自动导出功能可用</code></pre><h6>在 Linux 上运行基础服务</h6><pre><code class="bash"># 启动 API 服务
+uvicorn main:app --host 0.0.0.0 --port 8000
+
+# 注意：视频自动导出功能不可用
+# 可以使用 /gen_video 接口，但会返回提示信息</code></pre><h4>跨平台测试策略</h4><h5>CI/CD 跨平台测试</h5><p>项目包含专门的 CI/CD 测试脚本，用于验证跨平台兼容性：</p><pre><code class="bash"># 运行 CI 依赖测试
+python tests/test_ci_dependencies.py
+
+# 运行跨平台兼容性测试
+python tests/test_cross_platform.py</code></pre><p>这些脚本会自动检测运行环境并验证：</p><ul><li>基础依赖安装</li><li>平台特定依赖处理</li><li>功能模块导入</li></ul><p>CI/CD 现在使用 <code>uv sync</code> 而不是 <code>uv sync --all-extras</code>，避免在 Linux 环境中安装 Windows 特定依赖。</p><h5>测试覆盖范围</h5><ol><li><p><strong>基础依赖测试</strong></p><ul><li>验证核心依赖的正确安装</li><li>检查可选依赖的条件安装</li><li>确认模块导入的完整性</li></ul></li><li><p><strong>平台特定功能测试</strong></p><ul><li>Windows 平台的 UI 自动化功能</li><li>Linux 平台的占位符功能</li><li>优雅降级机制的正确性</li></ul></li><li><p><strong>CI/CD 环境测试</strong></p><ul><li>uv sync 的正确执行</li><li>可选依赖的智能跳过</li><li>平台检测的准确性</li></ul></li></ol><h4>Docker 容器化部署</h4><h5>Windows Docker（推荐用于生产）</h5><pre><code class="dockerfile">FROM python:3.11-windowsservercore-ltsc2022
+
+WORKDIR /app
+COPY . .
+
+# 安装完整依赖
+RUN pip install -e .[windows]
+
+EXPOSE 8000
+CMD [&#34;uvicorn&#34;, &#34;main:app&#34;, &#34;--host&#34;, &#34;0.0.0.0&#34;, &#34;--port&#34;, &#34;8000&#34;]</code></pre><h5>Linux Docker</h5><pre><code class="dockerfile">FROM python:3.11-slim
+
+WORKDIR /app
+COPY . .
+
+# 安装基础依赖
+RUN pip install -e .
+
+EXPOSE 8000
+CMD [&#34;uvicorn&#34;, &#34;main:app&#34;, &#34;--host&#34;, &#34;0.0.0.0&#34;, &#34;--port&#34;, &#34;8000&#34;]</code></pre><p>Docker 配置现在支持两种部署模式，分别针对 Windows 和 Linux 平台。</p><h4>CI/CD 集成</h4><h5>GitHub Actions 工作流</h5><p>项目包含完整的 CI/CD 配置，支持跨平台构建：</p><pre><code class="yaml"># 主要工作流 - Docker 构建
+name: Docker Image CI Dev
+on:
+  push:
+    branches: [ &#34;main&#34;, &#34;dev&#34; ]
+    tags:
+      - &#39;v*&#39;
+  pull_request:
+    branches: [ &#34;main&#34;, &#34;dev&#34; ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      # 安装 uv 环境
+      - name: 安装uv
+        uses: astral-sh/setup-uv@v2
+        with:
+          version: &#34;0.8.11&#34;
+          enable-cache: true
+
+      # 只安装基础依赖，避免平台特定依赖
+      - name: 安装基础依赖
+        run: uv sync
+
+      # 构建 Docker 镜像
+      - name: 构建并推送Docker镜像
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: ./Dockerfile
+          push: ${{ github.event_name != &#39;pull_request&#39; }}
+          tags: ${{ steps.meta.outputs.tags }}</code></pre><p>CI/CD 工作流现在使用 <code>uv sync</code> 而不是 <code>uv sync --all-extras</code>，确保在 Linux 环境中正确跳过 Windows 特定依赖。</p><h4>跨平台开发最佳实践</h4><h5>1. 开发环境选择</h5><ul><li><strong>Windows 开发</strong>: 使用完整依赖，包括 UI 自动化功能</li><li><strong>Linux 开发</strong>: 使用基础依赖，专注于 API 功能开发</li><li><strong>跨平台开发</strong>: 使用条件导入机制，确保代码在不同平台上的兼容性</li></ul><h5>2. 代码编写规范</h5><ul><li>使用 <code>sys.platform</code> 或 <code>sys.platform.startswith()</code> 进行平台检查</li><li>为不支持的功能提供优雅降级方案</li><li>使用 try-except 处理可选依赖的导入错误</li></ul><h5>3. 测试策略</h5><ul><li>在本地开发环境中验证核心功能</li><li>使用 CI/CD 确保跨平台兼容性</li><li>定期运行跨平台测试脚本</li></ul><h5>4. 部署考虑</h5><ul><li>生产环境使用 Docker 容器化部署</li><li>根据目标平台选择合适的 Docker 基础镜像</li><li>确保依赖安装过程的平台兼容性</li></ul><h4>API 测试策略</h4><ol><li><p><strong>单元测试</strong></p><ul><li>使用 pytest 进行单元测试</li><li>覆盖核心业务逻辑</li><li>模拟外部依赖</li></ul></li><li><p><strong>集成测试</strong></p><ul><li>测试完整的 API 工作流</li><li>验证剪映自动化功能</li><li>检查错误处理机制</li></ul></li><li><p><strong>性能测试</strong></p><ul><li>压力测试草稿创建</li><li>测试并发处理能力</li><li>监控资源使用情况</li></ul></li></ol><h4>贡献指南</h4><ol><li><p><strong>代码规范</strong></p><ul><li>遵循 PEP 8 编码标准</li><li>使用类型注解</li><li>编写清晰的文档字符串</li></ul></li><li><p><strong>提交规范</strong></p><ul><li>使用 Conventional Commits 格式</li><li>提供详细的变更描述</li><li>包含测试用例</li></ul></li><li><p><strong>审查流程</strong></p><ul><li>代码审查必须通过</li><li>测试覆盖率要求</li><li>性能基准测试</li></ul></li><li><p><strong>跨平台兼容性</strong></p><ul><li>新功能需支持跨平台</li><li>可选依赖的正确使用</li><li>优雅降级的实现</li><li>全面的测试覆盖</li></ul></li></ol><p>贡献指南现在强调跨平台兼容性和条件依赖的正确使用。</p></article></body></html>
+</body></html>

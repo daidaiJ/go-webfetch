@@ -1,0 +1,122 @@
+<!DOCTYPE html><html><head><meta charset="utf-8">
+<title>Supercharge your development with the Google Developer Knowledge API ecosystem
+            
+            
+            - Google Developers Blog</title>
+<meta property="og:title" name="" content="Supercharge your development with the Google Developer Knowledge API ecosystem- Google Developers Blog">
+<meta property="og:title" name="" content="Supercharge your development with the Google Developer Knowledge API ecosystem">
+<meta property="" name="description" content="Announcing the Developer Knowledge API and MCP server in public preview. Connect your AI tools and agents directly to official Google documentation for Firebase, Cloud, Android, and more.">
+</head><body>
+<!-- source: https://developers.googleblog.com/supercharge-your-development-with-the-google-developer-knowledge-api-ecosystem/ | captured: 2026-11-27 | selector: section.blocks-container -->
+<html><head></head><body><section class="blocks-container glue-page glue-spacer-3-top">
+      <div class="block">
+          
+
+<img class="banner-image" src="https://storage.googleapis.com/gweb-developer-goog-blog-assets/images/Gemini_Generated_Image_c5htruc5htruc5ht.original.jpg" alt="Gemini_Generated_Image_c5htruc5htruc5ht"/>  <div class="inner-block-content rich-content">
+    <p data-block-key="m55qo">If you build AI agents or developer tools on Google Cloud, stop relying on brittle web-scraping or wrestling with stale LLM training cutoffs.</p><p data-block-key="67j3r">Build faster, smarter, and with greater confidence using the <a href="https://developers.google.com/knowledge/api?utm_campaign=cloud-ix-social-media-post_562111984">Google Developer Knowledge API</a> ecosystem, including our gcloud CLI surface, an official agent skill, API Explorer, and multi-language client libraries. Whether you are operating in a command-line terminal, prompting an AI agent, testing requests interactively, or writing production software, our tools deliver Google documentation.</p><hr/><h2 data-block-key="hq4v9" id="what-is-the-developer-knowledge-api"><b>What is the Developer Knowledge API?</b></h2><p data-block-key="dqr45">The Developer Knowledge API is Google&#39;s official, programmatic source of truth for developer documentation about Google Cloud, Firebase, Android, and more. Designed specifically for modern AI agents, IDE extensions, and automated workflows, it replaces brittle web-scraping with a structured API that serves fresh, Markdown-formatted documentation.</p><p data-block-key="4e1ti">By offering semantic and keyword search, intelligent document chunking, and grounded Q&amp;A capabilities, the API ensures your agents and developer tools remain accurate and token-efficient.</p><p data-block-key="ef8l5">The Developer Knowledge API is indexed frequently to ensure predictable retrieval, fresh documentation, and minimal lag between upstream updates and agent access.</p><h2 data-block-key="akhq7" id="tooling-overview-and-capabilities"><b>Tooling overview and capabilities</b></h2><p data-block-key="1eh0v">With the Developer Knowledge API interfaces, developers and AI agents can discover, retrieve, and synthesize answers grounded in official Google documentation across terminals, IDEs, and backend codebases.</p><h3 data-block-key="a0lz8" id="gcloud-cli"><b>gcloud CLI</b></h3><p data-block-key="6gvbg">The <a href="https://docs.cloud.google.com/sdk/gcloud/reference/developer-knowledge?utm_campaign=cloud-ix-social-media-post_562111984">Developer Knowledge API gcloud CLI</a> surface integrates official documentation search, retrieval, and grounded Q&amp;A into your command-line environment. It comes pre-installed in <a href="https://cloud.google.com/shell?utm_campaign=cloud-ix-social-media-post_562111984">Cloud Shell</a> and works across standard Google Cloud SDK installations on Linux, macOS, and Windows without requiring extra plugins or configuration.</p><p data-block-key="alnfn"><b>Key capabilities and commands:</b></p><p data-block-key="fdnna"></p><ul><li data-block-key="cv0ol"><code>answer-query</code><b>:</b> Get grounded answers in your terminal.</li><li data-block-key="391pu"><code>documents search-chunks</code><b>:</b> Search document snippets and chunks across Google documentation.</li><li data-block-key="am2qq"><code>documents describe</code><b>:</b> Retrieve metadata and content for a specific document.</li></ul><p data-block-key="jop2"></p><h3 data-block-key="s4sza" id="examples:"><b>Examples:</b></h3>
+</div>  <div class="inner-block-content code-block line-numbers">
+    <pre><code class="language-shell"># Get grounded answers
+gcloud developer-knowledge answer-query --query=&#34;How do I create a BigQuery dataset?&#34;
+
+# Search document chunks
+gcloud developer-knowledge documents search-chunks --query=&#34;Firestore transactions&#34;
+
+# Retrieve metadata and content for a specific document
+gcloud developer-knowledge documents describe &#34;documents/docs.cloud.google.com/storage/docs/creating-buckets&#34;
+
+# Troubleshoot an error trace by piping it directly into the answer-query command
+gcloud developer-knowledge answer-query --query=&#34;$(cat error.txt)&#34;</code></pre>
+    <div class="language-block glue-font-weight-medium">
+        Shell
+    </div>
+    <div class="copy-code-block">
+        <span class="hidden">Copied</span>
+        <button class="copy-clipboard">
+            <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#202124"><path d="M360-240q-33 0-56.5-23.5T280-320v-480q0-33 23.5-56.5T360-880h360q33 0 56.5 23.5T800-800v480q0 33-23.5 56.5T720-240H360Zm0-80h360v-480H360v480ZM200-80q-33 0-56.5-23.5T120-160v-560h80v560h440v80H200Zm160-240v-480 480Z"></path></svg>
+        </button>
+    </div>
+    <div class="dark-mode-block">
+        <button class="dark-mode-toggle">
+            <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#202124"><path d="M480-120q-150 0-255-105T120-480q0-150 105-255t255-105q14 0 27.5 1t26.5 3q-41 29-65.5 75.5T444-660q0 90 63 153t153 63q55 0 101-24.5t75-65.5q2 13 3 26.5t1 27.5q0 150-105 255T480-120Zm0-80q88 0 158-48.5T740-375q-20 5-40 8t-40 3q-123 0-209.5-86.5T364-660q0-20 3-40t8-40q-78 32-126.5 102T200-480q0 116 82 198t198 82Zm-10-270Z"></path></svg>
+        </button>
+    </div>
+    
+</div>  <div class="inner-block-content rich-content">
+    <p data-block-key="wocq1">To get started with the gcloud CLI, see the <a href="https://developers.google.com/knowledge/quickstart-gcloud?utm_campaign=cloud-ix-social-media-post_562111984">gcloud CLI Quickstart</a>.</p><h3 data-block-key="6jr2k" id="agent-skill"><b>Agent skill</b></h3><p data-block-key="8m94f">The <a href="https://github.com/google/skills/tree/main/skills/developers/retrieving-developer-knowledge">Developer Knowledge agent skill</a> establishes a link between AI coding assistants and Google&#39;s documentation ecosystem, enabling autonomous tools to access up-to-date technical specifications.</p><p data-block-key="3t085"><b>Key Benefits</b></p><p data-block-key="di0an"></p><ul><li data-block-key="hgv2"><b>Grounding &amp; reduced hallucinations:</b> Provides AI coding assistants and agentic workflows access to up-to-date Google developer documentation, reducing hallucinations from stale LLM training cutoffs.</li><li data-block-key="b796h"><b>Optimized token &amp; context usage:</b> Uses a multi-step retrieval workflow—inspecting code and documentation chunks using <a href="https://developers.google.com/knowledge/reference/rest/v1/documents/searchDocumentChunks"><code>searchDocumentChunks</code></a> first before fetching complete Markdown pages with <a href="https://developers.google.com/knowledge/reference/rest/v1/documents/get"><code>documents.get</code></a>, or delivering grounded answers using <a href="https://developers.google.com/knowledge/reference/rest/v1/TopLevel/answerQuery"><code>answerQuery</code></a>.</li><li data-block-key="ef7be"><b>Broad tooling compatibility:</b> Uses the standard MCP integration across Google Antigravity, Claude Code, Cursor, GitHub Copilot, and custom agentic frameworks. The skill instructs your assistant how to use the <a href="https://developers.google.com/knowledge/mcp?utm_campaign=cloud-ix-social-media-post_562111984">Developer Knowledge MCP server</a> (or fall back to the REST API via <code>curl</code>).</li></ul><p data-block-key="9md38"></p><p data-block-key="a05o1"><b>Configure the agent skill</b></p><p data-block-key="43kqi">Configure the skill by running the following CLI helper command in your terminal:</p>
+</div>  <div class="inner-block-content code-block line-numbers">
+    <pre><code class="language-shell">npx skills add google/skills --skill retrieving-developer-knowledge</code></pre>
+    <div class="language-block glue-font-weight-medium">
+        Shell
+    </div>
+    <div class="copy-code-block">
+        <span class="hidden">Copied</span>
+        <button class="copy-clipboard">
+            <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#202124"><path d="M360-240q-33 0-56.5-23.5T280-320v-480q0-33 23.5-56.5T360-880h360q33 0 56.5 23.5T800-800v480q0 33-23.5 56.5T720-240H360Zm0-80h360v-480H360v480ZM200-80q-33 0-56.5-23.5T120-160v-560h80v560h440v80H200Zm160-240v-480 480Z"></path></svg>
+        </button>
+    </div>
+    <div class="dark-mode-block">
+        <button class="dark-mode-toggle">
+            <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#202124"><path d="M480-120q-150 0-255-105T120-480q0-150 105-255t255-105q14 0 27.5 1t26.5 3q-41 29-65.5 75.5T444-660q0 90 63 153t153 63q55 0 101-24.5t75-65.5q2 13 3 26.5t1 27.5q0 150-105 255T480-120Zm0-80q88 0 158-48.5T740-375q-20 5-40 8t-40 3q-123 0-209.5-86.5T364-660q0-20 3-40t8-40q-78 32-126.5 102T200-480q0 116 82 198t198 82Zm-10-270Z"></path></svg>
+        </button>
+    </div>
+    
+</div>  <div class="inner-block-content rich-content">
+    <p data-block-key="jzo9d">This command installs the Developer Knowledge agent skill in your project. The skill instructs your assistant how to use the <a href="https://developers.google.com/knowledge/mcp?utm_campaign=cloud-ix-social-media-post_562111984">Developer Knowledge MCP server</a> (or fall back to the REST API using curl).</p><p data-block-key="7vk06">To connect to the MCP server in your IDE, or to configure authentication with Application Default Credentials or an <a href="https://developers.google.com/knowledge/quickstart?utm_campaign=cloud-ix-social-media-post_562111984#create-secure-key">API key</a>, see <a href="https://developers.google.com/knowledge/mcp?utm_campaign=cloud-ix-social-media-post_562111984">Connect to the Developer Knowledge MCP server</a>.</p><h3 data-block-key="xqbpz" id="client-libraries"><b>Client libraries</b></h3><p data-block-key="sqa9">The <a href="https://developers.google.com/knowledge/quickstart-client-libraries?utm_campaign=cloud-ix-social-media-post_562111984">client libraries</a> let you embed documentation retrieval, search, and grounded answer generation into production systems, automated CI/CD pipelines, and enterprise knowledge bots.</p><p data-block-key="28gpt"><b>Key benefits:</b></p><p data-block-key="4u2q4"></p><ul><li data-block-key="fkk31"><b>Programmatic access:</b> Provides programmatic access to <code>AnswerQuery</code>, <code>SearchDocumentChunks</code>, <code>GetDocument</code>, and <code>BatchGetDocuments</code>.</li><li data-block-key="21dm"><b>Idiomatic integration:</b> Native type definitions, builder patterns, error handling, and asynchronous execution tailored to each supported language ecosystem.</li><li data-block-key="1cfn7"><b>Batching and efficiency:</b> Methods like <code>BatchGetDocuments</code> enable retrieving up to 20 documents in a single API call.</li><li data-block-key="1k3jh"><b>Enterprise security and reliability:</b> Support for Google Cloud Application Default Credentials, automatic retries, and structured citation tracking.</li></ul><p data-block-key="6g1s3"></p><p data-block-key="6bhiu"><b>Supported languages:</b></p><p data-block-key="7ubbp"></p><ul><li data-block-key="f017f"><a href="https://developers.google.com/dotnet/docs/reference/Google.Developers.DeveloperKnowledge.V1/latest?utm_campaign=cloud-ix-social-media-post_562111984"><b>C#</b></a></li><li data-block-key="fgso9"><a href="https://developers.google.com/go/docs/reference/cloud.google.com/go/developerknowledge/latest?utm_campaign=cloud-ix-social-media-post_562111984"><b>Go</b></a></li><li data-block-key="980hn"><a href="https://developers.google.com/java/docs/reference/google-cloud-developer-knowledge/latest/overview?utm_campaign=cloud-ix-social-media-post_562111984"><b>Java</b></a></li><li data-block-key="61jsi"><a href="https://developers.google.com/knowledge/quickstart-client-libraries?utm_campaign=cloud-ix-social-media-post_562111984#node.js-and-typescript"><b>Node.js and TypeScript</b></a></li><li data-block-key="37ag"><a href="https://developers.google.com/php/docs/reference/developer-knowledge/latest?utm_campaign=cloud-ix-social-media-post_562111984"><b>PHP</b></a></li><li data-block-key="4v3st"><a href="https://developers.google.com/python/docs/reference/google-developer-knowledge/latest?utm_campaign=cloud-ix-social-media-post_562111984"><b>Python</b></a></li><li data-block-key="9m61v"><a href="https://developers.google.com/ruby/docs/reference/google-developers-developer_knowledge-v1/latest?utm_campaign=cloud-ix-social-media-post_562111984"><b>Ruby</b></a></li></ul><p data-block-key="3fnd9"></p><p data-block-key="cc6oi">Get started by following the <a href="https://developers.google.com/knowledge/quickstart-client-libraries?utm_campaign=cloud-ix-social-media-post_562111984">Quickstart</a> to set up your environment, install a library, and start retrieving developer documentation.</p><p data-block-key="ffpkf"><b>Code examples:</b></p><p data-block-key="3uf0u">The following example demonstrates how an AI agent can use the Python client library to fetch the latest product release notes, ensuring its responses are grounded in data beyond its training cutoff:</p>
+</div>  <div class="inner-block-content code-block line-numbers">
+    <pre><code class="language-python">from google.cloud import developer_knowledge_v1
+
+def FetchMyProductReleaseNotes(my_product_name: str) -&gt; str:
+    &#34;&#34;&#34;Fetches the latest release notes to bridge a model&#39;s knowledge cutoff.&#34;&#34;&#34;
+    # Initialize the Developer Knowledge API client
+    my_api_client = developer_knowledge_v1.DeveloperKnowledgeClient()
+
+    # Formulate a targeted query for the specific product&#39;s release notes
+    my_search_query = f&#34;{my_product_name} latest release notes&#34;
+    my_request = developer_knowledge_v1.SearchDocumentChunksRequest(
+        query=my_search_query,
+    )
+
+    # Retrieve and return the relevant documentation chunks
+    my_response = my_api_client.search_document_chunks(request=my_request)
+
+    # Extract the chunk text
+    my_release_notes = [my_chunk.text for my_chunk in my_response.chunks]
+    return &#34;\n&#34;.join(my_release_notes)
+
+# Example usage:
+# my_latest_notes = FetchMyProductReleaseNotes(&#34;Firestore&#34;)</code></pre>
+    <div class="language-block glue-font-weight-medium">
+        Python
+    </div>
+    <div class="copy-code-block">
+        <span class="hidden">Copied</span>
+        <button class="copy-clipboard">
+            <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#202124"><path d="M360-240q-33 0-56.5-23.5T280-320v-480q0-33 23.5-56.5T360-880h360q33 0 56.5 23.5T800-800v480q0 33-23.5 56.5T720-240H360Zm0-80h360v-480H360v480ZM200-80q-33 0-56.5-23.5T120-160v-560h80v560h440v80H200Zm160-240v-480 480Z"></path></svg>
+        </button>
+    </div>
+    <div class="dark-mode-block">
+        <button class="dark-mode-toggle">
+            <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#202124"><path d="M480-120q-150 0-255-105T120-480q0-150 105-255t255-105q14 0 27.5 1t26.5 3q-41 29-65.5 75.5T444-660q0 90 63 153t153 63q55 0 101-24.5t75-65.5q2 13 3 26.5t1 27.5q0 150-105 255T480-120Zm0-80q88 0 158-48.5T740-375q-20 5-40 8t-40 3q-123 0-209.5-86.5T364-660q0-20 3-40t8-40q-78 32-126.5 102T200-480q0 116 82 198t198 82Zm-10-270Z"></path></svg>
+        </button>
+    </div>
+    
+</div>  <div class="inner-block-content rich-content">
+    <p data-block-key="l7rt3">Code examples across various tasks:</p><p data-block-key="dg1st"></p><ul><li data-block-key="49ip2"><a href="https://developers.google.com/knowledge/quickstart-client-libraries?utm_campaign=cloud-ix-social-media-post_562111984#answer-query">Answer a query with grounded generation</a></li><li data-block-key="ddoq3"><a href="https://developers.google.com/knowledge/quickstart-client-libraries?utm_campaign=cloud-ix-social-media-post_562111984#search-document-chunks">Search for document chunks</a></li><li data-block-key="5k2es"><a href="https://developers.google.com/knowledge/quickstart-client-libraries?utm_campaign=cloud-ix-social-media-post_562111984#retrieve-document">Retrieve a document</a></li><li data-block-key="58fao"><a href="https://developers.google.com/knowledge/quickstart-client-libraries?utm_campaign=cloud-ix-social-media-post_562111984#batch-get-documents">Retrieve multiple documents</a></li></ul><p data-block-key="fvn27"></p><h3 data-block-key="584cv" id="apis-explorer"><b>APIs Explorer</b></h3><p data-block-key="8hcbu">The <a href="https://developers.google.com/knowledge/reference/rest?utm_campaign=cloud-ix-social-media-post_562111984">Google APIs Explorer for the Developer Knowledge API</a> offers an interactive, zero-code interface integrated into Google&#39;s developer site, enabling experimentation and verification of API requests and response structures.</p><p data-block-key="8aar1">Through the APIs Explorer, you can test the following core endpoints:</p>
+</div>   
+
+
+    
+    <div class="inner-block-content">
+        <div class="image-wrapper">
+            
+                <img class="regular-image" src="https://storage.googleapis.com/gweb-developer-goog-blog-assets/images/DK_API_blog_draft.original.jpg" alt="DK API blog draft"/>
+            
+            
+        </div>
+    </div>
+  <div class="inner-block-content rich-content">
+    <h3 data-block-key="71kjb" id="next-steps"><b>Next steps</b></h3><p data-block-key="fll2p">Ready to integrate Google developer documentation into your workflows and AI tools? Here are a few ways to get started:</p><p data-block-key="atl6h"></p><ul><li data-block-key="3ddk5"><b>If you already have the gcloud CLI:</b> You can start querying official documentation right away using the <a href="https://docs.cloud.google.com/sdk/gcloud/reference/developer-knowledge?utm_campaign=cloud-ix-social-media-post_562111984">gcloud CLI surface</a>.</li><li data-block-key="1kf92"><b>If you don&#39;t have the gcloud CLI:</b> Give the <a href="https://github.com/google/skills/tree/main/skills/developers/retrieving-developer-knowledge">agent skill</a> to your AI coding assistant or agent to enable grounded retrieval.</li></ul>
+</div> 
+      </div>
+    </section></body></html>
+</body></html>

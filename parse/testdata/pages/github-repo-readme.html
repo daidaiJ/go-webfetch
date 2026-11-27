@@ -1,0 +1,209 @@
+<!DOCTYPE html><html><head><meta charset="utf-8">
+<title>GitHub - daidaiJ/go-webfetch: 一个go 实现的webfetch 模块 · GitHub</title>
+<meta property="og:title" name="" content="GitHub - daidaiJ/go-webfetch: 一个go 实现的webfetch 模块">
+<meta property="og:site_name" name="" content="GitHub">
+<meta property="" name="description" content="一个go 实现的webfetch 模块. Contribute to daidaiJ/go-webfetch development by creating an account on GitHub.">
+</head><body>
+<!-- source: https://github.com/daidaiJ/go-webfetch | captured: 2026-11-27 | selector: .markdown-body -->
+<html><head></head><body><article class="markdown-body entry-content container-lg" itemprop="text"><div class="markdown-heading" dir="auto"><h1 tabindex="-1" class="heading-element" dir="auto">go-webfetch</h1><a id="user-content-go-webfetch" class="anchor" aria-label="Permalink: go-webfetch" href="#go-webfetch"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Go 语言实现的网页抓取与 PDF 解析库，面向 AI Agent 场景设计。</p>
+<div class="markdown-heading" dir="auto"><h2 tabindex="-1" class="heading-element" dir="auto">核心亮点</h2><a id="user-content-核心亮点" class="anchor" aria-label="Permalink: 核心亮点" href="#核心亮点"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="markdown-heading" dir="auto"><h3 tabindex="-1" class="heading-element" dir="auto">1. 智能 HTML → Markdown 转换</h3><a id="user-content-1-智能-html--markdown-转换" class="anchor" aria-label="Permalink: 1. 智能 HTML → Markdown 转换" href="#1-智能-html--markdown-转换"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">不是简单的标签剥离。管线式处理：预清理噪声标签 → 结构保护 → readability 正文提取 → 启发式 fallback → GFM Markdown 转换（含表格、代码块、列表）。</p>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="原始 HTML → 去噪 → 锚定结构 → readability 提取 → html-to-markdown(GFM) → 干净 Markdown"><pre class="notranslate"><code>原始 HTML → 去噪 → 锚定结构 → readability 提取 → html-to-markdown(GFM) → 干净 Markdown
+</code></pre></div>
+<div class="markdown-heading" dir="auto"><h3 tabindex="-1" class="heading-element" dir="auto">2. 安全防护</h3><a id="user-content-2-安全防护" class="anchor" aria-label="Permalink: 2. 安全防护" href="#2-安全防护"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<ul dir="auto">
+<li><strong>SSRF 防护</strong>：自动拦截私有 IP / 内网地址请求</li>
+<li><strong>WAF 检测</strong>：识别 Cloudflare、SafeLine（长亭雷池）、DataDome 等常见 WAF 拦截</li>
+<li><strong>404 快速失败</strong>：明确的 <code>NotFoundError</code>，方便 Agent 快速判断 URL 是否有效</li>
+<li><strong>空内容检测</strong>：HTTP 200 但内容为空时返回 <code>EmptyContentError</code>（常见于反爬空壳页面）</li>
+</ul>
+<div class="markdown-heading" dir="auto"><h3 tabindex="-1" class="heading-element" dir="auto">3. PDF 解析</h3><a id="user-content-3-pdf-解析" class="anchor" aria-label="Permalink: 3. PDF 解析" href="#3-pdf-解析"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">支持本地文件和远程 URL 的 PDF 解析，自动清理中文 PDF 的单字换行噪声。</p>
+<div class="markdown-heading" dir="auto"><h3 tabindex="-1" class="heading-element" dir="auto">4. Agent 友好输出</h3><a id="user-content-4-agent-友好输出" class="anchor" aria-label="Permalink: 4. Agent 友好输出" href="#4-agent-友好输出"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<ul dir="auto">
+<li>大内容自动写入文件，返回文件路径 + 预览摘要</li>
+<li>AgentHint 提示 Agent 如何分段读取（<code>read_file</code> + <code>grep_search</code>）</li>
+<li>流式写入，不在内存中持有完整大文件</li>
+<li>100KB 内容上限，避免撑爆 LLM 上下文</li>
+</ul>
+<div class="markdown-heading" dir="auto"><h3 tabindex="-1" class="heading-element" dir="auto">5. GitHub URL 自动转换</h3><a id="user-content-5-github-url-自动转换" class="anchor" aria-label="Permalink: 5. GitHub URL 自动转换" href="#5-github-url-自动转换"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto"><code>github.com/user/repo/blob/branch/path</code> 自动转为 <code>raw.githubusercontent.com/...</code>，Agent 传入 blob URL 也能正常抓取。</p>
+<div class="markdown-heading" dir="auto"><h2 tabindex="-1" class="heading-element" dir="auto">快速开始</h2><a id="user-content-快速开始" class="anchor" aria-label="Permalink: 快速开始" href="#快速开始"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="highlight highlight-source-go notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="package main
+
+import (
+    &#34;context&#34;
+    &#34;fmt&#34;
+    webfetch &#34;go-webfetch&#34;
+)
+
+func main() {
+    engine, err := webfetch.New(webfetch.Config{})
+    if err != nil {
+        panic(err)
+    }
+    defer engine.Close()
+
+    result, err := engine.Fetch(context.Background(), &#34;https://example.com&#34;)
+    if err != nil {
+        // err 可能是 *WAFError, *NotFoundError, *EmptyContentError, *SSRFError
+        panic(err)
+    }
+
+    fmt.Printf(&#34;Title: %s\n&#34;, result.Title)
+    fmt.Printf(&#34;Mode:  %s\n&#34;, result.Mode) // &#34;inline&#34; 或 &#34;saved_to_file&#34;
+    if result.Mode == &#34;inline&#34; {
+        fmt.Println(result.Markdown)
+    } else {
+        fmt.Printf(&#34;File: %s (%d lines, %d chars)\n&#34;, result.FilePath, result.TotalLines, result.TotalChars)
+        fmt.Println(result.AgentHint)
+    }
+}"><pre><span class="pl-k">package</span> main
+
+<span class="pl-k">import</span> (
+    <span class="pl-s">&#34;context&#34;</span>
+    <span class="pl-s">&#34;fmt&#34;</span>
+    webfetch <span class="pl-s">&#34;go-webfetch&#34;</span>
+)
+
+<span class="pl-k">func</span> <span class="pl-s1">main</span>() {
+    <span class="pl-s1">engine</span>, <span class="pl-s1">err</span> <span class="pl-c1">:=</span> <span class="pl-s1">webfetch</span>.<span class="pl-c1">New</span>(webfetch.<span class="pl-smi">Config</span>{})
+    <span class="pl-k">if</span> <span class="pl-s1">err</span> <span class="pl-c1">!=</span> <span class="pl-c1">nil</span> {
+        <span class="pl-s1">panic</span>(<span class="pl-s1">err</span>)
+    }
+    <span class="pl-k">defer</span> <span class="pl-s1">engine</span>.<span class="pl-c1">Close</span>()
+
+    <span class="pl-s1">result</span>, <span class="pl-s1">err</span> <span class="pl-c1">:=</span> <span class="pl-s1">engine</span>.<span class="pl-c1">Fetch</span>(<span class="pl-s1">context</span>.<span class="pl-c1">Background</span>(), <span class="pl-s">&#34;https://example.com&#34;</span>)
+    <span class="pl-k">if</span> <span class="pl-s1">err</span> <span class="pl-c1">!=</span> <span class="pl-c1">nil</span> {
+        <span class="pl-c">// err 可能是 *WAFError, *NotFoundError, *EmptyContentError, *SSRFError</span>
+        <span class="pl-s1">panic</span>(<span class="pl-s1">err</span>)
+    }
+
+    <span class="pl-s1">fmt</span>.<span class="pl-c1">Printf</span>(<span class="pl-s">&#34;Title: %s<span class="pl-cce">\n</span>&#34;</span>, <span class="pl-s1">result</span>.<span class="pl-c1">Title</span>)
+    <span class="pl-s1">fmt</span>.<span class="pl-c1">Printf</span>(<span class="pl-s">&#34;Mode:  %s<span class="pl-cce">\n</span>&#34;</span>, <span class="pl-s1">result</span>.<span class="pl-c1">Mode</span>) <span class="pl-c">// &#34;inline&#34; 或 &#34;saved_to_file&#34;</span>
+    <span class="pl-k">if</span> <span class="pl-s1">result</span>.<span class="pl-c1">Mode</span> <span class="pl-c1">==</span> <span class="pl-s">&#34;inline&#34;</span> {
+        <span class="pl-s1">fmt</span>.<span class="pl-c1">Println</span>(<span class="pl-s1">result</span>.<span class="pl-c1">Markdown</span>)
+    } <span class="pl-k">else</span> {
+        <span class="pl-s1">fmt</span>.<span class="pl-c1">Printf</span>(<span class="pl-s">&#34;File: %s (%d lines, %d chars)<span class="pl-cce">\n</span>&#34;</span>, <span class="pl-s1">result</span>.<span class="pl-c1">FilePath</span>, <span class="pl-s1">result</span>.<span class="pl-c1">TotalLines</span>, <span class="pl-s1">result</span>.<span class="pl-c1">TotalChars</span>)
+        <span class="pl-s1">fmt</span>.<span class="pl-c1">Println</span>(<span class="pl-s1">result</span>.<span class="pl-c1">AgentHint</span>)
+    }
+}</pre></div>
+<div class="markdown-heading" dir="auto"><h2 tabindex="-1" class="heading-element" dir="auto">配置项</h2><a id="user-content-配置项" class="anchor" aria-label="Permalink: 配置项" href="#配置项"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="highlight highlight-source-go notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="webfetch.Config{
+    // HTTP
+    Timeout:       15 * time.Second,
+    MaxRedirects:  5,
+    UserAgent:     &#34;...&#34;,
+
+    // 安全
+    BlockPrivateIP: true,  // SSRF 防护
+    MaxURLLength:   2048,
+    MaxBodyBytes:   5 * 1024 * 1024, // 5MB
+
+    // 内容输出
+    MaxInlineLines:   100,     // 超过此行数写文件
+    MaxInlineChars:   0,       // 超过此字符数写文件
+    MaxContentLength: 100000,  // 100KB 内容上限
+    FileOutputDir:    &#34;&#34;,      // 默认 os.TempDir()/webfetch/
+    FileTTL:          24 * time.Hour,
+
+    // 代理
+    ProxyURL: &#34;&#34;, // 支持 http/https/socks5
+}"><pre>webfetch.<span class="pl-smi">Config</span>{
+    <span class="pl-c">// HTTP</span>
+    <span class="pl-s1">Timeout</span>:       <span class="pl-c1">15</span> <span class="pl-c1">*</span> <span class="pl-s1">time</span>.<span class="pl-c1">Second</span>,
+    <span class="pl-s1">MaxRedirects</span>:  <span class="pl-c1">5</span>,
+    <span class="pl-s1">UserAgent</span>:     <span class="pl-s">&#34;...&#34;</span>,
+
+    <span class="pl-c">// 安全</span>
+    <span class="pl-s1">BlockPrivateIP</span>: <span class="pl-c1">true</span>,  <span class="pl-c">// SSRF 防护</span>
+    <span class="pl-s1">MaxURLLength</span>:   <span class="pl-c1">2048</span>,
+    <span class="pl-s1">MaxBodyBytes</span>:   <span class="pl-c1">5</span> <span class="pl-c1">*</span> <span class="pl-c1">1024</span> <span class="pl-c1">*</span> <span class="pl-c1">1024</span>, <span class="pl-c">// 5MB</span>
+
+    <span class="pl-c">// 内容输出</span>
+    <span class="pl-s1">MaxInlineLines</span>:   <span class="pl-c1">100</span>,     <span class="pl-c">// 超过此行数写文件</span>
+    <span class="pl-s1">MaxInlineChars</span>:   <span class="pl-c1">0</span>,       <span class="pl-c">// 超过此字符数写文件</span>
+    <span class="pl-s1">MaxContentLength</span>: <span class="pl-c1">100000</span>,  <span class="pl-c">// 100KB 内容上限</span>
+    <span class="pl-s1">FileOutputDir</span>:    <span class="pl-s">&#34;&#34;</span>,      <span class="pl-c">// 默认 os.TempDir()/webfetch/</span>
+    <span class="pl-s1">FileTTL</span>:          <span class="pl-c1">24</span> <span class="pl-c1">*</span> <span class="pl-s1">time</span>.<span class="pl-c1">Hour</span>,
+
+    <span class="pl-c">// 代理</span>
+    <span class="pl-s1">ProxyURL</span>: <span class="pl-s">&#34;&#34;</span>, <span class="pl-c">// 支持 http/https/socks5</span>
+}</pre></div>
+<div class="markdown-heading" dir="auto"><h2 tabindex="-1" class="heading-element" dir="auto">错误类型</h2><a id="user-content-错误类型" class="anchor" aria-label="Permalink: 错误类型" href="#错误类型"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>类型</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>*NotFoundError</code></td>
+<td>URL 返回 404/410，URL 不存在</td>
+</tr>
+<tr>
+<td><code>*WAFError</code></td>
+<td>被 WAF/反爬拦截</td>
+</tr>
+<tr>
+<td><code>*EmptyContentError</code></td>
+<td>HTTP 200 但内容为空（反爬空壳页面）</td>
+</tr>
+<tr>
+<td><code>*SSRFError</code></td>
+<td>目标解析到私有 IP</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<div class="markdown-heading" dir="auto"><h2 tabindex="-1" class="heading-element" dir="auto">适用场景</h2><a id="user-content-适用场景" class="anchor" aria-label="Permalink: 适用场景" href="#适用场景"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<ul dir="auto">
+<li><strong>AI Agent 网页浏览</strong>：结构化输出、大文件自动落盘、Agent 提示</li>
+<li><strong>内容采集管线</strong>：高质量 Markdown 转换，保留表格/代码/列表结构</li>
+<li><strong>安全敏感环境</strong>：SSRF 防护、WAF 检测、URL 校验</li>
+<li><strong>PDF 文档处理</strong>：中文 PDF 解析，自动清理排版噪声</li>
+</ul>
+<div class="markdown-heading" dir="auto"><h2 tabindex="-1" class="heading-element" dir="auto">相比常见实现的优势</h2><a id="user-content-相比常见实现的优势" class="anchor" aria-label="Permalink: 相比常见实现的优势" href="#相比常见实现的优势"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>维度</th>
+<th>go-webfetch</th>
+<th>常见实现</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>HTML→Markdown</td>
+<td>readability + 启发式 + GFM 表格</td>
+<td>正则剥标签 / html-to-text</td>
+</tr>
+<tr>
+<td>安全</td>
+<td>SSRF + WAF + 404 检测</td>
+<td>无</td>
+</tr>
+<tr>
+<td>大文件</td>
+<td>流式写文件 + Agent 提示</td>
+<td>全部内存 / 截断</td>
+</tr>
+<tr>
+<td>PDF</td>
+<td>解析 + 中文噪声清理</td>
+<td>不支持</td>
+</tr>
+<tr>
+<td>输出</td>
+<td>结构化 JSON（title/method/mode/lines）</td>
+<td>纯文本</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<div class="markdown-heading" dir="auto"><h2 tabindex="-1" class="heading-element" dir="auto">License</h2><a id="user-content-license" class="anchor" aria-label="Permalink: License" href="#license"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Apache License 2.0</p>
+</article></body></html>
+</body></html>

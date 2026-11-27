@@ -1,0 +1,218 @@
+<!DOCTYPE html><html><head><meta charset="utf-8">
+<title>Build once, run on any agent: A practical guide to agent skills - The GitHub Blog</title>
+<meta property="og:title" name="" content="Build once, run on any agent: A practical guide to agent skills">
+<meta property="og:site_name" name="" content="The GitHub Blog">
+<meta property="" name="description" content="Agent skills capture repeatable engineering work in files teams can review and reuse, while tools and permissions remain specific to the host.">
+<meta property="" name="author" content="Andrea Griffiths">
+<meta property="article:published_time" name="" content="2026-11-12T22:54:52+00:00">
+</head><body>
+<!-- source: https://github.blog/ai-and-ml/github-copilot/build-once-run-on-any-agent-a-practical-guide-to-agent-skills/ | captured: 2026-11-27 | selector: .post__content -->
+<html><head></head><body><section class="col-12 col-md-8 col-lg-7 post__content is-layout-constrained post-100122 post type-post status-publish format-standard has-post-thumbnail hentry category-ai-and-ml category-github-copilot tag-github-copilot tag-github-universe">
+	
+<p class="wp-block-paragraph">How many times this week did you re-explain the same task to an agent? How many times did you ask your colleague with deep institutional knowledge how to solve a specific problem? That context shouldn’t be lost in a chat or locked in one person’s head. Agent skills let you capture repeatable instructions so you and your agents can reuse them. The skill you write for yourself tonight can later become part of a team’s pipeline.</p>
+
+
+
+<p class="wp-block-paragraph">An agent skill is a versioned directory centered on a <code>SKILL.md</code> file that describes when and how to do a repeatable task. You can share those instructions across agents, but the environment still needs to provide the tools, credentials, and permissions to carry them out. A skill can describe how to query a database, for example, but it doesn’t grant access to that database.</p>
+
+
+
+<p class="wp-block-paragraph"><em>I covered this topic live with Shishir Tewari, Senior Manager, Data Engineering at Procore, during GitHub Universe 2026. Our session was titled <a href="https://reg.githubuniverse.com/flow/github/universe26/attendee-portal/page/sessioncatalog?search=BLD1787B">“Build once, run on any agent: a practical guide to agent skills”</a>.</em></p>
+
+
+
+<h2 id="h-define-one-job-and-when-it-applies" class="wp-block-heading">Define one job and when it applies</h2>
+
+
+
+<p class="wp-block-paragraph">A skill works best when it has a clear job, input, and output. For example, let’s say you’re building an agent that checks AI-generated changes against the original request. If the same agent assesses its own work, its explanation might influence the review. With <a href="https://github.com/githubevents/build-once-run-on-any-agent/tree/main/demos/proof-agent">Proof Agent</a>, we use a separate verifier to examine the changes and provide evidence for its findings. The skill’s frontmatter names the task and describes its purpose:</p>
+
+
+<div class="wp-block-code-wrapper">
+<pre class="wp-block-code language-plaintext"><code>---
+name: proof-agent
+description: Adversarial verification of AI-generated work. Spawns an independent verifier to check for false claims, broken code, and security issues.
+---</code></pre>
+<clipboard-copy aria-label="Copy" class="code-copy-btn" data-copy-feedback="Copied!" value="---
+name: proof-agent
+description: Adversarial verification of AI-generated work. Spawns an independent verifier to check for false claims, broken code, and security issues.
+---" tabindex="0" role="button"><svg aria-hidden="true" height="16" viewBox="0 0 16 16" version="1.1" width="16" class="octicon octicon-copy js-clipboard-copy-icon"><path d="M0 6.75C0 5.784.784 5 1.75 5h1.5a.75.75 0 0 1 0 1.5h-1.5a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25v-1.5a.75.75 0 0 1 1.5 0v1.5A1.75 1.75 0 0 1 9.25 16h-7.5A1.75 1.75 0 0 1 0 14.25Z"></path><path d="M5 1.75C5 .784 5.784 0 6.75 0h7.5C15.216 0 16 .784 16 1.75v7.5A1.75 1.75 0 0 1 14.25 11h-7.5A1.75 1.75 0 0 1 5 9.25Zm1.75-.25a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25v-7.5a.25.25 0 0 0-.25-.25Z"></path></svg><svg aria-hidden="true" height="16" viewBox="0 0 16 16" version="1.1" width="16" class="octicon octicon-check js-clipboard-check-icon"><path d="M13.78 4.22a.75.75 0 0 1 0 1.06l-7.25 7.25a.75.75 0 0 1-1.06 0L2.22 9.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018L6 10.94l6.72-6.72a.75.75 0 0 1 1.06 0Z"></path></svg></clipboard-copy></div>
+
+
+<p class="wp-block-paragraph">At the center is a simple rule: self-verification is not verification.</p>
+
+
+
+<p class="wp-block-paragraph">The <code>When to Verify</code> section in Proof Agent’s <a href="https://github.com/githubevents/build-once-run-on-any-agent/blob/main/demos/proof-agent/SKILL.md"><code>SKILL.md</code></a> says when to invoke the skill. The remaining instructions explain what the verifier reviews and what evidence to include in its findings.</p>
+
+
+
+<h2 id="h-coordinate-multiple-skills-for-a-larger-workflow" class="wp-block-heading">Coordinate multiple skills for a larger workflow</h2>
+
+
+
+<p class="wp-block-paragraph">When the judgment that makes a data pipeline correct lives in four different people’s heads, those four people are the roadmap. Each change to the pipeline depends on their availability and knowledge of the data. <a href="https://github.com/githubevents/build-once-run-on-any-agent/tree/main/demos/dataforge">Data Forge</a> is an example of how to capture parts of that judgment in skills that work together.</p>
+
+
+
+<p class="wp-block-paragraph">In the <a href="https://github.com/githubevents/build-once-run-on-any-agent/blob/main/demos/dataforge/examples/support-desk/DEMO.md">support-desk pipeline example</a>, we start with a request for metrics that count incidents created and resolved. Before building the pipeline, the <code>forge-init</code> skill discovers details such as source tables and naming conventions, then writes them to a resolved manifest. The other skills read that manifest for the project context they need.</p>
+
+
+
+<p class="wp-block-paragraph">The <code>forge-builder</code> skill then coordinates the work from the issue through to a pull request. It uses <code>forge-dbx</code> to query the data platform and <code>forge-lint</code> to apply the team’s standards as it designs and builds the pipeline. A person reviews the proposed decisions along the way, and the resulting pull request contains the pipeline code, schema changes, and tests.</p>
+
+
+
+<p class="wp-block-paragraph">Each skill has a defined responsibility, and they share project context instead of rediscovering it independently. When a step changes, you can change one skill and leave the rest alone.</p>
+
+
+
+<p class="wp-block-paragraph">Skills fit bounded, repeatable work that benefits from reusable judgment, such as a checklist, release, migration, or metric pipeline. If a workflow needs a stable interface, shared state, an audit trail, long-running control, or permissions enforced outside the model, an application is a better fit.</p>
+
+
+
+<h2 id="h-keep-project-configuration-out-of-the-skill" class="wp-block-heading">Keep project configuration out of the skill</h2>
+
+
+
+<p class="wp-block-paragraph">We don’t want to hardcode every project’s names, database, or conventions into the skills. In the Data Forge support-desk example, a <a href="https://github.com/githubevents/build-once-run-on-any-agent/blob/main/demos/dataforge/examples/support-desk/dataforge.manifest.yaml">manifest</a> describes the project, metric store, and platform so the skills can use the right project details without baking them into their instructions:</p>
+
+
+<div class="wp-block-code-wrapper">
+<pre class="wp-block-code"><code>project:
+  name: &#34;support-desk&#34;
+  store_name: &#34;support_metric_store&#34;
+
+platform:
+  engine: &#34;duckdb&#34;
+  pipeline_framework: &#34;spark_python&#34;
+  duckdb_dir: &#34;warehouse&#34;</code></pre>
+<clipboard-copy aria-label="Copy" class="code-copy-btn" data-copy-feedback="Copied!" value="project:
+  name: &#34;support-desk&#34;
+  store_name: &#34;support_metric_store&#34;
+
+platform:
+  engine: &#34;duckdb&#34;
+  pipeline_framework: &#34;spark_python&#34;
+  duckdb_dir: &#34;warehouse&#34;" tabindex="0" role="button"><svg aria-hidden="true" height="16" viewBox="0 0 16 16" version="1.1" width="16" class="octicon octicon-copy js-clipboard-copy-icon"><path d="M0 6.75C0 5.784.784 5 1.75 5h1.5a.75.75 0 0 1 0 1.5h-1.5a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25v-1.5a.75.75 0 0 1 1.5 0v1.5A1.75 1.75 0 0 1 9.25 16h-7.5A1.75 1.75 0 0 1 0 14.25Z"></path><path d="M5 1.75C5 .784 5.784 0 6.75 0h7.5C15.216 0 16 .784 16 1.75v7.5A1.75 1.75 0 0 1 14.25 11h-7.5A1.75 1.75 0 0 1 5 9.25Zm1.75-.25a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25v-7.5a.25.25 0 0 0-.25-.25Z"></path></svg><svg aria-hidden="true" height="16" viewBox="0 0 16 16" version="1.1" width="16" class="octicon octicon-check js-clipboard-check-icon"><path d="M13.78 4.22a.75.75 0 0 1 0 1.06l-7.25 7.25a.75.75 0 0 1-1.06 0L2.22 9.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018L6 10.94l6.72-6.72a.75.75 0 0 1 1.06 0Z"></path></svg></clipboard-copy></div>
+
+
+<p class="wp-block-paragraph">With the discovered details in the resolved manifest, the other skills don’t have to make their own assumptions about the project.</p>
+
+
+
+<p class="wp-block-paragraph">Keep discovered project details separate from team standards. The <code>forge-init</code> initialization skill can inspect existing schemas and code patterns; the <code>forge-lint</code> skill supplies the rules to follow before code is generated. A pattern found in a repository isn’t automatically a rule to preserve, so make discovered details reviewable and let people confirm or change them where business judgment is needed. To check portability, ask: could another team use these skills with its own manifest without rewriting them?</p>
+
+
+
+<h2 id="h-share-execution-paths-between-skills" class="wp-block-heading">Share execution paths between skills</h2>
+
+
+
+<p class="wp-block-paragraph">The <code>forge-dbx</code> skill gives the other Data Forge skills one way to access the data platform. It reads the manifest and selects a Databricks or DuckDB adapter, so each skill doesn’t need its own connection and query logic.</p>
+
+
+
+<p class="wp-block-paragraph">The manifest can choose DuckDB for the local support-desk demo, but it can’t install the DuckDB CLI or grant database access. Those remain setup responsibilities for the environment and its user. The manifest picks the engine; the host provides the access.</p>
+
+
+
+<h2 id="h-put-checks-and-approval-points-in-the-workflow" class="wp-block-heading">Put checks and approval points in the workflow</h2>
+
+
+
+<p class="wp-block-paragraph">The Data Forge support-desk workflow has seven phases, with a human checkpoint at each one. The <a href="https://github.com/githubevents/build-once-run-on-any-agent/blob/main/demos/dataforge/README.md#the-skills">workflow overview</a> shows how the skills fit together. Before a phase proceeds, the workflow checks that the previous phase is complete; before schema changes run, it asks for approval.</p>
+
+
+
+<p class="wp-block-paragraph">The Proof Agent example applies the same principle to code review. A GitHub Actions workflow gives the verifier the original request and code changes, but not the coding agent’s own assessment. The verifier returns <code>PASS</code>, <code>FAIL</code>, or <code>PARTIAL</code> and must cite evidence in the changed files. The GitHub Action does a static review of the diff; it doesn’t execute code or run tests. In the demo workflow, we set <code>block-on-fail: false</code> so findings were advisory. By default, a <code>FAIL</code> fails the check, which blocks the merge if the check is required. The aim is to keep test results and merge requirements in your repository’s CI checks and rules.</p>
+
+
+
+<h2 id="h-package-for-each-agent-client-then-verify-its-setup" class="wp-block-heading">Package for each agent client, then verify its setup</h2>
+
+
+
+<p class="wp-block-paragraph">Supporting multiple clients can mean keeping several copies of the same instructions in sync. In the Data Forge example, we keep <code>skills/*/SKILL.md</code> as the source and use a packaging script to generate client-specific files: <code>.claude-plugin/plugin.json</code> for Claude Code, <code>.cursor-plugin/plugin.json</code> for Cursor, and <code>.github/agents/*.agent.md</code> for GitHub Copilot. The script also includes a check mode for CI:</p>
+
+
+<div class="wp-block-code-wrapper">
+<pre class="wp-block-code"><code>node scripts/package.mjs --check</code></pre>
+<clipboard-copy aria-label="Copy" class="code-copy-btn" data-copy-feedback="Copied!" value="node scripts/package.mjs --check" tabindex="0" role="button"><svg aria-hidden="true" height="16" viewBox="0 0 16 16" version="1.1" width="16" class="octicon octicon-copy js-clipboard-copy-icon"><path d="M0 6.75C0 5.784.784 5 1.75 5h1.5a.75.75 0 0 1 0 1.5h-1.5a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25v-1.5a.75.75 0 0 1 1.5 0v1.5A1.75 1.75 0 0 1 9.25 16h-7.5A1.75 1.75 0 0 1 0 14.25Z"></path><path d="M5 1.75C5 .784 5.784 0 6.75 0h7.5C15.216 0 16 .784 16 1.75v7.5A1.75 1.75 0 0 1 14.25 11h-7.5A1.75 1.75 0 0 1 5 9.25Zm1.75-.25a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25v-7.5a.25.25 0 0 0-.25-.25Z"></path></svg><svg aria-hidden="true" height="16" viewBox="0 0 16 16" version="1.1" width="16" class="octicon octicon-check js-clipboard-check-icon"><path d="M13.78 4.22a.75.75 0 0 1 0 1.06l-7.25 7.25a.75.75 0 0 1-1.06 0L2.22 9.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018L6 10.94l6.72-6.72a.75.75 0 0 1 1.06 0Z"></path></svg></clipboard-copy></div>
+
+
+<p class="wp-block-paragraph">Clients can differ in their available models, tools, credentials, and permissions. After installing a skill, check that the client recognizes it for the intended task, loads its references, can use the required tools, and returns the evidence the skill calls for.</p>
+
+
+
+<h2 id="h-three-practices-for-building-agent-skills" class="wp-block-heading">Three practices for building agent skills</h2>
+
+
+
+<ol class="wp-block-list">
+<li><strong>Put business context in one file.</strong> Keep project-specific names, schemas, and conventions in a manifest, and have each skill read it instead of duplicating those facts. This gives the team one visible place to update configuration.</li>
+
+
+
+<li><strong>Give related skills one consistent way to use the platform.</strong> Have related skills use the same path to run queries, jobs, and schema changes instead of each defining its own commands and connection logic. This makes the workflow’s access easier to understand and its behavior easier to check in each client.</li>
+
+
+
+<li><strong>Use instructions to guide the work, and checks to verify it.</strong> A skill can tell an agent which standards to follow and when to ask for approval. Add human review at decisions that need context or judgment, and use tests and CI checks to catch issues before a change moves forward. If a check must block a merge or deployment, configure that requirement in your repository’s rules.</li>
+</ol>
+
+
+
+<p class="wp-block-paragraph">Start with the task you’re tired of explaining. Write down what it needs, where it stops, and what a reviewer sees. Then try it with another agent and improve it as you learn what works.</p>
+
+
+
+<div class="wp-block-group post-content-cta has-global-padding is-layout-constrained wp-block-group-is-layout-constrained">
+<p class="wp-block-paragraph"><a href="https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/customize-cloud-agent/add-skills">Add an agent skill to GitHub Copilot &gt;</a></p>
+</div>
+
+	
+<section class="my-6 my-md-8 mt-md-0">
+	<hr class="post-tags-separator border-0 mt-0 mb-2"/>
+	<div class="d-flex flex-shrink-0 flex-items-start">
+		<h2 class="text-mono f4-mktg py-1 mr-3 flex-shrink-0">Tags:</h2>
+		<ul class="d-flex flex-wrap px-0 my-0 list-style-none post-tags">
+							<li class="my-0">
+					<a href="https://github.blog/tag/github-copilot/" class="d-block border py-2 px-3 f5 lh-condensed-ultra text-semibold Link--primary" rel="tag">
+						GitHub Copilot					</a>
+				</li>
+							<li class="my-0">
+					<a href="https://github.blog/tag/github-universe/" class="d-block border py-2 px-3 f5 lh-condensed-ultra text-semibold Link--primary" rel="tag">
+						GitHub Universe					</a>
+				</li>
+					</ul>
+	</div>
+</section>
+	<div class="mt-8 mb-8 mb-md-0">
+	<h2 class="h5-mktg">
+		Written by	</h2>
+	<div class="gradient-separator mt-3 mb-4"></div>
+			<article class="author-bio mb-5 mb-md-4">
+	<div class="author-bio__content">
+					<div class="author-bio__avatar">
+				<picture>
+					<source srcset="https://github.blog/wp-content/uploads/2025/08/Andrea-Griffiths_avatar_1755783168-200x200.jpeg" width="120" height="120" media="(min-width: 768px)"/>
+					<img class="d-block circle" src="https://github.blog/wp-content/uploads/2025/08/Andrea-Griffiths_avatar_1755783168-200x200.jpeg" alt="Andrea Griffiths" width="80" height="80" loading="lazy" decoding="async"/>
+				</picture>
+			</div>
+				<header class="author-bio__header">
+			<h3 class="f3-mktg text-bold mb-1">
+				<a href="https://github.blog/author/andreagriffiths11/" class="Link--primary color-fg-default">Andrea Griffiths</a>
+			</h3>
+							<p class="mb-0 f4 lh-condensed">
+					<a href="https://github.com/andreagriffiths11" target="_blank">@AndreaGriffiths11</a>
+				</p>
+					</header>
+					<div class="author-bio__bio f4 lh-default">
+				<p>Andrea is a Senior Developer Advocate at GitHub with over a decade of experience in developer tools. She combines technical depth with a mission to make advanced technologies more accessible. After transitioning from Army service and construction management to software development, she brings a unique perspective to bridging complex engineering concepts with practical implementation. She lives in Florida with her Welsh partner, two sons, and two dogs, where she continues to drive innovation and support open source through GitHub&#39;s global initiatives. Find her online @acolombiadev.</p>
+			</div>
+			</div>
+</article>
+	</div>
+</section></body></html>
+</body></html>
