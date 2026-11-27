@@ -6,6 +6,7 @@ import (
 	"regexp"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	md "github.com/JohannesKaufmann/html-to-markdown"
 	"github.com/JohannesKaufmann/html-to-markdown/plugin"
@@ -111,6 +112,7 @@ func processHTML(ctx context.Context, htmlContent string, baseURL string, diag *
 	if title == "" {
 		title = extractTitle(htmlContent)
 	}
+	title = refineTitle(htmlContent, title)
 	if byline == "" || published == nil {
 		fbByline, fbPublished := extractArticleMeta(htmlContent)
 		if byline == "" {
@@ -324,6 +326,120 @@ func extractTitle(htmlContent string) string {
 	}
 
 	return ""
+}
+
+// refineTitle 用正文 H1 修正站点标题：去掉标题里的站点后缀/摘要，并在
+// og:title 误填站点名时改用文章标题。
+func refineTitle(htmlContent, title string) string {
+	title = normalizeTitleText(title)
+	if title == "" {
+		return title
+	}
+	doc, err := goquery.NewDocumentFromReader(strings.NewReader(htmlContent))
+	if err != nil {
+		return title
+	}
+
+	siteName := normalizeTitleText(firstAttr(doc, "meta[property='og:site_name']", "content"))
+	docTitle := stripSiteNameSuffix(normalizeTitleText(doc.Find("title").First().Text()), siteName)
+	description := normalizeTitleText(firstAttr(doc, "meta[name='description']", "content"))
+	title = stripSiteNameSuffix(title, siteName)
+
+	var headings []string
+	doc.Find("h1").Each(func(_ int, s *goquery.Selection) {
+		if h := normalizeTitleText(s.Text()); h != "" && utf8.RuneCountInString(h) <= 200 {
+			headings = append(headings, h)
+		}
+	})
+
+	if stripped := stripTitleSuffix(title, headings, description); stripped != title {
+		return stripped
+	}
+
+	// og:title 常见两种误用：填成站点名，或填成站点名所在的 logo H1。
+	siteTitle := siteName != "" && title == siteName
+	if !siteTitle {
+		for _, h := range headings {
+			if h != title && strings.Contains(h, title) {
+				siteTitle = true
+				break
+			}
+		}
+	}
+	if !siteTitle {
+		return title
+	}
+
+	if docTitle != "" && docTitle != title {
+		if stripped := stripTitleSuffix(docTitle, headings, description); stripped != docTitle {
+			return stripped
+		}
+	}
+	for i := len(headings) - 1; i >= 0; i-- {
+		h := headings[i]
+		if h != title && !strings.Contains(h, title) {
+			return h
+		}
+	}
+	if docTitle != "" && docTitle != title {
+		return docTitle
+	}
+	return title
+}
+
+func stripTitleSuffix(title string, headings []string, description string) string {
+	for _, h := range headings {
+		if h == "" || utf8.RuneCountInString(h) < 4 || !strings.HasPrefix(title, h) {
+			continue
+		}
+		rest := strings.TrimSpace(title[len(h):])
+		if rest == "" || startsWithTitleSeparator(rest) || startsWithDescription(rest, description) {
+			return h
+		}
+	}
+	return title
+}
+
+func stripSiteNameSuffix(title, siteName string) string {
+	if siteName == "" || title == siteName {
+		return title
+	}
+	for _, sep := range []string{" | ", " - ", " – ", " — ", " · ", " :: ", " » "} {
+		suffix := sep + siteName
+		if strings.HasSuffix(title, suffix) {
+			return strings.TrimSpace(strings.TrimSuffix(title, suffix))
+		}
+	}
+	return title
+}
+
+func startsWithTitleSeparator(s string) bool {
+	for _, sep := range []string{"|", "-", "–", "—", "·", "_", "::", "»"} {
+		if strings.HasPrefix(s, sep) {
+			return true
+		}
+	}
+	return false
+}
+
+func startsWithDescription(rest, description string) bool {
+	if description == "" {
+		return false
+	}
+	r := []rune(rest)
+	d := []rune(description)
+	n := 12
+	if len(d) < n {
+		n = len(d)
+	}
+	if n < 6 || len(r) < n {
+		return false
+	}
+	return string(r[:n]) == string(d[:n])
+}
+
+func normalizeTitleText(s string) string {
+	return strings.Join(strings.Fields(s), " ")
 }
 
 // absolutizeLinks 将相对链接转为绝对 URL

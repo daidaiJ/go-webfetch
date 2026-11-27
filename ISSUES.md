@@ -9,11 +9,11 @@
 
 **改动**: `parse/html.go`、`parse/protect.go`
 
-- 在任何清理前提取 `<pre>` 原始 HTML，替换为长文本占位符；清掉占位符 `div`/`section` 祖先的 `class`/`id`，避免 readability 的 class 权重误删。
+- 在任何清理前提取 `<pre>` 原始 HTML，替换为长文本占位符；清掉占位符 `div`/`section` 祖先的 `class`/`id`，避免 readability 的 class 权重误删。只包住一个代码块的工具栏容器（语言标签、复制按钮）压成占位段落，防止低分 `<div>` 兄弟节点被 readability 排除在正文之外。
 - `preCleanHTML` 不再删除 `html`/`body`；噪声 class 改为 token 匹配，`has-sidebar`、`sidebar-visible`、`grid-cols-sidebar-content`、`vp-adaptive-theme` 等布局名不会再误删正文。含代码占位符的容器跳过噪声清理。
-- 回填占位符后补 H1、提升无 `<th>` 表格的表头；`HTMLResult`/`Output`/`FetchResult` 暴露 `Byline`、`PublishedTime` 和 `PreBlocksInput/Restored/Lost` 等计数。
-- 覆盖 AWS `code-toolbar`、VitePress `has-sidebar`、React `grid-cols-sidebar-content`、MDN `sidebars`、Rust Book `sidebar-visible`、Docusaurus `thin-scrollbar` 等形状。
-- 已知边界：隐藏 tab 面板里的重复代码块仍可能被 readability 丢弃，通过 `PreBlocksLost` 计数暴露，不再静默丢失。
+- 回填占位符后补 H1、提升无 `<th>` 表格的表头；标题用正文 H1 校正，去掉站点后缀/摘要，并处理 `og:title` 误填站点名的情况。`HTMLResult`/`Output`/`FetchResult` 暴露 `Byline`、`PublishedTime` 和 `PreBlocksInput/Restored/Lost` 等计数。
+- 覆盖 AWS `code-toolbar`、VitePress `has-sidebar`、React `grid-cols-sidebar-content`、MDN `sidebars`、Rust Book `sidebar-visible`、Docusaurus `thin-scrollbar`、Google Developers `inner-block-content code-block`、Hexo/colobu 行号表等形状。
+- 实测：AWS、VitePress、React、MDN、Rust Book、Docusaurus、go.dev、Kubernetes、Google Developers、Juejin、colobu 代码块零丢失；Docusaurus 59/59 恢复。剩余边界是正文由 JS 渲染、静态 HTML 只有空容器的站点（如阿里云开发者社区），这类页面没有 `<pre>` 可提取，不是代码块保护能解决的。
 
 ### ✅ P0：TLS 指纹伪装（已修复）
 

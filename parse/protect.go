@@ -7,6 +7,7 @@ import (
 	"html"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"github.com/PuerkitoBio/goquery"
 	"golang.org/x/net/html/atom"
@@ -35,7 +36,8 @@ func protectPreBlocks(htmlContent string) (string, []protectedPre, error) {
 		}
 		token := newPreToken(i)
 		blocks = append(blocks, protectedPre{token: token, raw: raw})
-		s.ReplaceWithHtml(`<p data-wf-pre="` + token + `">` + token + `</p>`)
+		// 句末句点让 readability 把占位符当作普通段落纳入正文。
+		s.ReplaceWithHtml(`<p data-wf-pre="` + token + `">` + token + `.</p>`)
 	})
 	if len(blocks) == 0 {
 		return htmlContent, nil, nil
@@ -53,6 +55,8 @@ func protectPreBlocks(htmlContent string) (string, []protectedPre, error) {
 		})
 	})
 
+	collapseCodeWrappers(doc)
+
 	out, err := doc.Html()
 	if err != nil {
 		return htmlContent, nil, err
@@ -60,22 +64,93 @@ func protectPreBlocks(htmlContent string) (string, []protectedPre, error) {
 	return out, blocks, nil
 }
 
+// collapseCodeWrappers 把只包住一个代码块的工具栏式容器压成占位段落。
+// readability 只把正文候选的 <p> 兄弟节点或高分 <div> 纳入结果；代码容器
+// 通常只有语言标签和复制按钮，分数很低，会连同占位符一起被丢掉。
+func collapseCodeWrappers(doc *goquery.Document) {
+	doc.Find("p[data-wf-pre]").Each(func(_ int, marker *goquery.Selection) {
+		token, _ := marker.Attr("data-wf-pre")
+		if token == "" {
+			return
+		}
+		markerText := strings.TrimSpace(marker.Text())
+		target := marker
+		for {
+			parent := target.Parent()
+			if parent.Length() == 0 {
+				break
+			}
+			switch goquery.NodeName(parent) {
+			case "div", "section", "figure":
+			default:
+				parent = nil
+			}
+			if parent == nil {
+				break
+			}
+			if parent.Find("p[data-wf-pre]").Length() != 1 {
+				break
+			}
+			if parent.Find("p").Length() != 1 {
+				break
+			}
+			if parent.Find("img, h1, h2, h3, h4, h5, h6, table, ul, ol, blockquote, figcaption, pre").Length() > 0 {
+				break
+			}
+			extra := strings.TrimSpace(parent.Text())
+			extra = strings.ReplaceAll(extra, markerText, "")
+			if utf8.RuneCountInString(strings.TrimSpace(extra)) > 80 {
+				break
+			}
+			target = parent
+		}
+		if target.Get(0) == marker.Get(0) {
+			return
+		}
+		target.ReplaceWithHtml(`<p data-wf-pre="` + token + `">` + token + `.</p>`)
+	})
+}
+
 // restorePreBlocks 把占位符回填成原始 <pre>；返回回填后的 HTML 和丢失数量。
 func restorePreBlocks(contentHTML string, blocks []protectedPre) (string, int) {
 	lost := 0
 	for _, b := range blocks {
-		marker := `<p data-wf-pre="` + b.token + `">` + b.token + `</p>`
-		if strings.Contains(contentHTML, marker) {
-			contentHTML = strings.ReplaceAll(contentHTML, marker, b.raw)
-			continue
+		var ok bool
+		contentHTML, ok = replacePreMarker(contentHTML, b)
+		if !ok {
+			lost++
 		}
-		if strings.Contains(contentHTML, b.token) {
-			contentHTML = strings.ReplaceAll(contentHTML, b.token, b.raw)
-			continue
-		}
-		lost++
 	}
 	return contentHTML, lost
+}
+
+// replacePreMarker 兼容 readability 保留/剥离占位符属性的两种情况：
+// 优先整段替换占位段落，保留属性但丢了句点时退回文本匹配，最后只替换 token。
+func replacePreMarker(contentHTML string, b protectedPre) (string, bool) {
+	for _, marker := range []string{
+		`<p data-wf-pre="` + b.token + `">` + b.token + `.</p>`,
+		`<p data-wf-pre="` + b.token + `">` + b.token + `</p>`,
+	} {
+		if strings.Contains(contentHTML, marker) {
+			return strings.ReplaceAll(contentHTML, marker, b.raw), true
+		}
+	}
+
+	idx := strings.Index(contentHTML, b.token)
+	if idx < 0 {
+		return contentHTML, false
+	}
+	// readability 可能只保留段落文本、清掉自定义属性；连同外层 <p> 一起回填。
+	if start := strings.LastIndex(contentHTML[:idx], "<p"); start >= 0 &&
+		!strings.Contains(contentHTML[start:idx], "</p>") {
+		if next := contentHTML[start+2]; next == '>' || next == ' ' || next == '\t' || next == '\n' || next == '\r' {
+			if endRel := strings.Index(contentHTML[idx:], "</p>"); endRel >= 0 {
+				end := idx + endRel + len("</p>")
+				return contentHTML[:start] + b.raw + contentHTML[end:], true
+			}
+		}
+	}
+	return strings.ReplaceAll(contentHTML, b.token, b.raw), true
 }
 
 func newPreToken(i int) string {

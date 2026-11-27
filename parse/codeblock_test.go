@@ -40,6 +40,8 @@ func TestProcessHTML_RetainsCodeBlocksAcrossSiteShapes(t *testing.T) {
 		{"MDN two sidebars", "", `<div class="layout__2-sidebars-inline reference-layout"><div class="layout__body reference-layout__body">` + pre + `</div></div>`},
 		{"Rust sidebar-visible root", "light sidebar-visible", pre},
 		{"Docusaurus thin-scrollbar", "", `<div class="codeBlockContainer theme-code-block"><div class="codeBlockContent"><pre class="prism-code thin-scrollbar"><code>` + testCodeJSON + `</code></pre></div></div>`},
+		{"Google Developers inner-block", "", `<div class="inner-block-content code-block line-numbers">` + pre + `<div class="language-block">Shell</div><div class="copy-code-block"><span class="hidden">Copied</span><button>Copy</button></div></div>`},
+		{"toolbar with filename", "", `<div class="code-block"><div class="code-header">main.go</div>` + pre + `<button>Copy</button></div>`},
 		{"multi-class positive and negative", "", `<div class="article-content code-toolbar">` + pre + `</div>`},
 		{"share-toolbar", "", `<div class="share-toolbar">` + pre + `</div>`},
 		{"meta-toolbar", "", `<div class="meta-toolbar">` + pre + `</div>`},
@@ -234,5 +236,20 @@ func TestPreCleanHTML_KeepsLayoutClassNames(t *testing.T) {
 		if strings.Contains(cleaned, unwanted) {
 			t.Errorf("preCleanHTML kept noise %q:\n%s", unwanted, cleaned)
 		}
+	}
+}
+
+func TestReplacePreMarker_StrippedAttributes(t *testing.T) {
+	block := protectedPre{token: "WF_PRE_TEST_TOKEN", raw: `<pre><code>KEEP_ME</code></pre>`}
+	out, ok := replacePreMarker(`<p data-wf-pre="`+block.token+`">`+block.token+`.</p>`, block)
+	if !ok || out != block.raw {
+		t.Fatalf("exact marker restore = %q, %v", out, ok)
+	}
+	out, ok = replacePreMarker(`<p>`+block.token+`.</p>`, block)
+	if !ok || out != block.raw {
+		t.Fatalf("paragraph restore = %q, %v", out, ok)
+	}
+	if strings.Contains(out, block.token) {
+		t.Fatalf("token left behind: %q", out)
 	}
 }
