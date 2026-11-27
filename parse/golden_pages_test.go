@@ -169,6 +169,62 @@ func TestGoldenPages(t *testing.T) {
 			titleContains: "setPointerCapture",
 			codeMarker:    "setPointerCapture",
 		},
+		{
+			name: "freecodecamp-shadcn-dark-mode", file: "freecodecamp-shadcn-dark-mode.html",
+			url:           "https://www.freecodecamp.org/news/how-to-set-up-and-customize-light-and-dark-mode-in-shadcn-with-next-js/",
+			pre:           29,
+			titleContains: "shadcn",
+			codeMarker:    "shadcn@latest init",
+		},
+		{
+			name: "gitlab-docs-ci-yaml", file: "gitlab-docs-ci-yaml.html",
+			url:           "https://docs.gitlab.com/ci/yaml/",
+			pre:           185,
+			titleContains: "CI/CD YAML syntax reference",
+			codeMarker:    "bundle exec rspec",
+		},
+		{
+			name: "go-goroutine-leak-profiles", file: "go-goroutine-leak-profiles.html",
+			url:           "https://go.dev/blog/goroutine-leak-profiles",
+			pre:           28,
+			titleContains: "Goroutine Leak Profiles",
+			codeMarker:    "processWorkItems",
+		},
+		{
+			name: "hashnode-git-reflog", file: "hashnode-git-reflog.html",
+			url:           "https://blog.zyvop.com/git-reflog-how-to-recover-from-almost-any-mistake-p2ohq",
+			pre:           17,
+			titleContains: "Git Reflog",
+			codeMarker:    "git reflog",
+		},
+		{
+			name: "jetbrains-kmp-toolchain", file: "jetbrains-kmp-toolchain.html",
+			url:           "https://blog.jetbrains.com/kotlin/2026/10/start-your-next-kmp-app-with-kotlin-toolchain-0-13/",
+			pre:           3,
+			titleContains: "KMP App With Kotlin Toolchain",
+			codeMarker:    "kotlin-agent-skills",
+		},
+		{
+			name: "mdn-array-map", file: "mdn-array-map.html",
+			url:           "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/map",
+			pre:           18,
+			titleContains: "Array.prototype.map()",
+			codeMarker:    "array.map",
+		},
+		{
+			name: "stackoverflow-json-schema", file: "stackoverflow-json-schema.html",
+			url:           "https://stackoverflow.blog/2026/10/28/a-json-schema-is-not-an-ai-governance-layer/",
+			pre:           6,
+			titleContains: "JSON schema",
+			codeMarker:    "payments.transfer",
+		},
+		{
+			name: "webdev-web-platform-jun-2026", file: "webdev-web-platform-jun-2026.html",
+			url:           "https://web.dev/blog/web-platform-06-2026",
+			pre:           4,
+			titleContains: "New to the web platform in June",
+			codeMarker:    "field-sizing: content",
+		},
 	}
 
 	seen := make(map[string]bool, len(pages))

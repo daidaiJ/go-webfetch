@@ -1,0 +1,153 @@
+<!DOCTYPE html><html><head><meta charset="utf-8">
+<title>Git Reflog: How to Recover From Almost Any Mistake</title>
+<meta property="og:title" name="" content="Git Reflog: How to Recover From Almost Any Mistake">
+<meta property="og:site_name" name="" content="ZyVOP">
+<meta property="" name="description" content="Git rarely deletes your commits right away. It just stops pointing at them. The reflog is your local record of where HEAD has been, and it can undo a bad…">
+<meta property="article:published_time" name="" content="2026-11-25T10:58:39.245Z">
+</head><body>
+<!-- source: https://blog.zyvop.com/git-reflog-how-to-recover-from-almost-any-mistake-p2ohq | captured: 2026-11-27 | selector: .prose -->
+<html><head></head><body><div class="prose prose-reading dark:prose-invert prose-pre:overflow-x-auto prose-pre:px-5 prose-pre:py-4 max-w-none [&amp;&gt;div&gt;p:first-child]:mt-0 [&amp;&gt;div&gt;p:first-child]:pt-0 min-w-0 wrap-break-word [&amp;_a]:break-all **:max-w-full"><div><p>You run <code>git reset --hard</code>, hit enter, and your stomach drops. The commits are gone from <code>git log</code>. Almost everyone who uses Git has had that moment.</p>
+<p>Here&#39;s the good news: your work is almost certainly still there. Git doesn&#39;t delete commits when you reset, rebase or delete a branch. It just stops pointing at them. The <strong>reflog</strong> is how you find them again.</p>
+<h2 id="what-the-reflog-actually-is"><a class="heading-anchor" href="#what-the-reflog-actually-is" aria-label="Copy link to this section" title="Copy link to this section"><svg class="hash-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" x2="20" y1="9" y2="9"></line><line x1="4" x2="20" y1="15" y2="15"></line><line x1="10" x2="8" y1="3" y2="21"></line><line x1="16" x2="14" y1="3" y2="21"></line></svg><svg class="check-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></a>What the reflog actually is</h2>
+<p>The reflog is a local diary of every time <code>HEAD</code> or a branch tip moved. Commits, checkouts, resets, merges, rebases, amends and pulls all leave an entry.</p>
+<p>Three things to know:</p>
+<ul>
+<li><p>It&#39;s <strong>local</strong>. It isn&#39;t pushed and it isn&#39;t cloned. Recovery has to happen in the repo where the mistake happened.</p>
+</li>
+<li><p>It&#39;s <strong>temporary</strong>. When <code>git gc</code> runs (Git also triggers it automatically now and then), entries older than 90 days are dropped, or 30 days if the commit is no longer reachable from the branch (<code>gc.reflogExpire</code> and <code>gc.reflogExpireUnreachable</code>).</p>
+</li>
+<li><p>It only tracks <strong>commits and ref moves</strong>. More on that limit below.</p>
+</li>
+</ul>
+<p>Run it:</p>
+<pre><code class="language-bash">git reflog
+</code></pre>
+<pre><code class="language-text">aec5ed9 HEAD@{0}: reset: moving to HEAD~2
+b094255 HEAD@{1}: commit: Add feature part 3
+f28659d HEAD@{2}: commit: Add feature part 2
+aec5ed9 HEAD@{3}: commit (initial): Add feature part 1
+</code></pre>
+<p>Newest entry is on top. Each line has a short hash, a position like <code>HEAD@{1}</code>, and a description of what happened.</p>
+<blockquote>
+<p><strong>Heads up:</strong> <code>HEAD@{1}</code> means &#34;where HEAD was one move ago&#34;. It does not mean &#34;the previous commit&#34;. Every checkout, reset and rebase step counts as a move.</p>
+</blockquote>
+<p>If your shell complains about the braces (PowerShell does), put the ref in quotes: <code>&#39;HEAD@{1}&#39;</code>.</p>
+<h2 id="recovery-recipes"><a class="heading-anchor" href="#recovery-recipes" aria-label="Copy link to this section" title="Copy link to this section"><svg class="hash-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" x2="20" y1="9" y2="9"></line><line x1="4" x2="20" y1="15" y2="15"></line><line x1="10" x2="8" y1="3" y2="21"></line><line x1="16" x2="14" y1="3" y2="21"></line></svg><svg class="check-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></a>Recovery recipes</h2>
+<h3 id="1-undo-a-bad-git-reset-hard"><a class="heading-anchor" href="#1-undo-a-bad-git-reset-hard" aria-label="Copy link to this section" title="Copy link to this section"><svg class="hash-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" x2="20" y1="9" y2="9"></line><line x1="4" x2="20" y1="15" y2="15"></line><line x1="10" x2="8" y1="3" y2="21"></line><line x1="16" x2="14" y1="3" y2="21"></line></svg><svg class="check-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></a>1. Undo a bad <code>git reset --hard</code></h3>
+<p>I ran <code>git reset --hard HEAD~2</code> and lost two commits. The reflog shows the commit I was on right before the reset:</p>
+<pre><code class="language-bash">git reset --hard HEAD@{1}
+</code></pre>
+<p>Done. Both commits are back. If you&#39;ve run other commands since, the number will be different, so copy the hash from <code>git reflog</code> instead:</p>
+<pre><code class="language-bash">git reset --hard b094255
+</code></pre>
+<h3 id="2-recover-a-deleted-branch"><a class="heading-anchor" href="#2-recover-a-deleted-branch" aria-label="Copy link to this section" title="Copy link to this section"><svg class="hash-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" x2="20" y1="9" y2="9"></line><line x1="4" x2="20" y1="15" y2="15"></line><line x1="10" x2="8" y1="3" y2="21"></line><line x1="16" x2="14" y1="3" y2="21"></line></svg><svg class="check-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></a>2. Recover a deleted branch</h3>
+<p>When you force-delete a branch, Git tells you where it was:</p>
+<pre><code class="language-text">Deleted branch feature/login (was ad7e3ac).
+</code></pre>
+<p>That hash is your lifeline. Recreate the branch on it:</p>
+<pre><code class="language-bash">git branch feature/login ad7e3ac
+</code></pre>
+<p>If the message has scrolled away, find the branch&#39;s last commit in <code>git reflog</code> and use that hash. This works as long as you were on that branch at some point, because <code>HEAD</code>&#39;s reflog remembers the commits even after the branch&#39;s own log is gone.</p>
+<h3 id="3-undo-a-rebase-or-a-merge-you-regret"><a class="heading-anchor" href="#3-undo-a-rebase-or-a-merge-you-regret" aria-label="Copy link to this section" title="Copy link to this section"><svg class="hash-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" x2="20" y1="9" y2="9"></line><line x1="4" x2="20" y1="15" y2="15"></line><line x1="10" x2="8" y1="3" y2="21"></line><line x1="16" x2="14" y1="3" y2="21"></line></svg><svg class="check-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></a>3. Undo a rebase (or a merge you regret)</h3>
+<p>A rebase writes a lot of entries. Here&#39;s what mine looked like:</p>
+<pre><code class="language-text">3d13713 HEAD@{0}: rebase (finish): returning to refs/heads/feature/login
+3d13713 HEAD@{1}: rebase (pick): Add login validation
+ac3f424 HEAD@{2}: rebase (pick): Add login form
+50b495f HEAD@{3}: rebase (start): checkout main
+ad7e3ac HEAD@{4}: checkout: moving from main to feature/login
+</code></pre>
+<p>You want the entry <strong>just before</strong> <code>rebase (start)</code>. That&#39;s where your branch was before the rebase touched it:</p>
+<pre><code class="language-bash">git reset --hard HEAD@{4}
+</code></pre>
+<p>There&#39;s also a shortcut. Right after a rebase or merge, <code>ORIG_HEAD</code> points to where your branch was before it, so this works too:</p>
+<pre><code class="language-bash">git reset --hard ORIG_HEAD
+</code></pre>
+<p>Only trust <code>ORIG_HEAD</code> immediately. Other commands (another merge, a pull, a reset) overwrite it. The reflog is the safer source.</p>
+<h3 id="4-rescue-commits-made-on-a-detached-head"><a class="heading-anchor" href="#4-rescue-commits-made-on-a-detached-head" aria-label="Copy link to this section" title="Copy link to this section"><svg class="hash-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" x2="20" y1="9" y2="9"></line><line x1="4" x2="20" y1="15" y2="15"></line><line x1="10" x2="8" y1="3" y2="21"></line><line x1="16" x2="14" y1="3" y2="21"></line></svg><svg class="check-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></a>4. Rescue commits made on a detached HEAD</h3>
+<p>If you commit while detached and then switch away, Git warns you that it&#39;s &#34;leaving 1 commit behind&#34;. It&#39;s easy to ignore that warning. The reflog still has the commit:</p>
+<pre><code class="language-text">30a9729 HEAD@{1}: commit: Experiment on detached HEAD
+</code></pre>
+<p>Put a branch on it:</p>
+<pre><code class="language-bash">git switch -c rescue 30a9729
+</code></pre>
+<h3 id="5-undo-an-amend"><a class="heading-anchor" href="#5-undo-an-amend" aria-label="Copy link to this section" title="Copy link to this section"><svg class="hash-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" x2="20" y1="9" y2="9"></line><line x1="4" x2="20" y1="15" y2="15"></line><line x1="10" x2="8" y1="3" y2="21"></line><line x1="16" x2="14" y1="3" y2="21"></line></svg><svg class="check-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></a>5. Undo an amend</h3>
+<p>You amended a commit and wish you hadn&#39;t:</p>
+<pre><code class="language-bash">git reset --soft HEAD@{1}
+</code></pre>
+<p>This moves back to the original commit and leaves your amended changes staged, so nothing is lost. If you want the original commit exactly as it was, use <code>--hard</code> instead.</p>
+<h3 id="6-go-back-to-a-point-in-time"><a class="heading-anchor" href="#6-go-back-to-a-point-in-time" aria-label="Copy link to this section" title="Copy link to this section"><svg class="hash-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" x2="20" y1="9" y2="9"></line><line x1="4" x2="20" y1="15" y2="15"></line><line x1="10" x2="8" y1="3" y2="21"></line><line x1="16" x2="14" y1="3" y2="21"></line></svg><svg class="check-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></a>6. Go back to a point in time</h3>
+<p>The reflog understands time. You can ask where <code>HEAD</code> was earlier:</p>
+<pre><code class="language-bash">git log -1 &#39;HEAD@{2.hours.ago}&#39;
+git switch --detach &#39;HEAD@{yesterday}&#39;
+</code></pre>
+<p>If the reflog doesn&#39;t go back that far, Git warns you and falls back to the oldest entry it has.</p>
+<h2 id="quick-reference"><a class="heading-anchor" href="#quick-reference" aria-label="Copy link to this section" title="Copy link to this section"><svg class="hash-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" x2="20" y1="9" y2="9"></line><line x1="4" x2="20" y1="15" y2="15"></line><line x1="10" x2="8" y1="3" y2="21"></line><line x1="16" x2="14" y1="3" y2="21"></line></svg><svg class="check-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></a>Quick reference</h2>
+<table>
+<thead>
+<tr>
+<th>Situation</th>
+<th>Command</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Reset too far</td>
+<td>git reset --hard HEAD@{1}</td>
+</tr>
+<tr>
+<td>Deleted a branch</td>
+<td>git branch &lt;name&gt; &lt;hash&gt;</td>
+</tr>
+<tr>
+<td>Bad rebase or merge</td>
+<td>git reset --hard ORIG_HEAD or the entry before rebase (start)</td>
+</tr>
+<tr>
+<td>Commits on detached HEAD</td>
+<td>git switch -c rescue &lt;hash&gt;</td>
+</tr>
+<tr>
+<td>Bad amend</td>
+<td>git reset --soft HEAD@{1}</td>
+</tr>
+<tr>
+<td>See one branch&#39;s history</td>
+<td>git reflog show &lt;branch&gt;</td>
+</tr>
+<tr>
+<td>See timestamps</td>
+<td>git reflog --date=relative</td>
+</tr>
+</tbody></table>
+<h2 id="what-the-reflog-cant-save"><a class="heading-anchor" href="#what-the-reflog-cant-save" aria-label="Copy link to this section" title="Copy link to this section"><svg class="hash-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" x2="20" y1="9" y2="9"></line><line x1="4" x2="20" y1="15" y2="15"></line><line x1="10" x2="8" y1="3" y2="21"></line><line x1="16" x2="14" y1="3" y2="21"></line></svg><svg class="check-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></a>What the reflog can&#39;t save</h2>
+<p>The reflog tracks where refs pointed. It knows nothing about files you never committed. Here&#39;s how the common &#34;lost work&#34; cases play out:</p>
+<p><img src="https://mermaid.ink/img/pako:eNpdkDFvGzEMhf8KyyWLFKBAJw8tYruXeGiHOE0QnDLIEs8SrBMNiZfUMfzfgzsHadCR5Mf3HnlEx55whl3iFxdsEbhbmgwAcNUaXEHiKlC5Jwkxbw0-gdbfYX40-GArRAHHfR9FyP8weDpvzkFreKQ6oYvW4O2QYRsFCnWJR5Ezt5iAZWuwidmDBIJga_iYL6f5z9bguLwpNrsAhaob_gMnw9884c3R4DJ6WE2O1nuI8i9a8zna9btyV90OtB5P1R0P2X8IN5-Eb1qD1-PBNl8IBEr7S1gEcjs48FCAfBQuFxUSO5sgxCpcDgafUGFPpbfR4-yIEqgf_-2ps0MSVOfOvS3RbhLVkek4S2P7mA44Q233-0S6HqpQr2CeYt79sm491Q1nUWBwTVsm-LMyqOCWNyys4IbSM0l0VsFViTYpqDZXXanEDtVkso6vY5av3_Z_8XRSuNkuOHHBGX55CVEIT2-ID6tm?type=png" alt="Mermaid Diagram"/></p>
+<p><strong>Staged but never committed.</strong> <code>git add</code> stores the file&#39;s content in Git&#39;s object database even if you never commit. After a <code>reset --hard</code>, list the orphaned content:</p>
+<pre><code class="language-bash">git fsck --lost-found
+</code></pre>
+<pre><code class="language-text">dangling blob b881caa83f8e1458337b17f91d1815fb5be8d5e4
+</code></pre>
+<p><code>--lost-found</code> also copies what it finds into <code>.git/lost-found/</code>. Print the blob with <code>git show b881caa</code>. You get the contents but not the filename, so you&#39;ll have to match it up yourself. Do this soon, because the reflog doesn&#39;t protect these objects and <code>git gc</code> will eventually delete them.</p>
+<p><strong>A dropped stash.</strong> <code>git stash drop</code> prints the stash&#39;s hash when it runs. If you still have it, restore it directly:</p>
+<pre><code class="language-bash">git stash apply 8d1221e
+</code></pre>
+<p>If you don&#39;t, list unreachable commits and look for one that looks like a stash:</p>
+<pre><code class="language-bash">git fsck --no-reflogs --unreachable | grep commit
+</code></pre>
+<p><strong>Edits you never staged.</strong> I tested this one on purpose. I edited a tracked file, ran <code>git reset --hard</code>, and no blob for my edit showed up in <code>fsck</code>. Git never saw that content, so it can&#39;t give it back. Editor local history (VS Code and JetBrains both keep one) is your only chance.</p>
+<h2 id="habits-that-make-recovery-easy"><a class="heading-anchor" href="#habits-that-make-recovery-easy" aria-label="Copy link to this section" title="Copy link to this section"><svg class="hash-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" x2="20" y1="9" y2="9"></line><line x1="4" x2="20" y1="15" y2="15"></line><line x1="10" x2="8" y1="3" y2="21"></line><line x1="16" x2="14" y1="3" y2="21"></line></svg><svg class="check-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></a>Habits that make recovery easy</h2>
+<ul>
+<li><p><strong>Stop and read before you fix.</strong> Run <code>git reflog</code> first, look at the hash, and check it with <code>git show &lt;hash&gt;</code> before resetting to it.</p>
+</li>
+<li><p><strong>Pin what you find.</strong> Once you&#39;ve located a lost commit, run <code>git branch rescue &lt;hash&gt;</code>. Reflog entries expire. A branch doesn&#39;t.</p>
+</li>
+<li><p><strong>Don&#39;t clean up mid-rescue.</strong> <code>git gc --prune=now</code> deletes dangling objects (staged-but-lost files, dropped stashes) on the spot. I checked: afterwards, my dangling blob and dropped stash were gone. And <code>git reflog expire --expire=now --all</code> empties the reflog itself.</p>
+</li>
+<li><p><strong>Make a backup branch before risky moves.</strong> <code>git branch backup-before-rebase</code> takes a second and costs nothing.</p>
+</li>
+</ul>
+<h2 id="wrap-up"><a class="heading-anchor" href="#wrap-up" aria-label="Copy link to this section" title="Copy link to this section"><svg class="hash-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" x2="20" y1="9" y2="9"></line><line x1="4" x2="20" y1="15" y2="15"></line><line x1="10" x2="8" y1="3" y2="21"></line><line x1="16" x2="14" y1="3" y2="21"></line></svg><svg class="check-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></a>Wrap-up</h2>
+<p>Most Git disasters are really &#34;I can&#39;t find my commit&#34; problems. The reflog turns that into a lookup. Next time something vanishes, don&#39;t panic and don&#39;t start re-typing code from memory. Run <code>git reflog</code>, find the hash, and point a branch at it.</p>
+<hr/>
+<p><em>Published via <a href="https://zyvop.com/git-reflog-how-to-recover-from-almost-any-mistake-p2ohq?utm_source=hashnode&amp;utm_medium=crosspost&amp;utm_campaign=syndication" target="_blank" rel="noopener ugc">ZyVOP</a> — Write once in Markdown, auto-backup to GitHub, and syndicate to Dev.to, Medium &amp; Hashnode in 1 click.</em></p>
+</div></div></body></html>
+</body></html>

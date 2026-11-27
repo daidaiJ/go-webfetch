@@ -1,0 +1,354 @@
+<!DOCTYPE html><html><head><meta charset="utf-8">
+<title>Start Your Next KMP App With Kotlin Toolchain 0.13 - The JetBrains Blog</title>
+<meta property="og:title" name="" content="Start Your Next KMP App With Kotlin Toolchain 0.13 - The JetBrains Blog">
+<meta property="og:site_name" name="" content="The JetBrains Blog">
+<meta property="" name="description" content="We now recommend the Kotlin Toolchain for most new KMP projects. Version 0.13 adds kotlin new, SwiftPM support, smoother iOS setup, and faster rebuilds.">
+</head><body>
+<!-- source: https://blog.jetbrains.com/kotlin/2026/10/start-your-next-kmp-app-with-kotlin-toolchain-0-13/ | captured: 2026-11-27 | selector: div.content -->
+<html><head></head><body><div class="content js-toc-content">
+                    				<a href="/kotlin/category/kotlin/" class="tag">Kotlin</a>
+			<a href="/kotlin/category/multiplatform/" class="tag">Multiplatform</a>
+			<a href="/kotlin/category/releases/" class="tag">Releases</a>
+			<a href="/kotlin/category/toolchain/" class="tag">Toolchain</a>
+	                    <h1 id="major-updates">Start Your Next KMP App With Kotlin Toolchain 0.13</h1>                    <div class="author-post">
+                                                <div class="author-post__info">
+                            <div class="author-post__info-avatars ">
+                                                                                                                                                    <img src="https://blog.jetbrains.com/wp-content/uploads/2023/11/IMG_6494-1-200x200.jpeg" width="200" height="200" alt="Anton Makeev" loading="lazy" class="avatar"/>
+                                                                                                </div>
+                            <div class="author-post__text">
+                                <div class="author-post__text-title">
+                                                                            <a href="https://blog.jetbrains.com/author/anton-makeev">Anton Makeev</a>
+                                                                    </div>
+                                                                    <time class="publish-date" data-year="2026" data-month="10" data-day="07" data-hours="11" data-minutes="21" datetime="2026-10-07"></time>
+                                                            </div>
+                        </div>
+                                            </div>
+                    
+<p>The Kotlin Toolchain is a unified entry point into Kotlin. It lets you build JVM, Android, iOS, multiplatform, and server-side applications with a simple declarative configuration.</p>
+
+
+
+<p>With the release of v0.13, we now recommend the Kotlin Toolchain for most new Kotlin Multiplatform (KMP) projects.</p>
+
+
+
+<p>Earlier this year, we <a href="https://blog.jetbrains.com/amper/2026/06/kotlin-toolchain-0-11/" target="_blank" rel="noreferrer noopener">promoted the Kotlin Toolchain to Alpha</a>. Since then, our Slack channels and issue tracker have been very active. So many of you in the community have joined us to create a great build experience for Kotlin. Thank you – your continuous feedback helped us get here!</p>
+
+
+
+<p><em>Not using the Kotlin Toolchain yet? Experience automated environment setup and an intuitive CLI that works well with your AI agents.</em></p>
+
+
+
+<p align="center"><a class="ek-link jb-download-button" href="https://kotlin-toolchain.org" target="_blank" rel="noopener"><i class="download-icon"></i>Install Kotlin Toolchain</a></p>
+
+
+
+<p><em>To access the latest Kotlin Toolchain features from your IDE, use </em><a href="https://www.jetbrains.com/idea/" target="_blank" rel="noreferrer noopener"><em>IntelliJ IDEA 2026.2.3</em></a><em>,  Android Studio Rabbit 1 | 2026.2.1 (or newer). Make sure the latest version of the </em><a href="https://plugins.jetbrains.com/plugin/31850-kotlin-toolchain" target="_blank" rel="noreferrer noopener"><em>Kotlin Toolchain plugin</em></a><em> is installed.</em></p>
+
+
+
+<h2 class="wp-block-heading">How the Kotlin Toolchain simplifies getting started</h2>
+
+
+
+<p>Getting started with Kotlin Multiplatform often means working with unfamiliar platforms. Android developers might be discovering iOS for the first time, while other teams are expanding to web or desktop. Every platform comes with its own tools to install and build configurations to understand.</p>
+
+
+
+<p>The Kotlin Toolchain changes that. It is a single CLI entry point for configuring the environment, creating, building, testing, and publishing your KMP apps and libraries. It comes with a declarative project configuration and set of all necessary tools – everything you need in one place.</p>
+
+
+
+<p>In recent releases, we’ve refined the CLI and IDE experiences, added support for web and cinterop, and made many other improvements based on your feedback. Our internal dogfooding and positive community feedback have given us the confidence to recommend it for new projects!</p>
+
+
+
+<p>We’ll feature the Kotlin Toolchain in our KMP getting started guides, web and IDE project wizards. These updates will make it easier for both developers and AI agents to select the Kotlin Toolchain when it’s most appropriate for the task at hand.</p>
+
+
+
+<h2 class="wp-block-heading">Direct support for agentic workflows</h2>
+
+
+
+<p>From early on, we designed the Kotlin Toolchain to be reliable and easy to use for both developers and IDEs. It turns out that the automatic environment setup, declarative configurations, and clear, actionable error messages provide an ideal foundation for AI agents as well.</p>
+
+
+
+<p>We’ve taken this further by introducing a Hot Reload MCP server and dedicated AI agent skills, included in the official AI agent skills for Kotlin. You can install them with:</p>
+
+
+
+<pre class="EnlighterJSRAW" data-enlighter-language="kotlin" data-enlighter-theme="" data-enlighter-highlight="" data-enlighter-linenumbers="" data-enlighter-lineoffset="" data-enlighter-title="" data-enlighter-group="">npx skills add kotlin/kotlin-agent-skills</pre>
+
+
+
+<p>Eventually, these skills will be delivered directly through the Kotlin Toolchain. In our benchmarks, AI agents already generate and maintain Kotlin Toolchain projects <a href="https://github.com/JetBrains/kotlin-toolchain/tree/main/ai-evals/results" target="_blank" rel="noreferrer noopener">more reliably while consuming fewer tokens</a>.</p>
+
+
+
+<h2 class="wp-block-heading">What’s new in the 0.13 release</h2>
+
+
+
+<h3 class="wp-block-heading">New project creation with <code>kotlin new</code></h3>
+
+
+
+<p>Version 0.13 introduces the <code>kotlin new</code> command, offering an interactive setup flow similar to the <a href="https://kmp.jetbrains.com/?android=true&amp;ios=true&amp;iosui=compose&amp;includeTests=true" target="_blank" rel="noreferrer noopener">Kotlin Multiplatform Wizard</a>. Note that the <code>kotlin init</code> command remains available; it has been updated to match the behavior of <code>kotlin new</code>, but it generates project files directly inside your current directory.</p>
+
+
+
+<p>When you run <code>kotlin new</code>, the first prompt asks you to select your application type:</p>
+
+
+
+<figure class="wp-block-image size-full"><img fetchpriority="high" decoding="async" width="1620" height="560" src="https://admin.blog.jetbrains.com/wp-content/uploads/2026/10/01-kotlin-new-application-type.png" alt="" class="wp-image-745063"/></figure>
+
+
+
+<p>For Kotlin Multiplatform applications, you can choose your target platforms in the second step:</p>
+
+
+
+<figure class="wp-block-image size-full"><img decoding="async" width="1392" height="322" src="https://admin.blog.jetbrains.com/wp-content/uploads/2026/10/02-kotlin-new-target-platforms.png" alt="" class="wp-image-745074"/></figure>
+
+
+
+<h3 class="wp-block-heading"><strong>Better onboarding UX for iOS applications</strong></h3>
+
+
+
+<p>Setting up iOS applications on a clean machine is now significantly smoother:</p>
+
+
+
+<ul class="wp-block-list">
+<li>Better Xcode installation diagnostics: Get clear, actionable messages regarding Xcode license acceptance and first-run status.</li>
+
+
+
+<li>iOS simulator runtimes are downloaded automatically when needed. An iOS simulator is created automatically if none exists.</li>
+</ul>
+
+
+
+<h3 class="wp-block-heading"><strong>Download progress reporting in the CLI</strong></h3>
+
+
+
+<p>The TUI now displays rich download progress bars when the Kotlin Toolchain downloads required tools, such as JDKs, Android SDK components, iOS runtimes, and compilers.</p>
+
+
+
+<figure class="wp-block-image size-full"><img decoding="async" width="1280" height="626" src="https://admin.blog.jetbrains.com/wp-content/uploads/2026/10/03-tool-download-progress.gif" alt="" class="wp-image-745102"/></figure>
+
+
+
+<h3 class="wp-block-heading"><strong>Android improvements</strong></h3>
+
+
+
+<p>In previous versions, the Android SDK was automatically provisioned when running <code>kotlin build</code> or <code>kotlin run</code> but not when opening the project in an IDE. If you opened a project in your IDE before running a build, missing SDKs could cause setup errors.</p>
+
+
+
+<p>We have aligned CLI and IDE behavior, and the Kotlin Toolchain now automatically provisions missing Android SDK components on project import.</p>
+
+
+
+<p>Additionally, we’ve also tightened validation for namespace and application ID definitions so you don’t accidentally publish app or library builds with sample IDs like <code>com.example.app</code>.</p>
+
+
+
+<h3 class="wp-block-heading"><strong>Sync status in the IDE editor</strong></h3>
+
+
+
+<p>You can now monitor the current IDE sync status inside your file editor:</p>
+
+
+
+<figure class="wp-block-image size-full"><img loading="lazy" decoding="async" width="696" height="476" src="https://admin.blog.jetbrains.com/wp-content/uploads/2026/10/04-ide-sync-status.png" alt="" class="wp-image-745085"/></figure>
+
+
+
+<h3 class="wp-block-heading"><strong>SPM import</strong></h3>
+
+
+
+<p>The Kotlin Toolchain now supports Swift Package Manager dependencies for Apple platforms.</p>
+
+
+
+<p>Modules with Apple platform support (e.g. <code>kmp/lib</code>, <code>ios/app</code>) can import Objective-C APIs from Objective-C and Swift code using SwiftPM dependencies:</p>
+
+
+
+<pre class="EnlighterJSRAW" data-enlighter-language="generic" data-enlighter-theme="" data-enlighter-highlight="" data-enlighter-linenumbers="" data-enlighter-lineoffset="" data-enlighter-title="" data-enlighter-group="">product: ios/app
+
+dependencies:
+  - swiftPackage:
+      repository: &#34;https://github.com/firebase/firebase-ios-sdk.git&#34;
+      version: &#34;12.17.0&#34;
+      products: [ &#34;FirebaseCore&#34;, &#34;FirebaseFirestore&#34;, &#34;FirebaseAnalytics&#34; ]
+</pre>
+
+
+
+<p>Imported Objective-C APIs are namespaced using the swiftPMImport prefix and ending with the module name:</p>
+
+
+
+<pre class="EnlighterJSRAW" data-enlighter-language="kotlin" data-enlighter-theme="" data-enlighter-highlight="" data-enlighter-linenumbers="" data-enlighter-lineoffset="" data-enlighter-title="" data-enlighter-group="">// app/src/app.kt
+import swiftPMImport.app.FIRAnalytics
+import swiftPMImport.app.FIRApp</pre>
+
+
+
+<p>Kotlin Toolchain also supports local SwiftPM packages using the <code>localSwiftPackage</code> key. See our <a href="https://kotlin-toolchain.org/dev/user-guide/dependencies/#swiftpm-dependencies" target="_blank" rel="noreferrer noopener">documentation</a> for more details.</p>
+
+
+
+<h3 class="wp-block-heading"><strong>Multiplatform library publication improvements</strong></h3>
+
+
+
+<p>When publishing multiplatform libraries, your Compose Resources and SwiftPM dependencies metadata are published along with your build artifacts.</p>
+
+
+
+<p>Compose Resources are also resolved from third-party multiplatform libraries.</p>
+
+
+
+<h3 class="wp-block-heading"><strong>Kotlin/Native compiler caches</strong></h3>
+
+
+
+<p>Kotlin/Native rebuilds just got faster. With <a href="https://youtrack.jetbrains.com/issue/KTC-5422/Support-Kotlin-Native-compiler-caches-in-Kotlin-Toolchain" target="_blank" rel="noopener">KTC-5422</a>, the Kotlin Toolchain caches compiled native dependencies and reuses them across builds and even across projects. Project code gets per-file caches, letting the compiler rebuild only the affected code during linking. Once the caches are populated, small edits mean less work and faster edit–build–run cycles for native apps and tests.</p>
+
+
+
+<p>The feature uses the existing <code>settings.kotlin.compileIncrementally</code> setting and supports non-optimized debug binaries on compatible targets. Compilation to <code>.klib</code> files continues to run in full.</p>
+
+
+
+<h2 class="wp-block-heading"><strong>What’s next for the Kotlin Toolchain and KMP</strong></h2>
+
+
+
+<p>We have some exciting milestones on our roadmap, including:</p>
+
+
+
+<ul class="wp-block-list">
+<li>Installing the Kotlin Toolchain via <code>brew install kotlin</code>.</li>
+
+
+
+<li>Providing AI skills out of the box.</li>
+
+
+
+<li>Supporting Swift Export as it stabilizes.</li>
+
+
+
+<li>Streamlining and automating app store publishing workflows.<br/></li>
+</ul>
+
+
+
+<p>Much of our immediate focus will be on understanding new user feedback and closing existing gaps, including those for existing Gradle projects, before recommending migrations.</p>
+
+
+
+<p>To achieve this, we want to hear from you! As we refine the functionality, some changes may require adjustments to your projects, and we’ll do our best to support you through those migrations and make them as smooth as possible.</p>
+
+
+
+<p>Join the conversation in the <a href="https://slack-chats.kotlinlang.org/c/kotlin-toolchain" target="_blank" rel="noreferrer noopener">#kotlin-toolchain Slack channel</a> (get invite: <a href="https://kotl.in/slack" target="_blank" rel="noreferrer noopener">kotl.in/slack</a>) or share your suggestions and ideas in <a href="https://youtrack.jetbrains.com/issues/KTC" target="_blank" rel="noreferrer noopener">JetBrains YouTrack</a>. Your input and use cases help shape the future of the Kotlin Toolchain!</p>
+
+
+
+<h2 class="wp-block-heading"><strong>Install Kotlin Toolchain 0.13.0</strong></h2>
+
+
+
+<p>Ready to give the Kotlin Toolchain a go? Check out our <a href="https://kotlin-toolchain.org/latest/getting-started/" target="_blank" rel="noreferrer noopener">Getting started</a> guide to dive into code examples, tutorials, or our comprehensive user guide.</p>
+
+
+    <div class="buttons">
+        <div class="buttons__row">
+                                                <a href="https://kotlin-toolchain.org/latest/" class="btn " target="" rel="noopener">Install Kotlin Toolchain</a>
+                                    </div>
+    </div>
+
+
+
+
+
+
+
+<p>Already using the Kotlin Toolchain? Simply run <code>kotlin update</code> in your terminal to upgrade.</p>
+                                                                <div class="content__row">
+                            	<div class="tag-list">
+                                    <a href="/kotlin/tag/kotlin/" class="tag">Kotlin</a>
+                    <a href="/kotlin/tag/kotlin-toolchain/" class="tag">kotlin-toolchain</a>
+                    <a href="/kotlin/tag/multiplatform/" class="tag">multiplatform</a>
+            </div>
+                            <ul class="social">
+    <li><span>Share</span></li>
+    <li><a target="_blank" href="https://www.facebook.com/sharer.php?u=https%3A%2F%2Fblog.jetbrains.com%2Fkotlin%2F2026%2F10%2Fstart-your-next-kmp-app-with-kotlin-toolchain-0-13%2F" rel="noopener noreferrer"><i class="icon-facebook"><span class="sr-only">Facebook</span></i></a></li>
+    <li><a target="_blank" href="https://twitter.com/intent/tweet?source=https%3A%2F%2Fblog.jetbrains.com%2Fkotlin%2F2026%2F10%2Fstart-your-next-kmp-app-with-kotlin-toolchain-0-13%2F&amp;text=https%3A%2F%2Fblog.jetbrains.com%2Fkotlin%2F2026%2F10%2Fstart-your-next-kmp-app-with-kotlin-toolchain-0-13%2F&amp;via=kotlin" rel="noopener noreferrer"><span class="sr-only">Twitter</span><i class="icon-twitter"></i></a></li>
+    <li><a target="_blank" href="http://www.linkedin.com/shareArticle?mini=true&amp;url=https%3A%2F%2Fblog.jetbrains.com%2Fkotlin%2F2026%2F10%2Fstart-your-next-kmp-app-with-kotlin-toolchain-0-13%2F" rel="noopener noreferrer"><i class="icon-linkedin"><span class="sr-only">Linkedin</span></i></a></li>
+    </ul>
+                        </div>
+                        <div class="content__pagination"><a class="content__pagination-prev" href="https://blog.jetbrains.com/kotlin/2026/10/discontinuing-swift-language-ide-support-in-the-kotlin-multiplatform-plugin/"><i class="icon-arrow-left"><span class="sr-only">Prev post</span></i> Discontinuing Swift Language IDE Support in the Kotlin Multiplatform Plugin</a><a class="content__pagination-next" href="https://blog.jetbrains.com/kotlin/2026/10/kotlinconf-recap-lessons-from-verifone-s-architect-on-kotlin-in-mission-critical-payments/">KotlinConf Recap: Lessons from Verifone’s Architect on Kotlin in Mission-Critical Payments <i class="icon-arrow-right"><span class="sr-only">Next post</span></i></a></div>                                                                                                                                                <div id="blog-subscription" class="content__form">
+
+<div class="form-subscribe subscription-form subscription-form--single">
+    
+    <h4>Subscribe to Kotlin Blog updates</h4>
+
+    
+    <form action="#" class="form-subscribe__form js-form-subscribe__form">
+        <input type="hidden" name="formid" value="consent/2515"/>
+        <input type="hidden" class="fieldName1" name="kotlinBlog" value="true"/>
+        <input type="hidden" name="locale" value="en_US"/>
+
+        
+        
+        
+        <input type="hidden" name="privacyConsentType[]" value="mkt.general.jb-intention"/>
+
+        
+        <input type="hidden" name="subscriptionTopicWelcomeEmail" value="Kotlin Blog"/>
+
+        <div class="form-subscribe__group-input">
+            <label for="email" class="sr-only">Subscribe form</label>
+            <input id="email" type="email" placeholder="Your email" name="email"/>
+                    </div>
+
+                    <input type="hidden" id="checkbox" name="privacyConsent" value="true"/>
+        
+        <div class="form-subscribe__group-checkbox">
+            <label for="checkbox">
+                By submitting this form, I agree to the JetBrains <a href="https://www.jetbrains.com/company/privacy.html" class="tooltip-opener">Privacy Policy <i class="icon-notification"><span class="sr-only">Notification icon</span></i></a>            </label>
+            <div class="tooltip">
+                <p>By submitting this form, I agree that JetBrains s.r.o. (&#34;JetBrains&#34;) may use my name, email address, and location data to send me newsletters, including commercial communications, and to process my personal data for this purpose. I agree that JetBrains may process said data using <a href="https://www.jetbrains.com/legal/privacy/third-parties.html">third-party</a> services for this purpose in accordance with the <a href="https://www.jetbrains.com/company/privacy.html" target="_blank">JetBrains Privacy Policy</a>. I understand that I can revoke this consent at any time in <a href="https://account.jetbrains.com/profile-details/privacy" target="_blank">my profile</a>. In addition, an unsubscribe link is included in each email.</p>
+            </div>
+        </div>
+
+                    <button type="submit">Submit</button>
+            </form>
+</div>
+
+<div class="form_massage" style="display: none">
+    <p>Thanks, we&#39;ve got you!</p>
+</div>
+
+    </div>
+                                                            </div></body></html>
+</body></html>
