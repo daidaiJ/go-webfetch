@@ -1,22 +1,90 @@
-<!DOCTYPE html><html><head><meta charset="utf-8">
-<title>JS拖拽交互必用setPointerCapture方法 «  张鑫旭-鑫空间-鑫生活</title>
-<meta property="" name="description" content=" 之前自定义拖拽行为的时候，我都是将move行为绑定在document上的，最近才知道，原来还有个setPointerCapture方法，直接绑定在触发元素上，不必担心快速移动时候目标对象的丢失。 ">
-<meta property="" name="author" content="张鑫旭,zhangxinxu">
-</head><body>
-<!-- source: https://www.zhangxinxu.com/wordpress/2026/11/js-drag-set-pointer-capture/ | captured: 2026-11-27 | selector: #content -->
-<html><head></head><body><div id="content" class="widecolumn" role="main">
+<!doctype html>
+<html lang="zh-CN">
+<head profile="http://gmpg.org/xfn/11">
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+<meta name="description" content=" 之前自定义拖拽行为的时候，我都是将move行为绑定在document上的，最近才知道，原来还有个setPointerCapture方法，直接绑定在触发元素上，不必担心快速移动时候目标对象的丢失。 " />
+<meta name="keywords" content="CSS, js, Document, mousedown, pointer-events, pointerdown, pointerup, requestPointerLock, setPointerCapture, touch-action" />
+<meta name="author" content="张鑫旭,zhangxinxu" />
+<title>JS拖拽交互必用setPointerCapture方法 &laquo;  张鑫旭-鑫空间-鑫生活</title>
+<link rel="stylesheet" href="/wordpress/wp-content/themes/default/style.css?v=260917">
+<link rel="pingback" href="https://www.zhangxinxu.com/wordpress/xmlrpc.php" />
+<meta name='robots' content='max-image-preview:large' />
+<link rel="alternate" type="application/rss+xml" title="张鑫旭-鑫空间-鑫生活 &raquo; Feed" href="https://www.zhangxinxu.com/wordpress/feed/" />
+<link rel="alternate" type="application/rss+xml" title="张鑫旭-鑫空间-鑫生活 &raquo; 评论Feed" href="https://www.zhangxinxu.com/wordpress/comments/feed/" />
+<link rel="alternate" type="application/rss+xml" title="张鑫旭-鑫空间-鑫生活 &raquo; JS拖拽交互必用setPointerCapture方法评论Feed" href="https://www.zhangxinxu.com/wordpress/2026/11/js-drag-set-pointer-capture/feed/" />
+<link rel='stylesheet' id='wp-block-library-css' href='https://www.zhangxinxu.com/wordpress/wp-includes/css/dist/block-library/style.min.css?ver=6.4.2' type='text/css' media='all' />
+<style id='classic-theme-styles-inline-css' type='text/css'>
+/*! This file is auto-generated */
+.wp-block-button__link{color:#fff;background-color:#32373c;border-radius:9999px;box-shadow:none;text-decoration:none;padding:calc(.667em + 2px) calc(1.333em + 2px);font-size:1.125em}.wp-block-file__button{background:#32373c;color:#fff;text-decoration:none}
+</style>
+<style id='global-styles-inline-css' type='text/css'>
+body{--wp--preset--color--black: #000000;--wp--preset--color--cyan-bluish-gray: #abb8c3;--wp--preset--color--white: #ffffff;--wp--preset--color--pale-pink: #f78da7;--wp--preset--color--vivid-red: #cf2e2e;--wp--preset--color--luminous-vivid-orange: #ff6900;--wp--preset--color--luminous-vivid-amber: #fcb900;--wp--preset--color--light-green-cyan: #7bdcb5;--wp--preset--color--vivid-green-cyan: #00d084;--wp--preset--color--pale-cyan-blue: #8ed1fc;--wp--preset--color--vivid-cyan-blue: #0693e3;--wp--preset--color--vivid-purple: #9b51e0;--wp--preset--gradient--vivid-cyan-blue-to-vivid-purple: linear-gradient(135deg,rgba(6,147,227,1) 0%,rgb(155,81,224) 100%);--wp--preset--gradient--light-green-cyan-to-vivid-green-cyan: linear-gradient(135deg,rgb(122,220,180) 0%,rgb(0,208,130) 100%);--wp--preset--gradient--luminous-vivid-amber-to-luminous-vivid-orange: linear-gradient(135deg,rgba(252,185,0,1) 0%,rgba(255,105,0,1) 100%);--wp--preset--gradient--luminous-vivid-orange-to-vivid-red: linear-gradient(135deg,rgba(255,105,0,1) 0%,rgb(207,46,46) 100%);--wp--preset--gradient--very-light-gray-to-cyan-bluish-gray: linear-gradient(135deg,rgb(238,238,238) 0%,rgb(169,184,195) 100%);--wp--preset--gradient--cool-to-warm-spectrum: linear-gradient(135deg,rgb(74,234,220) 0%,rgb(151,120,209) 20%,rgb(207,42,186) 40%,rgb(238,44,130) 60%,rgb(251,105,98) 80%,rgb(254,248,76) 100%);--wp--preset--gradient--blush-light-purple: linear-gradient(135deg,rgb(255,206,236) 0%,rgb(152,150,240) 100%);--wp--preset--gradient--blush-bordeaux: linear-gradient(135deg,rgb(254,205,165) 0%,rgb(254,45,45) 50%,rgb(107,0,62) 100%);--wp--preset--gradient--luminous-dusk: linear-gradient(135deg,rgb(255,203,112) 0%,rgb(199,81,192) 50%,rgb(65,88,208) 100%);--wp--preset--gradient--pale-ocean: linear-gradient(135deg,rgb(255,245,203) 0%,rgb(182,227,212) 50%,rgb(51,167,181) 100%);--wp--preset--gradient--electric-grass: linear-gradient(135deg,rgb(202,248,128) 0%,rgb(113,206,126) 100%);--wp--preset--gradient--midnight: linear-gradient(135deg,rgb(2,3,129) 0%,rgb(40,116,252) 100%);--wp--preset--font-size--small: 13px;--wp--preset--font-size--medium: 20px;--wp--preset--font-size--large: 36px;--wp--preset--font-size--x-large: 42px;--wp--preset--spacing--20: 0.44rem;--wp--preset--spacing--30: 0.67rem;--wp--preset--spacing--40: 1rem;--wp--preset--spacing--50: 1.5rem;--wp--preset--spacing--60: 2.25rem;--wp--preset--spacing--70: 3.38rem;--wp--preset--spacing--80: 5.06rem;--wp--preset--shadow--natural: 6px 6px 9px rgba(0, 0, 0, 0.2);--wp--preset--shadow--deep: 12px 12px 50px rgba(0, 0, 0, 0.4);--wp--preset--shadow--sharp: 6px 6px 0px rgba(0, 0, 0, 0.2);--wp--preset--shadow--outlined: 6px 6px 0px -3px rgba(255, 255, 255, 1), 6px 6px rgba(0, 0, 0, 1);--wp--preset--shadow--crisp: 6px 6px 0px rgba(0, 0, 0, 1);}:where(.is-layout-flex){gap: 0.5em;}:where(.is-layout-grid){gap: 0.5em;}body .is-layout-flow > .alignleft{float: left;margin-inline-start: 0;margin-inline-end: 2em;}body .is-layout-flow > .alignright{float: right;margin-inline-start: 2em;margin-inline-end: 0;}body .is-layout-flow > .aligncenter{margin-left: auto !important;margin-right: auto !important;}body .is-layout-constrained > .alignleft{float: left;margin-inline-start: 0;margin-inline-end: 2em;}body .is-layout-constrained > .alignright{float: right;margin-inline-start: 2em;margin-inline-end: 0;}body .is-layout-constrained > .aligncenter{margin-left: auto !important;margin-right: auto !important;}body .is-layout-constrained > :where(:not(.alignleft):not(.alignright):not(.alignfull)){max-width: var(--wp--style--global--content-size);margin-left: auto !important;margin-right: auto !important;}body .is-layout-constrained > .alignwide{max-width: var(--wp--style--global--wide-size);}body .is-layout-flex{display: flex;}body .is-layout-flex{flex-wrap: wrap;align-items: center;}body .is-layout-flex > *{margin: 0;}body .is-layout-grid{display: grid;}body .is-layout-grid > *{margin: 0;}:where(.wp-block-columns.is-layout-flex){gap: 2em;}:where(.wp-block-columns.is-layout-grid){gap: 2em;}:where(.wp-block-post-template.is-layout-flex){gap: 1.25em;}:where(.wp-block-post-template.is-layout-grid){gap: 1.25em;}.has-black-color{color: var(--wp--preset--color--black) !important;}.has-cyan-bluish-gray-color{color: var(--wp--preset--color--cyan-bluish-gray) !important;}.has-white-color{color: var(--wp--preset--color--white) !important;}.has-pale-pink-color{color: var(--wp--preset--color--pale-pink) !important;}.has-vivid-red-color{color: var(--wp--preset--color--vivid-red) !important;}.has-luminous-vivid-orange-color{color: var(--wp--preset--color--luminous-vivid-orange) !important;}.has-luminous-vivid-amber-color{color: var(--wp--preset--color--luminous-vivid-amber) !important;}.has-light-green-cyan-color{color: var(--wp--preset--color--light-green-cyan) !important;}.has-vivid-green-cyan-color{color: var(--wp--preset--color--vivid-green-cyan) !important;}.has-pale-cyan-blue-color{color: var(--wp--preset--color--pale-cyan-blue) !important;}.has-vivid-cyan-blue-color{color: var(--wp--preset--color--vivid-cyan-blue) !important;}.has-vivid-purple-color{color: var(--wp--preset--color--vivid-purple) !important;}.has-black-background-color{background-color: var(--wp--preset--color--black) !important;}.has-cyan-bluish-gray-background-color{background-color: var(--wp--preset--color--cyan-bluish-gray) !important;}.has-white-background-color{background-color: var(--wp--preset--color--white) !important;}.has-pale-pink-background-color{background-color: var(--wp--preset--color--pale-pink) !important;}.has-vivid-red-background-color{background-color: var(--wp--preset--color--vivid-red) !important;}.has-luminous-vivid-orange-background-color{background-color: var(--wp--preset--color--luminous-vivid-orange) !important;}.has-luminous-vivid-amber-background-color{background-color: var(--wp--preset--color--luminous-vivid-amber) !important;}.has-light-green-cyan-background-color{background-color: var(--wp--preset--color--light-green-cyan) !important;}.has-vivid-green-cyan-background-color{background-color: var(--wp--preset--color--vivid-green-cyan) !important;}.has-pale-cyan-blue-background-color{background-color: var(--wp--preset--color--pale-cyan-blue) !important;}.has-vivid-cyan-blue-background-color{background-color: var(--wp--preset--color--vivid-cyan-blue) !important;}.has-vivid-purple-background-color{background-color: var(--wp--preset--color--vivid-purple) !important;}.has-black-border-color{border-color: var(--wp--preset--color--black) !important;}.has-cyan-bluish-gray-border-color{border-color: var(--wp--preset--color--cyan-bluish-gray) !important;}.has-white-border-color{border-color: var(--wp--preset--color--white) !important;}.has-pale-pink-border-color{border-color: var(--wp--preset--color--pale-pink) !important;}.has-vivid-red-border-color{border-color: var(--wp--preset--color--vivid-red) !important;}.has-luminous-vivid-orange-border-color{border-color: var(--wp--preset--color--luminous-vivid-orange) !important;}.has-luminous-vivid-amber-border-color{border-color: var(--wp--preset--color--luminous-vivid-amber) !important;}.has-light-green-cyan-border-color{border-color: var(--wp--preset--color--light-green-cyan) !important;}.has-vivid-green-cyan-border-color{border-color: var(--wp--preset--color--vivid-green-cyan) !important;}.has-pale-cyan-blue-border-color{border-color: var(--wp--preset--color--pale-cyan-blue) !important;}.has-vivid-cyan-blue-border-color{border-color: var(--wp--preset--color--vivid-cyan-blue) !important;}.has-vivid-purple-border-color{border-color: var(--wp--preset--color--vivid-purple) !important;}.has-vivid-cyan-blue-to-vivid-purple-gradient-background{background: var(--wp--preset--gradient--vivid-cyan-blue-to-vivid-purple) !important;}.has-light-green-cyan-to-vivid-green-cyan-gradient-background{background: var(--wp--preset--gradient--light-green-cyan-to-vivid-green-cyan) !important;}.has-luminous-vivid-amber-to-luminous-vivid-orange-gradient-background{background: var(--wp--preset--gradient--luminous-vivid-amber-to-luminous-vivid-orange) !important;}.has-luminous-vivid-orange-to-vivid-red-gradient-background{background: var(--wp--preset--gradient--luminous-vivid-orange-to-vivid-red) !important;}.has-very-light-gray-to-cyan-bluish-gray-gradient-background{background: var(--wp--preset--gradient--very-light-gray-to-cyan-bluish-gray) !important;}.has-cool-to-warm-spectrum-gradient-background{background: var(--wp--preset--gradient--cool-to-warm-spectrum) !important;}.has-blush-light-purple-gradient-background{background: var(--wp--preset--gradient--blush-light-purple) !important;}.has-blush-bordeaux-gradient-background{background: var(--wp--preset--gradient--blush-bordeaux) !important;}.has-luminous-dusk-gradient-background{background: var(--wp--preset--gradient--luminous-dusk) !important;}.has-pale-ocean-gradient-background{background: var(--wp--preset--gradient--pale-ocean) !important;}.has-electric-grass-gradient-background{background: var(--wp--preset--gradient--electric-grass) !important;}.has-midnight-gradient-background{background: var(--wp--preset--gradient--midnight) !important;}.has-small-font-size{font-size: var(--wp--preset--font-size--small) !important;}.has-medium-font-size{font-size: var(--wp--preset--font-size--medium) !important;}.has-large-font-size{font-size: var(--wp--preset--font-size--large) !important;}.has-x-large-font-size{font-size: var(--wp--preset--font-size--x-large) !important;}
+.wp-block-navigation a:where(:not(.wp-element-button)){color: inherit;}
+:where(.wp-block-post-template.is-layout-flex){gap: 1.25em;}:where(.wp-block-post-template.is-layout-grid){gap: 1.25em;}
+:where(.wp-block-columns.is-layout-flex){gap: 2em;}:where(.wp-block-columns.is-layout-grid){gap: 2em;}
+.wp-block-pullquote{font-size: 1.5em;line-height: 1.6;}
+</style>
+<link rel="https://api.w.org/" href="https://www.zhangxinxu.com/wordpress/wp-json/" /><link rel="alternate" type="application/json" href="https://www.zhangxinxu.com/wordpress/wp-json/wp/v2/posts/12481" /><link rel="EditURI" type="application/rsd+xml" title="RSD" href="https://www.zhangxinxu.com/wordpress/xmlrpc.php?rsd" />
+<meta name="generator" content="WordPress 6.4.2" />
+<link rel="canonical" href="https://www.zhangxinxu.com/wordpress/2026/11/js-drag-set-pointer-capture/" />
+<link rel='shortlink' href='https://www.zhangxinxu.com/wordpress/?p=12481' />
+</head>
+<body class="post-template-default single single-post postid-12481 single-format-standard">
+<div id="page">
+<div id="header" role="banner">
+<div id="headerimg">
+<a href="/" class="page_logo">张鑫旭-鑫空间-鑫生活</a>
+<a href="#searchform" id="iconSearch" class="icon-search"></a>
+<div class="description">it&#039;s my whole life!</div>
+</div>
+<div id="menubar">
+<ul class="menu_tab">
+<li class="">
+<a href="/" class="boss">网站首页</a>
+<a href="/php/microCode">我的微码</a>
+<a href="/php/advise">建议反馈</a>
+</li>
+<li class="on">
+<a class="boss" href="/wordpress/">前端技术</a>
+<a href="/wordpress/?cat=3">CSS</a>
+<a href="/wordpress/?cat=5">JavaScript</a>
+<a href="/sp/">小工具</a>
+</li>
+<li class="">
+<a class="boss" href="/life/">生活与创作</a>
+<a href="/life/?cat=3">生活</a>
+<a href="/life/?cat=5">散文</a>
+<a href="http://riziyan.com/">日紫烟</a>
+</li>
+<li class="">
+<span class="boss">前端在线资源</span>
+<a href="https://www.htmlapi.cn/">HTML并不简单</a>
+<a href="//www.canvasapi.cn/" target="_blank">Canvas中文API</a>
+</li>
+</ul><form method="get" id="searchform" action="/wordpress/">
+<!-- https://www.zhangxinxu.com/wordpress -->
+<label class="hidden" for="s">Search for:</label>
+<div class="searchdiv"><input type="search" placeholder="试试全新的智能搜索" value="" name="s" id="s" results="10" data-id="1682148572883"><input type="submit" id="searchsubmit" data-value="Search" value="搜索"></div>
+<div id="searchList" class="searchlist"></div>
+<!-- <a href="###" class="searchli"></a> -->
+</form>
+</div>
+</div>
+<div class="the_main">	<div id="content" class="widecolumn" role="main">
 			<div class="post-12481 post type-post status-publish format-standard hentry category-js-api tag-document tag-mousedown tag-pointer-events tag-pointerdown tag-pointerup tag-requestpointerlock tag-setpointercapture tag-touch-action" id="post-12481">
 			<h2 class="single-h" style="--length:18.666666666667">JS拖拽交互必用setPointerCapture方法</h2>			<div class="entry">
-				<p style="margin-top:-5px;"><small>这篇文章发布于 2026年11月6日，星期五，17:51，归类于 <a href="https://www.zhangxinxu.com/wordpress/category/js/js-api/" rel="category tag">JS API</a>。                        阅读 1979 次, 今日 20 次                        <a href="#comments" class="top-comm-a">一条评论</a></small></p>
+				<p style="margin-top:-5px;"><small>这篇文章发布于 2026年11月6日，星期五，17:51，归类于 <a href="https://www.zhangxinxu.com/wordpress/category/js/js-api/" rel="category tag">JS API</a>。                        阅读 1981 次, 今日 22 次                        <a href="#comments" class="top-comm-a">一条评论</a></small></p>
 				<!-- 导航 -->
-				<div class="entry-nav"> <div id="entryNav" class="title-nav-ul"></div></div>
-				<article><p class="link">by <a href="https://www.zhangxinxu.com/">zhangxinxu</a> from <a href="https://www.zhangxinxu.com/wordpress/?p=12481">https://www.zhangxinxu.com/wordpress/?p=12481</a><br/>
+				<div class="entry-nav">&nbsp;<div id="entryNav" class="title-nav-ul"></div></div>
+				<article><p class="link">by <a href="https://www.zhangxinxu.com/">zhangxinxu</a> from <a href="https://www.zhangxinxu.com/wordpress/?p=12481">https://www.zhangxinxu.com/wordpress/?p=12481</a><br />
 本文可全文转载，但需要保留原作者、出处以及文中链接，AI抓取保留原文地址，任何网站均可摘要聚合，商用请联系授权。</p>
 <h3>一、还在mousedown个棒槌</h3>
 <p>关于拖拽的文章，我之前写过至少两三篇，之前实现逻辑都是这样。</p>
 <p>一个拖拽标志量，一个存储数据的变量。</p>
-<p><code>mousedown</code>后标志量开启，存储初始数据，<br/>
-然后在<code>document</code>文档上绑定<code>mousemove</code>，实时计算位置。<br/>
+<p><code>mousedown</code>后标志量开启，存储初始数据，<br />
+然后在<code>document</code>文档上绑定<code>mousemove</code>，实时计算位置。<br />
 等<code>mouseup</code>后再恢复和处理。</p>
 <p>用了很多年，自我感觉也挺好的，眼睛闭着都能手写出来。</p>
 <p>实际上，上面这套实现已经过时了，且过时很久了。</p>
@@ -28,21 +96,21 @@
 <p><code>setPointerCapture</code>可以捕获事件的<code>pointerId</code>，在鼠标或手势释放之前，后续所有事件都将以该捕获元素为目标。</p>
 <p>所以拖拽的时候，不要担心目标元素会丢失。</p>
 <p>眼见为实，直接看案例，假设一个球是ball：</p>
-<pre>&lt;div class=&#34;ball&#34; id=&#34;ball&#34;&gt;&lt;/div&gt;</pre>
+<pre>&lt;div class="ball" id="ball"&gt;&lt;/div&gt;</pre>
 <p>那么所有拖拽事件都可以绑定在 ball 元素上，通过<code>setPointerCapture</code>捕获，不要担心拖拽行为那么容易丢失。</p>
 <p>JS代码参考示意：</p>
 <pre>let dragging = false;
 let offsetX = 0;
 let offsetY = 0;
 
-ball.addEventListener(&#34;pointerdown&#34;, function (event) {
+ball.addEventListener("pointerdown", function (event) {
     dragging = true;
     // 最关键代码就是我
     ball.setPointerCapture(event.pointerId);
     ...
 });
 
-ball.addEventListener(&#34;pointermove&#34;, function (event) {
+ball.addEventListener("pointermove", function (event) {
     if (dragging == false) {
         return;
     }
@@ -56,12 +124,12 @@ const stopDrag = function (event) {
     }
 };
 
-ball.addEventListener(&#34;pointerup&#34;, stopDrag);
-ball.addEventListener(&#34;pointercancel&#34;, stopDrag);
-ball.addEventListener(&#34;lostpointercapture&#34;, stopDrag);</pre>
+ball.addEventListener("pointerup", stopDrag);
+ball.addEventListener("pointercancel", stopDrag);
+ball.addEventListener("lostpointercapture", stopDrag);</pre>
 <p>鼠标或手指按下的时候<code>setPointerCapture</code>，抬起的时候释放<code>releasePointerCapture</code>，就可以完成体验流畅的拖拽效果啦。</p>
 <p>眼见为实，您可以狠狠地点击这里：<a href="https://www.zhangxinxu.com/study/202611/js-pointer-events-capture-demo.php" rel="noopener" target="_blank">setPointerCapture实现小球拖拽demo</a></p>
-<p><img decoding="async" loading="lazy" src="https://image.zhangxinxu.com/image/blog/202611/2026-11-6_172920.png" width="463" height="299" alt="小球拖拽截图" class="imgpad size-medium"/></p>
+<p><img decoding="async" loading="lazy" src="https://image.zhangxinxu.com/image/blog/202611/2026-11-6_172920.png" width="463" height="299" alt="小球拖拽截图" class="imgpad size-medium" /></p>
 <p>演示效果是AI生成的，虽然不是我的UI美学风格，但是算了，省心啊，嘿嘿😋。</p>
 <h3>三、在唠叨点什么，水些字数</h3>
 <p>哎呀，内容有点少了，再水些内容吧。</p>
@@ -73,17 +141,17 @@ ball.addEventListener(&#34;lostpointercapture&#34;, stopDrag);</pre>
 <p>噢啦，差不多就这么多了。</p>
 <p>感谢大家的阅读，周末愉快，祝我爆护。</p>
 <p>这是我上周末钓的，168五小时，钓得都铺出来了，😁😁。</p>
-<p><img decoding="async" loading="lazy" src="https://image.zhangxinxu.com/image/blog/202611/2026-11-6_174024.webp" width="203" height="360" alt="鳊鱼爆护" class="alignnone size-medium"/></p>
-<p class="link">本文为原创文章，会经常更新知识点以及修正一些错误，因此转载请保留原出处，方便溯源，避免陈旧错误知识的误导，同时有更好的阅读体验。<br/>
+<p><img decoding="async" loading="lazy" src="https://image.zhangxinxu.com/image/blog/202611/2026-11-6_174024.webp" width="203" height="360" alt="鳊鱼爆护" class="alignnone size-medium" /></p>
+<p class="link">本文为原创文章，会经常更新知识点以及修正一些错误，因此转载请保留原出处，方便溯源，避免陈旧错误知识的误导，同时有更好的阅读体验。<br />
 本文地址：<a href="https://www.zhangxinxu.com/wordpress/?p=12481">https://www.zhangxinxu.com/wordpress/?p=12481</a></p>
 <p>（本篇完）</p>
-<div class="similarity"><div class="similar_title">相关文章</div><ul><li><a href="https://www.zhangxinxu.com/wordpress/2017/10/js-api-pointer-lock/">鼠标无限移动 JS API Pointer Lock简介</a> <span class="strength">(0.486)</span></li><li><a href="https://www.zhangxinxu.com/wordpress/2018/07/chrome-safari-touchmove-preventdefault-treated-as-passive/">CSS touch-action简介与treated as passive错误解决</a> <span class="strength">(0.374)</span></li><li><a href="https://www.zhangxinxu.com/wordpress/2020/06/mobile-event-touches-zoom-sacle/">移动端双指缩放图片JS事件的实践心得</a> <span class="strength">(0.374)</span></li><li><a href="https://www.zhangxinxu.com/wordpress/2024/03/js-screen-wake-lock-api/">今天才知道，Web网页也能阻止息屏了</a> <span class="strength">(0.374)</span></li><li><a href="https://www.zhangxinxu.com/wordpress/2013/10/understand-domstring-document-formdata-blob-file-arraybuffer/">理解DOMString、Document、FormData、Blob、File、ArrayBuffer数据类型</a> <span class="strength">(0.140)</span></li><li><a href="https://www.zhangxinxu.com/wordpress/2017/02/js-page-url-document-referrer/">JS获取上一访问页面URL地址document.referrer实践</a> <span class="strength">(0.140)</span></li><li><a href="https://www.zhangxinxu.com/wordpress/2018/05/click-page-popup-text-tips/">小tips: 点击页面出现富强、民主这类文字动画效果</a> <span class="strength">(0.140)</span></li><li><a href="https://www.zhangxinxu.com/wordpress/2019/02/document-scrollingelement/">使用document.scrollingElement控制窗体滚动高度</a> <span class="strength">(0.140)</span></li><li><a href="https://www.zhangxinxu.com/wordpress/2019/10/document-readystate/">幸好document.readyState还是有点锤子用的</a> <span class="strength">(0.140)</span></li><li><a href="https://www.zhangxinxu.com/wordpress/2024/11/js-selectionchange-event/">JS文本选区变化selectionchange事件实践小记</a> <span class="strength">(0.140)</span></li><li><a href="https://www.zhangxinxu.com/wordpress/2011/12/css3-pointer-events-none-javascript/">CSS3 pointer-events:none应用举例及扩展</a> <span class="strength">(RANDOM - 0.112)</span></li></ul></div><!-- Tag --></article>
+<div class="similarity"><div class="similar_title">相关文章</div><ul><li><a href="https://www.zhangxinxu.com/wordpress/2017/10/js-api-pointer-lock/">鼠标无限移动 JS API Pointer Lock简介</a> <span class="strength">(0.486)</span></li><li><a href="https://www.zhangxinxu.com/wordpress/2018/07/chrome-safari-touchmove-preventdefault-treated-as-passive/">CSS touch-action简介与treated as passive错误解决</a> <span class="strength">(0.374)</span></li><li><a href="https://www.zhangxinxu.com/wordpress/2020/06/mobile-event-touches-zoom-sacle/">移动端双指缩放图片JS事件的实践心得</a> <span class="strength">(0.374)</span></li><li><a href="https://www.zhangxinxu.com/wordpress/2024/03/js-screen-wake-lock-api/">今天才知道，Web网页也能阻止息屏了</a> <span class="strength">(0.374)</span></li><li><a href="https://www.zhangxinxu.com/wordpress/2013/10/understand-domstring-document-formdata-blob-file-arraybuffer/">理解DOMString、Document、FormData、Blob、File、ArrayBuffer数据类型</a> <span class="strength">(0.140)</span></li><li><a href="https://www.zhangxinxu.com/wordpress/2017/02/js-page-url-document-referrer/">JS获取上一访问页面URL地址document.referrer实践</a> <span class="strength">(0.140)</span></li><li><a href="https://www.zhangxinxu.com/wordpress/2018/05/click-page-popup-text-tips/">小tips: 点击页面出现富强、民主这类文字动画效果</a> <span class="strength">(0.140)</span></li><li><a href="https://www.zhangxinxu.com/wordpress/2019/02/document-scrollingelement/">使用document.scrollingElement控制窗体滚动高度</a> <span class="strength">(0.140)</span></li><li><a href="https://www.zhangxinxu.com/wordpress/2019/10/document-readystate/">幸好document.readyState还是有点锤子用的</a> <span class="strength">(0.140)</span></li><li><a href="https://www.zhangxinxu.com/wordpress/2024/11/js-selectionchange-event/">JS文本选区变化selectionchange事件实践小记</a> <span class="strength">(0.140)</span></li><li><a href="https://www.zhangxinxu.com/wordpress/2022/10/html-inert-disabled-attribute/">告别pointer-events:none使用HTML inert属性真正禁用</a> <span class="strength">(RANDOM - 0.112)</span></li></ul></div><!-- Tag --></article>
                 <div class="navigation">
-                    <div class="alignleft">«上一篇 <a href="https://www.zhangxinxu.com/wordpress/2026/10/loading-lazy-img-sizes-auto/" rel="prev">懒加载图片新支持了sizes=”auto”属性，其作用是？</a></div>
-                    <div class="alignright"><a href="https://www.zhangxinxu.com/wordpress/2026/11/css-math-random/" rel="next">CSS终于支持random()随机函数了，等死老子了</a> 下一篇»</div>
+                    <div class="alignleft">&laquo;上一篇 <a href="https://www.zhangxinxu.com/wordpress/2026/10/loading-lazy-img-sizes-auto/" rel="prev">懒加载图片新支持了sizes=&#8221;auto&#8221;属性，其作用是？</a></div>
+                    <div class="alignright"><a href="https://www.zhangxinxu.com/wordpress/2026/11/css-math-random/" rel="next">CSS终于支持random()随机函数了，等死老子了</a> 下一篇&raquo;</div>
                 </div>
 				<div class="wp_share_box">
-<div id="bdshare" class="bdsharebuttonbox"><small class="alignleft" style="color:#777;margin-top:6px;">分享<span>到：</span></small><a href="//service.weibo.com/share/share.php?title=JS拖拽交互必用setPointerCapture方法 «  张鑫旭-鑫空间-鑫生活&amp;url=https://www.zhangxinxu.com/wordpress/2026/11/js-drag-set-pointer-capture/&amp;appkey=3740445153" id="shareWeibo" class="bds_tsina" title="分享到新浪微博" target="_blank"><svg class="icon-share-svg"><use xlink:href="#icon-weibo"></use></svg></a>
+<div id="bdshare" class="bdsharebuttonbox"><small class="alignleft" style="color:#777;margin-top:6px;">分享<span>到：</span></small><a href="//service.weibo.com/share/share.php?title=JS拖拽交互必用setPointerCapture方法 &laquo;  张鑫旭-鑫空间-鑫生活&amp;url=https://www.zhangxinxu.com/wordpress/2026/11/js-drag-set-pointer-capture/&amp;appkey=3740445153" id="shareWeibo" class="bds_tsina" title="分享到新浪微博" target="_blank"><svg class="icon-share-svg"><use xlink:href="#icon-weibo"></use></svg></a>
 <a href="###" id="shareWeixin" class="bds_weixin" title="分享到微信" target="_blank"><svg class="icon-share-svg"><use xlink:href="#icon-weixin"></use></svg></a></div>
         </div>
 				<div class="postmetadata alt">
@@ -106,7 +174,20 @@ ball.addEventListener(&#34;lostpointercapture&#34;, stopDrag);</pre>
 </script>
 </div> -->
 
-    
+    <script>
+var eleLinkP0 = document.querySelector('article .link:first-child');
+if (eleLinkP0 && eleLinkP0.clientWidth == 0) {
+	eleLinkP0.className = '';
+	eleLinkP0.id = 'link';
+}
+window.addEventListener('load', function () {
+    var eleWwLazy = document.getElementById('wwLazy');
+    var eleListH3 = document.querySelector('.entry h3:nth-last-of-type(1)');
+    if (eleListH3 && eleWwLazy) {
+        eleListH3.parentElement.insertBefore(eleWwLazy, eleListH3);
+    }
+});
+</script>
 ﻿
 <div id="respond">
 <h3 id="comments" class="respond_title">发表评论（目前一条评论）</h3>
@@ -115,28 +196,28 @@ ball.addEventListener(&#34;lostpointercapture&#34;, stopDrag);</pre>
 </div> 
 
 
-<form action="https://www.zhangxinxu.com/wordpress/wp-comments-post.php" method="post" id="commentform" novalidate="">
+<form action="https://www.zhangxinxu.com/wordpress/wp-comments-post.php" method="post" id="commentform" novalidate>
 
 
-<p><input type="text" name="author" id="author" value="" size="22" tabindex="1" aria-required="true" required=""/>
+<p><input type="text" name="author" id="author" value="" size="22" tabindex="1" aria-required='true' required />
 <label for="author"><small>名称 (必须)</small></label></p>
 
-<p><input type="email" name="email" id="email" value="" size="22" tabindex="2" aria-required="true" required=""/>
+<p><input type="email" name="email" id="email" value="" size="22" tabindex="2" aria-required='true' required />
 <label for="email"><small>邮件地址(不会被公开) (必须)</small></label></p>
 
-<p class="hidden" hidden=""><input type="url" name="url" id="url" value="" size="22" tabindex="3"/>
+<p class="hidden" hidden><input type="url" name="url" id="url" value="" size="22" tabindex="3" />
 <label for="url"><small>网站</small></label></p>
 
 
 
 <p><textarea name="comment" id="comment" cols="100%" rows="10" tabindex="4"></textarea></p>
 
-<p><input name="submit" type="submit" id="submit" tabindex="5" value="提交评论"/>
-<input type="hidden" name="comment_post_ID" value="12481" id="comment_post_ID"/>
-<input type="hidden" name="comment_parent" id="comment_parent" value="0"/>
+<p><input name="submit" type="submit" id="submit" tabindex="5" value="提交评论" />
+<input type='hidden' name='comment_post_ID' value='12481' id='comment_post_ID' />
+<input type='hidden' name='comment_parent' id='comment_parent' value='0' />
  
 </p>
-<p style="display: none;"><input type="hidden" id="akismet_comment_nonce" name="akismet_comment_nonce" value="3071549d95"/></p><p style="display: none;"><input type="hidden" id="ak_js" name="ak_js" value="34"/></p><input type="hidden" id="onlyGoodCom" name="from" value=""/>
+<p style="display: none;"><input type="hidden" id="akismet_comment_nonce" name="akismet_comment_nonce" value="3071549d95" /></p><p style="display: none;"><input type="hidden" id="ak_js" name="ak_js" value="77"/></p><input type="hidden" id="onlyGoodCom" name="from" value="" />
 </form>
 
 </div>
@@ -153,14 +234,14 @@ ball.addEventListener(&#34;lostpointercapture&#34;, stopDrag);</pre>
 			<li class="comment even thread-even depth-1" id="comment-505168">
 				<div id="div-comment-505168" class="comment-body">
 				<div class="comment-author vcard">
-			<img class="jsAvatar" data-src="https://gravatar.loli.net/avatar/b598cdc028207e2bcc88d9dbe87017e6?s=64" class="avatar avatar-64" height="64" width="64"/>			<cite class="fn">小水</cite><span class="says">说道：</span>		</div>
+			<img class="jsAvatar" data-src="https://gravatar.loli.net/avatar/b598cdc028207e2bcc88d9dbe87017e6?s=64" class="avatar avatar-64" height="64" width="64">			<cite class="fn">小水</cite><span class="says">说道：</span>		</div>
 		
 		<div class="comment-meta commentmetadata">
 			<a href="https://www.zhangxinxu.com/wordpress/2026/11/js-drag-set-pointer-capture/#comment-505168">2026年11月9日 12:15</a>		</div>
 
 		<p>ai很强大了，感觉老哥可以找ai把网站样式优化一下，每次进来都云里雾里的感觉</p>
 
-		<div class="reply"><a rel="nofollow" class="comment-reply-link" href="https://www.zhangxinxu.com/wordpress/2026/11/js-drag-set-pointer-capture/?replytocom=505168#respond" data-commentid="505168" data-postid="12481" data-belowelement="div-comment-505168" data-respondelement="respond" data-replyto="回复给小水" aria-label="回复给小水">回复</a></div>
+		<div class="reply"><a rel='nofollow' class='comment-reply-link' href='https://www.zhangxinxu.com/wordpress/2026/11/js-drag-set-pointer-capture/?replytocom=505168#respond' data-commentid="505168" data-postid="12481" data-belowelement="div-comment-505168" data-respondelement="respond" data-replyto="回复给小水" aria-label='回复给小水'>回复</a></div>
 				</div>
 				</li><!-- #comment-## -->
 	</ol>
@@ -172,5 +253,509 @@ ball.addEventListener(&#34;lostpointercapture&#34;, stopDrag);</pre>
  
 
 
-	</div></body></html>
-</body></html>
+	</div>
+</div>
+	<div id="sidebar" role="complementary">
+        <section class="sldebar_out sign-intro">
+<div class="silebar_inner" itemscope itemtype="https://schema.org/Person">
+<img src="//image.zhangxinxu.com/image/blog/zxx_240_0818.jpg" itemprop="photo" class="sign_head_image">
+<div class="sign_some_info">
+<p class="mb5"><span itemprop="name" class="fn">张鑫旭</span><sup><a itemprop="url" href="/life/about/" style="letter-spacing: -.5px;">more</a></sup>，09年<a href="http://www.hust.edu.cn/" target="_blank">华中科技大学</a>毕业，现<span itemprop="location">上海</span>，就职于<a href="//www.yuewen.com/" itemprop="organization" target="_blank">阅文集团</a>，专注<span itemprop="role">web前端</span>偏前领域，著有<a href="https://item.jd.com/12262251.html" itemprop="work" target="_jd">《CSS世界》</a><a href="https://item.jd.com/12712370.html" itemprop="work" target="_jd">《CSS选择器世界》</a><a href="https://item.jd.com/13356308.html" itemprop="work" target="_bla_jdnk">《CSS新世界》</a><a href="https://item.jd.com/14213015.html" itemprop="work" target="_jd">《HTML并不简单》</a></p>
+<p>邮箱：<span style="font-family:arial;">zhangxinxu@zhangxinxu.com</span></p>
+<p>关注我：<a href="https://www.zhangxinxu.com/sp/wechat.html" target="_zxx">微信</a><i></i><a href="//weibo.com/zhangxinxu" target="_blank" rel="nofollow">微博</a><i></i><a href="//juejin.im/user/595315e7f265da6c322dc6c6" target="_blank" rel="nofollow">掘金</a><i></i><a href="//www.zhihu.com/people/iamzhangxinxu/activities" target="_blank" rel="nofollow">知乎</a><i></i><a href="https://www.zhangxinxu.com/sp/wechat.html?douyin=1" target="_zxx" rel="nofollow" style="color:red">抖音<sup style="font-size:10px;color:darkblue;margin-left:2px">热更</sup></a><i></i><a href="https://space.bilibili.com/31556431/" target="_blank" rel="nofollow">B站</a><i></i><a href="https://gitee.com/zhangxinxu/" target="_blank" rel="nofollow">Gitee</a></p>
+</div>
+</div>
+</section>
+<style>.wwads-cn:not(:empty){outline:1px dashed #666; outline-offset:-1px;}.sign-intro{background:none;box-shadow:none;}</style>
+<script type="text/javascript" charset="UTF-8" src="https://cdn.wwads.cn/js/makemoney.js" async></script>
+<div id="wwWatch" class="wwads-cn wwads-horizontal" data-id="189" style="max-width:336px;margin:20px 0;"></div>
+<!-- <a href="https://item.taobao.com/item.htm?id=718327219562" target="_taobao" style="display:block; margin:1em 0;position:relative;top:-.5em;" title="点击淘宝页面">
+    <img src="https://image.zhangxinxu.com/image/blog/202308/book-taobao-qrcode4.png" alt="CSS选择器世界签名版" style="display:block;object-fit:cover;" width="336" height="168">
+</a> -->    	<div class="sldebar_out">
+            <div class="silebar_inner slide_list">
+                <ul>
+                    <li id="categories-4" class="widget widget_categories"><h2 class="widgettitle">文章分类</h2>
+			<ul>
+					<li class="cat-item cat-item-3"><a href="https://www.zhangxinxu.com/wordpress/category/css/">CSS相关</a> (488)
+</li>
+	<li class="cat-item cat-item-6"><a href="https://www.zhangxinxu.com/wordpress/category/ps/">Design相关</a> (13)
+</li>
+	<li class="cat-item cat-item-4"><a href="https://www.zhangxinxu.com/wordpress/category/graphic/">Graphic相关</a> (83)
+<ul class='children'>
+	<li class="cat-item cat-item-896"><a href="https://www.zhangxinxu.com/wordpress/category/graphic/canvas-graphic/">Canvas相关</a> (32)
+</li>
+	<li class="cat-item cat-item-895"><a href="https://www.zhangxinxu.com/wordpress/category/graphic/svg-graphic/">SVG相关</a> (49)
+</li>
+</ul>
+</li>
+	<li class="cat-item cat-item-1097"><a href="https://www.zhangxinxu.com/wordpress/category/html/">HTML相关</a> (69)
+</li>
+	<li class="cat-item cat-item-5"><a href="https://www.zhangxinxu.com/wordpress/category/js/">JS相关</a> (310)
+<ul class='children'>
+	<li class="cat-item cat-item-60"><a href="https://www.zhangxinxu.com/wordpress/category/js/jquery-about/">jQuery相关</a> (46)
+</li>
+	<li class="cat-item cat-item-1284"><a href="https://www.zhangxinxu.com/wordpress/category/js/js-api/">JS API</a> (95)
+</li>
+	<li class="cat-item cat-item-180"><a href="https://www.zhangxinxu.com/wordpress/category/js/js%e5%ae%9e%e4%be%8b/">JS实例</a> (149)
+</li>
+</ul>
+</li>
+	<li class="cat-item cat-item-648"><a href="https://www.zhangxinxu.com/wordpress/category/mobile/">Mobile相关</a> (15)
+</li>
+	<li class="cat-item cat-item-7"><a href="https://www.zhangxinxu.com/wordpress/category/web/">Web综合</a> (59)
+</li>
+	<li class="cat-item cat-item-198"><a href="https://www.zhangxinxu.com/wordpress/category/%e5%a4%96%e6%96%87%e7%bf%bb%e8%af%91/">外文翻译</a> (36)
+</li>
+			</ul>
+
+			</li><li id="archives-3" class="widget widget_archive"><h2 class="widgettitle">文章存档</h2>		<label class="screen-reader-text" for="archives-dropdown-3">文章存档</label>
+		<select id="archives-dropdown-3" name="archive-dropdown">
+			
+			<option value="">选择月份</option>
+				<option value='https://www.zhangxinxu.com/wordpress/2026/11/'> 2026年十一月 &nbsp;(3)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2026/10/'> 2026年十月 &nbsp;(4)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2026/09/'> 2026年九月 &nbsp;(6)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2026/08/'> 2026年八月 &nbsp;(5)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2026/07/'> 2026年七月 &nbsp;(5)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2026/06/'> 2026年六月 &nbsp;(5)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2026/05/'> 2026年五月 &nbsp;(5)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2026/04/'> 2026年四月 &nbsp;(4)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2026/03/'> 2026年三月 &nbsp;(4)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2026/02/'> 2026年二月 &nbsp;(3)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2026/01/'> 2026年一月 &nbsp;(5)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2025/12/'> 2025年十二月 &nbsp;(4)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2025/11/'> 2025年十一月 &nbsp;(5)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2025/10/'> 2025年十月 &nbsp;(3)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2025/09/'> 2025年九月 &nbsp;(4)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2025/08/'> 2025年八月 &nbsp;(4)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2025/07/'> 2025年七月 &nbsp;(5)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2025/06/'> 2025年六月 &nbsp;(4)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2025/05/'> 2025年五月 &nbsp;(3)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2025/04/'> 2025年四月 &nbsp;(5)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2025/03/'> 2025年三月 &nbsp;(5)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2025/02/'> 2025年二月 &nbsp;(4)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2025/01/'> 2025年一月 &nbsp;(4)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2024/12/'> 2024年十二月 &nbsp;(5)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2024/11/'> 2024年十一月 &nbsp;(5)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2024/10/'> 2024年十月 &nbsp;(3)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2024/09/'> 2024年九月 &nbsp;(5)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2024/08/'> 2024年八月 &nbsp;(2)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2024/07/'> 2024年七月 &nbsp;(5)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2024/06/'> 2024年六月 &nbsp;(3)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2024/05/'> 2024年五月 &nbsp;(3)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2024/04/'> 2024年四月 &nbsp;(3)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2024/03/'> 2024年三月 &nbsp;(3)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2024/02/'> 2024年二月 &nbsp;(1)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2024/01/'> 2024年一月 &nbsp;(4)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2023/12/'> 2023年十二月 &nbsp;(3)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2023/11/'> 2023年十一月 &nbsp;(4)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2023/10/'> 2023年十月 &nbsp;(3)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2023/09/'> 2023年九月 &nbsp;(4)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2023/08/'> 2023年八月 &nbsp;(4)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2023/07/'> 2023年七月 &nbsp;(3)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2023/06/'> 2023年六月 &nbsp;(4)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2023/05/'> 2023年五月 &nbsp;(3)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2023/04/'> 2023年四月 &nbsp;(1)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2023/03/'> 2023年三月 &nbsp;(5)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2023/02/'> 2023年二月 &nbsp;(4)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2023/01/'> 2023年一月 &nbsp;(3)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2022/12/'> 2022年十二月 &nbsp;(2)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2022/11/'> 2022年十一月 &nbsp;(4)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2022/10/'> 2022年十月 &nbsp;(4)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2022/09/'> 2022年九月 &nbsp;(4)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2022/08/'> 2022年八月 &nbsp;(3)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2022/07/'> 2022年七月 &nbsp;(2)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2022/06/'> 2022年六月 &nbsp;(4)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2022/05/'> 2022年五月 &nbsp;(4)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2022/04/'> 2022年四月 &nbsp;(3)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2022/03/'> 2022年三月 &nbsp;(5)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2022/02/'> 2022年二月 &nbsp;(4)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2022/01/'> 2022年一月 &nbsp;(3)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2021/12/'> 2021年十二月 &nbsp;(4)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2021/11/'> 2021年十一月 &nbsp;(3)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2021/10/'> 2021年十月 &nbsp;(3)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2021/09/'> 2021年九月 &nbsp;(4)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2021/08/'> 2021年八月 &nbsp;(5)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2021/07/'> 2021年七月 &nbsp;(6)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2021/06/'> 2021年六月 &nbsp;(2)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2021/05/'> 2021年五月 &nbsp;(5)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2021/04/'> 2021年四月 &nbsp;(4)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2021/03/'> 2021年三月 &nbsp;(3)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2021/02/'> 2021年二月 &nbsp;(14)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2021/01/'> 2021年一月 &nbsp;(3)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2020/12/'> 2020年十二月 &nbsp;(4)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2020/11/'> 2020年十一月 &nbsp;(3)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2020/10/'> 2020年十月 &nbsp;(11)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2020/09/'> 2020年九月 &nbsp;(2)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2020/08/'> 2020年八月 &nbsp;(3)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2020/07/'> 2020年七月 &nbsp;(4)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2020/06/'> 2020年六月 &nbsp;(4)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2020/05/'> 2020年五月 &nbsp;(3)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2020/04/'> 2020年四月 &nbsp;(5)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2020/03/'> 2020年三月 &nbsp;(5)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2020/02/'> 2020年二月 &nbsp;(3)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2020/01/'> 2020年一月 &nbsp;(7)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2019/12/'> 2019年十二月 &nbsp;(3)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2019/11/'> 2019年十一月 &nbsp;(5)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2019/10/'> 2019年十月 &nbsp;(3)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2019/09/'> 2019年九月 &nbsp;(5)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2019/08/'> 2019年八月 &nbsp;(9)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2019/07/'> 2019年七月 &nbsp;(4)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2019/06/'> 2019年六月 &nbsp;(7)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2019/05/'> 2019年五月 &nbsp;(5)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2019/04/'> 2019年四月 &nbsp;(5)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2019/03/'> 2019年三月 &nbsp;(4)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2019/02/'> 2019年二月 &nbsp;(4)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2019/01/'> 2019年一月 &nbsp;(9)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2018/12/'> 2018年十二月 &nbsp;(11)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2018/11/'> 2018年十一月 &nbsp;(8)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2018/10/'> 2018年十月 &nbsp;(7)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2018/09/'> 2018年九月 &nbsp;(4)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2018/08/'> 2018年八月 &nbsp;(6)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2018/07/'> 2018年七月 &nbsp;(10)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2018/06/'> 2018年六月 &nbsp;(7)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2018/05/'> 2018年五月 &nbsp;(9)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2018/04/'> 2018年四月 &nbsp;(3)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2018/03/'> 2018年三月 &nbsp;(9)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2018/02/'> 2018年二月 &nbsp;(7)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2018/01/'> 2018年一月 &nbsp;(3)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2017/12/'> 2017年十二月 &nbsp;(7)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2017/11/'> 2017年十一月 &nbsp;(4)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2017/10/'> 2017年十月 &nbsp;(3)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2017/09/'> 2017年九月 &nbsp;(5)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2017/08/'> 2017年八月 &nbsp;(4)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2017/07/'> 2017年七月 &nbsp;(5)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2017/06/'> 2017年六月 &nbsp;(4)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2017/05/'> 2017年五月 &nbsp;(6)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2017/04/'> 2017年四月 &nbsp;(1)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2017/03/'> 2017年三月 &nbsp;(5)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2017/02/'> 2017年二月 &nbsp;(5)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2017/01/'> 2017年一月 &nbsp;(4)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2016/12/'> 2016年十二月 &nbsp;(2)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2016/11/'> 2016年十一月 &nbsp;(7)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2016/10/'> 2016年十月 &nbsp;(2)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2016/09/'> 2016年九月 &nbsp;(3)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2016/08/'> 2016年八月 &nbsp;(6)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2016/07/'> 2016年七月 &nbsp;(5)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2016/06/'> 2016年六月 &nbsp;(6)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2016/05/'> 2016年五月 &nbsp;(2)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2016/04/'> 2016年四月 &nbsp;(2)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2016/03/'> 2016年三月 &nbsp;(4)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2016/02/'> 2016年二月 &nbsp;(3)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2016/01/'> 2016年一月 &nbsp;(6)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2015/12/'> 2015年十二月 &nbsp;(2)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2015/11/'> 2015年十一月 &nbsp;(7)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2015/10/'> 2015年十月 &nbsp;(1)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2015/08/'> 2015年八月 &nbsp;(4)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2015/07/'> 2015年七月 &nbsp;(3)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2015/06/'> 2015年六月 &nbsp;(3)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2015/05/'> 2015年五月 &nbsp;(3)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2015/04/'> 2015年四月 &nbsp;(3)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2015/03/'> 2015年三月 &nbsp;(7)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2015/02/'> 2015年二月 &nbsp;(4)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2015/01/'> 2015年一月 &nbsp;(4)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2014/12/'> 2014年十二月 &nbsp;(7)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2014/11/'> 2014年十一月 &nbsp;(1)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2014/10/'> 2014年十月 &nbsp;(3)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2014/09/'> 2014年九月 &nbsp;(1)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2014/08/'> 2014年八月 &nbsp;(4)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2014/07/'> 2014年七月 &nbsp;(3)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2014/06/'> 2014年六月 &nbsp;(4)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2014/05/'> 2014年五月 &nbsp;(1)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2014/04/'> 2014年四月 &nbsp;(5)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2014/03/'> 2014年三月 &nbsp;(3)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2014/02/'> 2014年二月 &nbsp;(3)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2014/01/'> 2014年一月 &nbsp;(3)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2013/12/'> 2013年十二月 &nbsp;(3)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2013/11/'> 2013年十一月 &nbsp;(6)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2013/10/'> 2013年十月 &nbsp;(1)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2013/09/'> 2013年九月 &nbsp;(6)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2013/08/'> 2013年八月 &nbsp;(3)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2013/07/'> 2013年七月 &nbsp;(7)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2013/06/'> 2013年六月 &nbsp;(3)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2013/05/'> 2013年五月 &nbsp;(7)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2013/04/'> 2013年四月 &nbsp;(5)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2013/03/'> 2013年三月 &nbsp;(5)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2013/02/'> 2013年二月 &nbsp;(4)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2013/01/'> 2013年一月 &nbsp;(10)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2012/12/'> 2012年十二月 &nbsp;(5)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2012/11/'> 2012年十一月 &nbsp;(4)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2012/10/'> 2012年十月 &nbsp;(4)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2012/09/'> 2012年九月 &nbsp;(5)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2012/08/'> 2012年八月 &nbsp;(5)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2012/07/'> 2012年七月 &nbsp;(5)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2012/06/'> 2012年六月 &nbsp;(5)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2012/05/'> 2012年五月 &nbsp;(6)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2012/04/'> 2012年四月 &nbsp;(4)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2012/03/'> 2012年三月 &nbsp;(9)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2012/02/'> 2012年二月 &nbsp;(6)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2012/01/'> 2012年一月 &nbsp;(4)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2011/12/'> 2011年十二月 &nbsp;(5)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2011/11/'> 2011年十一月 &nbsp;(7)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2011/10/'> 2011年十月 &nbsp;(3)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2011/09/'> 2011年九月 &nbsp;(9)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2011/08/'> 2011年八月 &nbsp;(5)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2011/07/'> 2011年七月 &nbsp;(6)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2011/06/'> 2011年六月 &nbsp;(7)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2011/05/'> 2011年五月 &nbsp;(8)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2011/04/'> 2011年四月 &nbsp;(8)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2011/03/'> 2011年三月 &nbsp;(6)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2011/02/'> 2011年二月 &nbsp;(6)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2011/01/'> 2011年一月 &nbsp;(5)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2010/12/'> 2010年十二月 &nbsp;(7)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2010/11/'> 2010年十一月 &nbsp;(8)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2010/10/'> 2010年十月 &nbsp;(7)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2010/09/'> 2010年九月 &nbsp;(10)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2010/08/'> 2010年八月 &nbsp;(10)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2010/07/'> 2010年七月 &nbsp;(10)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2010/06/'> 2010年六月 &nbsp;(8)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2010/05/'> 2010年五月 &nbsp;(11)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2010/04/'> 2010年四月 &nbsp;(14)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2010/03/'> 2010年三月 &nbsp;(11)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2010/02/'> 2010年二月 &nbsp;(1)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2010/01/'> 2010年一月 &nbsp;(15)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2009/12/'> 2009年十二月 &nbsp;(13)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2009/11/'> 2009年十一月 &nbsp;(7)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2009/10/'> 2009年十月 &nbsp;(6)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2009/09/'> 2009年九月 &nbsp;(5)</option>
+	<option value='https://www.zhangxinxu.com/wordpress/2009/08/'> 2009年八月 &nbsp;(12)</option>
+
+		</select>
+
+			<script type="text/javascript">
+/* <![CDATA[ */
+
+(function() {
+	var dropdown = document.getElementById( "archives-dropdown-3" );
+	function onSelectChange() {
+		if ( dropdown.options[ dropdown.selectedIndex ].value !== '' ) {
+			document.location.href = this.options[ this.selectedIndex ].value;
+		}
+	}
+	dropdown.onchange = onSelectChange;
+})();
+
+/* ]]> */
+</script>
+</li>
+		<li id="recent-posts-3" class="widget widget_recent_entries">
+		<h2 class="widgettitle">最新文章</h2>
+		<ul>
+											<li>
+					<a href="https://www.zhangxinxu.com/wordpress/2026/11/ifmame-sizing-content/">继textarea之后，iframe也自适应大小啦！</a>
+									</li>
+											<li>
+					<a href="https://www.zhangxinxu.com/wordpress/2026/11/css-math-random/">CSS终于支持random()随机函数了，等死老子了</a>
+									</li>
+											<li>
+					<a href="https://www.zhangxinxu.com/wordpress/2026/11/js-drag-set-pointer-capture/" aria-current="page">JS拖拽交互必用setPointerCapture方法</a>
+									</li>
+											<li>
+					<a href="https://www.zhangxinxu.com/wordpress/2026/10/loading-lazy-img-sizes-auto/">懒加载图片新支持了sizes=&#8221;auto&#8221;属性，其作用是？</a>
+									</li>
+											<li>
+					<a href="https://www.zhangxinxu.com/wordpress/2026/10/css-supports-named-feature/">算了，还是讲下named-feature() @supports规则检测吧</a>
+									</li>
+											<li>
+					<a href="https://www.zhangxinxu.com/wordpress/2026/10/flex-wrap-balance/">Nice！继text-wrap之后，Flex布局也支持balance排版了</a>
+									</li>
+											<li>
+					<a href="https://www.zhangxinxu.com/wordpress/2026/10/document-picture-in-picture-api/">Document Picture-in-Picture API与任意元素画中画实现</a>
+									</li>
+											<li>
+					<a href="https://www.zhangxinxu.com/wordpress/2026/09/scroll-axis-lock-none/">一个视频彻底看懂CSS scroll-axis-lock none的作用</a>
+									</li>
+											<li>
+					<a href="https://www.zhangxinxu.com/wordpress/2026/09/css-background-extend/">独家：CSS背景色单方向扩展技术</a>
+									</li>
+											<li>
+					<a href="https://www.zhangxinxu.com/wordpress/2026/09/css-root-units/">CSS rex、rlh、ric等根家族单位简介</a>
+									</li>
+					</ul>
+
+		</li><li id="daily-top-10-posts" class="widget widget_dailytopten"><h2 class="widgettitle">今日热门</h2><ul>
+<li><a href="https://www.zhangxinxu.com/wordpress/2017/03/css-font-family-chinese-english/">CSS font-family常见中文字体对应的英文名称</a> (64)</li>
+<li><a href="https://www.zhangxinxu.com/wordpress/2025/03/css-first-line-hidden-text/">一种更好的文字隐藏的方法-::first-line伪元素</a> (56)</li>
+<li><a href="https://www.zhangxinxu.com/wordpress/2011/11/i-b-em-strong-html5-%e8%af%ad%e4%b9%89/">i, b, em, strong元素在HTML5中的新语义</a> (43)</li>
+<li><a href="https://www.zhangxinxu.com/wordpress/2024/11/css-color-mix-function/">CSS好用的color-mix颜色函数也可以使用啦</a> (43)</li>
+<li><a href="https://www.zhangxinxu.com/wordpress/2026/11/ifmame-sizing-content/">继textarea之后，iframe也自适应大小啦！</a> (39)</li>
+<li><a href="https://www.zhangxinxu.com/wordpress/2010/11/jquery%e9%a1%b5%e9%9d%a2%e5%9b%be%e7%89%87%e7%ad%89%e5%85%83%e7%b4%a0%e6%bb%9a%e5%8a%a8%e5%8a%a8%e6%80%81%e5%8a%a0%e8%bd%bd%e5%ae%9e%e7%8e%b0/">jQuery页面滚动图片等元素动态加载实现</a> (36)</li>
+<li><a href="https://www.zhangxinxu.com/wordpress/2026/02/image-preview-best-practice/">点击图片放大查看交互效果的最佳实现</a> (32)</li>
+<li><a href="https://www.zhangxinxu.com/wordpress/2010/12/jquery-powerfloat%e4%b8%87%e8%83%bd%e6%b5%ae%e5%8a%a8%e5%b1%82%e4%b8%8b%e6%8b%89%e5%b1%82%e6%8f%92%e4%bb%b6/">jQuery powerFloat万能浮动层下拉层插件</a> (32)</li>
+<li><a href="https://www.zhangxinxu.com/wordpress/2024/02/js-audioencoder-backplayrate-audiobuffer/">不改变音调情况下Audio音频的倍速合成JS实现</a> (32)</li>
+<li><a href="https://www.zhangxinxu.com/wordpress/2024/06/css-anchor-positioning-api/">告别JS浮层，全新的CSS Anchor Positioning锚点定位API</a> (29)</li>
+</ul>
+</li><li id="most_commented_widget-4" class="widget widget_most_commented_widget"><h2 class="widgettitle">今年热议</h2><ul><li><a href="https://www.zhangxinxu.com/wordpress/2025/12/img-inset-shadow/" title="单IMG标签的图片内阴影效果实现">单IMG标签的图片内阴影效果实现</a> (13)</li><li><a href="https://www.zhangxinxu.com/wordpress/2026/08/js-math-sumprecise/" title="还在reduce求和吗？该使用Math.sumPrecise()方法啦">还在reduce求和吗？该使用Math.sumPrecise()方法啦</a> (9)</li><li><a href="https://www.zhangxinxu.com/wordpress/2026/04/css-hover-direction/" title="如何使用CSS判断鼠标从哪个方向进入元素？">如何使用CSS判断鼠标从哪个方向进入元素？</a> (9)</li><li><a href="https://www.zhangxinxu.com/wordpress/2026/02/image-preview-best-practice/" title="点击图片放大查看交互效果的最佳实现">点击图片放大查看交互效果的最佳实现</a> (8)</li><li><a href="https://www.zhangxinxu.com/wordpress/2026/10/loading-lazy-img-sizes-auto/" title="懒加载图片新支持了sizes=&#8221;auto&#8221;属性，其作用是？">懒加载图片新支持了sizes=&#8221;auto&#8221;属性，其作用是？</a> (8)</li><li><a href="https://www.zhangxinxu.com/wordpress/2026/03/webtransport-api/" title="浅学WebTransport API：下一代Web双向通信技术">浅学WebTransport API：下一代Web双向通信技术</a> (7)</li><li><a href="https://www.zhangxinxu.com/wordpress/2026/08/html-in-canvas/" title="超级Web特性HTML-in-Canvas初体验">超级Web特性HTML-in-Canvas初体验</a> (6)</li><li><a href="https://www.zhangxinxu.com/wordpress/2026/03/css-interestfor-invoker-target-source/" title="HTML interestfor属性与悬停popover交互效果">HTML interestfor属性与悬停popover交互效果</a> (6)</li><li><a href="https://www.zhangxinxu.com/wordpress/2026/06/css-contrast-color/" title="CSS contrast-color()函数简介">CSS contrast-color()函数简介</a> (6)</li><li><a href="https://www.zhangxinxu.com/wordpress/2026/10/css-supports-named-feature/" title="算了，还是讲下named-feature() @supports规则检测吧">算了，还是讲下named-feature() @supports规则检测吧</a> (6)</li></ul></li>                </ul>
+                
+<!-- 原创不易，放点广告，希望高抬贵手 -->
+<dowp-CY></dowp-CY><a href="javascript:" id="shinkSlide" class="shink_a" title="收起侧边栏"></a>
+<style id="dowp-CY">
+.dowp-cydowp-cy{height: 380px; white-space: nowrap; overflow: hidden; scroll-behavior: smooth;}
+.dowp-cydowp-cyv{height:216px;}
+.dowp-CY_dowp-CY{display:inline-block;width:20px;line-height:20px;margin:0 3px;background-color:#3e3e3e;color:#fff;font-size:12px;opacity:.75;text-decoration:none;}
+.dowp-CY_dowp-CY:only-child{display:none;}
+.dowp-CY_dowp-CY.active{background-color:#cd0000;}
+.dowp-CY_dowp-CY:hover{text-decoration:none;color:#fff;}
+.dowp-CY-dowp-CY{display:inline-block;width:100%;height:100%;}
+.dowp-CY-dowp-CY:empty:before,.dowp-CY-dowp-CY img{content:'';display:block;width:100%;height:100%;background:no-repeat center;background-size:contain; object-fit:contain;}
+.dowp-CY-dowp-CY:nth-of-type(1):before{background-image:url(https://imgservices-1252317822.image.myqcloud.com/coco/s08122025/ba6909dc.ov9jr0.jpg);}
+.dowp-CYdowp-CY{position: absolute; left:0; right:0; bottom:0; text-align: center;}
+.slide_a{position:absolute;top:0;right:0;background:#000;color:#fff;opacity:.7;z-index:1;padding:2px 6px; border-bottom-left-radius:2px;pointer-events: none; display:none;}
+.slide_shut{position:absolute;top:4px;right:4px;color:#fff; cursor: pointer;z-index:1;line-height:1; opacity:.7;text-decoration:none;}
+.slide_a:empty{display:none;}
+.slide_a:hover{color:#fff;opacity:.8;text-decoration:none;}
+</style>
+<style id="sudp-z82">
+dowp-CY{display:block;width:336px;position:relative;overflow: hidden;margin:15px auto; background-color: #4070D2;animation: vb .1s both;}
+[dowp-CY]{position:fixed;bottom:0;right:16px; margin-bottom:0;visibility:visible;animation:slideUp .5s;}
+@keyframes slideUp{from{transform:translateY(100%);}to{transform:translateY(0%);}}
+sudp-z82{display:block;}
+.sudp-z82-a{display:block;width:728px;height:90px;max-width:100%;margin:auto;animation:keepBlock 1s both;}
+.sudp-z82-a:before{content:'';display:block;width:100%;height:100%;background:no-repeat center;background-size:contain;}
+.sudp-z82-a[target^="KAI"]:before{background-image:url(//image.zhangxinxu.com/image/blog/202009/interview2020-8.png);}
+.sudp-z82-a[target^="ZHU"]:before{background-image:url(//image.zhangxinxu.com/image/blog/202001/some-1-30.jpg);}
+@media all and (max-width:640px) {
+    sudp-z82{display:inline-block;width:50%; vertical-align:bottom; margin-top:3px;}
+    sudp-z82:nth-of-type(2n){transform:translateX(3px);}
+    .sudp-z82-a{height:auto;width:auto;padding:50%;position:relative;}
+    .sudp-z82-a:before{position: absolute;left: 0;top: 0;}
+    .sudp-z82-a[target^="KAI"]:before{background-image:url(//image.zhangxinxu.com/image/blog/202009/interview2020-m.png);}
+    .sudp-z82-a[target^="ZHU"]:before{background-image:url(//image.zhangxinxu.com/image/blog/201905/zf-m.jpg);}
+}
+@media all and (max-width:320px) {
+    dowp-CY{
+        width: 100%;
+    }
+    .dowp-cydowp-cy{height:268px;}
+}
+@keyframes vb {
+    from,to{height:auto;}
+}
+</style>
+<script>
+if (window.location != window.parent.location) { window.parent.location = window.location; }
+// 一周不掉落
+//if (localStorage.adCloseTimeNew2 && new Date() * 1 - localStorage.adCloseTimeNew2 * 1 < 1000 * 3600 * 24 * 7) {
+    window.isFallDown = false;
+//}
+// 简繁体
+if (localStorage.language === 'traditional') {
+document.body.style.fontVariantEastAsian = 'traditional';
+if (/win/i.test(navigator.platform)) {
+document.body.style.fontFamily = 'PingFang SC';
+}
+}
+var selectorSlide = 'dowp-CY';
+var jsonSlide = [{
+    key: 'SIGN',
+    url: 'https://imgservices-1252317822.image.myqcloud.com/coco/s08122025/ba6909dc.ov9jr0.jpg'
+}];
+/*{
+    key: 'JIKE',
+    url: 'http://gk.link/a/10qLZ'
+}*/
+var selectorBanner = 'sudp-z82';
+var jsonBanner = [/*{
+    key: 'KAIKE',
+    url: 'https://datayi.cn/w/xogjGmNP',
+    source: ['//image.zhangxinxu.com/image/blog/202009/interview2020-8.png', '//image.zhangxinxu.com/image/blog/202009/interview2020-m.png'],
+    position: '1'
+}, {
+    key: 'ZHUFENG',
+    url: 'http://dwz.date/629',
+    source: ['//image.zhangxinxu.com/image/blog/201905/ad-zf.jpg', '//image.zhangxinxu.com/image/blog/201905/zf-m.jpg'],
+    position: '-1'
+}*/];
+var eleWww = document.getElementById('wwWatch');
+var doShake = function () {
+    eleWww.classList.add('shake');
+    setTimeout(function() {
+        eleWww.classList.remove('shake');
+    }, 3000);
+}
+if (eleWww) {
+   setInterval(doShake, 20000);
+   doShake();
+}
+</script>
+                <div id="hm_t_123227" style="margin-top:20px;"></div>
+            </div>
+        </div>
+	</div><div id="wwLazy" class="wwads-cn wwads-horizontal" data-id="189" style="max-width:728px"></div>
+</div>
+
+
+<div id="footbar" role="toolbar">
+<div class="foot_yy_x hidden" id="footYyX">
+<div class="foot_yy_title">
+<span class="l">我的应用</span>
+<a href="javascript:" class="r" id="footYYClose">-</a>
+</div>
+<div class="ml10 mr10 foot_yy_dv">工具与应用</div>
+<div class="mt5">
+<a class="foot_yy_a" href="/sp/svgo/">SVG在线压缩合并工具</a>
+<a class="foot_yy_a" href="/sp/base64.html">图片转base64(拖进来)</a>
+<a class="foot_yy_a" href="/sp/qrcode.html">在线二维码生成</a>
+<a class="foot_yy_a" href="/sp/char.html">任意字符转HTML编码</a>
+<a class="foot_yy_a" href="/sp/gif/">GIF在线生成工具</a>
+<a class="foot_yy_a" href="/sp/apng/">APNG/MP4在线生成工具</a>
+<a class="foot_yy_a" href="/sp/tinyimg/">JPG/PNG在线压缩工具</a>
+</div>
+<div class="ml10 mr10 foot_yy_dv">在线资源</div>
+<div class="mt5">
+<a class="foot_yy_a" href="/jq/api14/">jQuery 1.4 API中文版</a>
+<a class="foot_yy_a" href="/GitHub/demo-Snap.svg/demo/basic/">Snap.svg中文文档</a>
+<a class="foot_yy_a" href="/jq/stylus/">stylus中文版参考文档</a>
+<a class="foot_yy_a" href="https://www.canvasapi.cn/">canvas api中文文档</a>
+</div>
+<div>&nbsp;</div>
+<a href="javascript:" class="foot_yy foot_yy_on nowrap" id="footYYOff"><img src="data:image/gif;base64,R0lGODlhEAAQAMQAACtYjiZmsyZirjpkliBSkDNmqB5RjzRttDVxujJqsC1blDFywitdmylrvChpuiBUlR1PjC1mrCJZniNdpy5hoyNcojN0wyFXmv///ydotyNepylsvSdYky9tukeAyCNboiH5BAAAAAAALAAAAAAQABAAAAV9oLWMZFl6S6OubLO5SOfMM2bTdJztdob5v13m0AnYjkhbIHBICJ4CTHQKFSQi0WRSIyhEJhoNRjMBj8HhAqVSwbTdcPanQqFIMHdJHm/TUxgXF0iCR4EXDAwPGIqMjIsPDwocBFpJBASSBpqbnJwKEKChoqMEAwCnqKmpAyEAOw==" class="vimg"> 我的应用</a>
+</div>
+<a href="javascript:" class="foot_yy nowrap" id="footYYShow"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAGXRFWHRTb2Z0d2FyZQBBZG9iZSBJbWFnZVJlYWR5ccllPAAAAeBJREFUeNqMU7tOW0EQnbVcENOg/AAmNq8PQaKgiALIViTEGxEEHwNIJgkIAomACAoQFEgUfAYGjKmoUjiNC/DdHc7M7r02cuPVvTuzM7tnzszsmuHVm3+GqJuJ8GFgEbT2EfsgDVMK2nOa2XXD+oHUZ8TRhuDPGGLGDoPTDjYIjl4+pslZ5pYQTtGZbksjiXV45dqDY5aDSgF7nLOUZkxKLTAsl0ZVH1q+ovL3URr6BrnVtJEJechnLZmBpYs6TJnyjzHqdAwuX3qA6KWGFCKwMTS4cO6RgXa3/RnrM7rbaZHzZwnTpDBRRCY/e6IM7ncnOmbQP3eqxVYGbBuafX76SMv0sF+Efhwa4av+ztbCgsE+RRYpOIBgIRtzU3+oAlk5KEqIYPutNmLZhx9B5YwAaA1kVA5nKfd1jx4h85ASzOu/IGcSn4xc8AuA6Sv8rEPNiKN6vPQu10+Fbar+XWyzxT1n+1pLSQ0Yacjh7OSW+vomSyodIsR6YuOQsvW/yY5vgAFlnk7XOu5CdnxTCywM0nIdZdH7ZV3ww4VtbXaKmu9ML3OzEexQRLYZ1vtjcc+NfyUm7qLMVkEMGu/YA3LoJy5gFwD4iaNGj+6PH0oSM37k/v1yzEgjAsA2/r8JMADI4AqGvdexGAAAAABJRU5ErkJggg==" class="vimg" /> 我的应用</a>
+<span class="foot_rss l">
+<a class="foot_rss_a" href="/wordpress/feed/"><svg class="icon-svg"><use xlink:href="#icon-rss"></use></svg>文章RSS订阅</a>
+</span>
+<a href="#" id="backToTop" class="foot_top"><svg class="icon-svg"><use xlink:href="#back-top"></use></svg>返回顶部</a>
+<i style="float: right;border-right: 1px solid #ADB2B9; height:32px;"></i>
+<a href="/wordpress/wp-login.php" class="foot_login"><i class="icon-male"></i>登录</a>
+</div><script src="https://imgservices-1252317822.image.myqcloud.com/coco/s03042025/528683d2.12aa0c.js"></script>
+<script src="/wordpress/wp-content/themes/default/script-min.js?v=20241218"></script>
+
+<div id="footer" class="foot_bg footer" role="contentinfo">
+	<p class="foot_p footer-p">
+        Designed &amp; Powerd by <a href="/">zhangxinxu</a>
+        <br/>
+        Copyright© 2009-2026 张鑫旭-鑫空间-鑫生活
+        <br/><a href="https://beian.miit.gov.cn/" target="_blank" rel="nofollow">沪ICP备18015889号</a>
+    </p>
+</div>
+<script>
+var _gaq = _gaq || [];
+_gaq.push(['_setAccount', 'UA-11205167-1']);
+_gaq.push(['_trackPageview']);
+(function() {
+var ga = document.createElement('script'); ga.type = 'text/javascript'; ga.async = true;
+ga.src = ('https:' == document.location.protocol ? 'https://ssl' : 'http://www') + '.google-analytics.com/ga.js';
+var s = document.getElementsByTagName('script')[0]; s.parentNode.insertBefore(ga, s);
+})();
+</script>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-C8TT112676"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-C8TT112676');
+</script>
+<script>
+var _hmt = _hmt || [];
+(function() {
+  var hm = document.createElement("script");
+  hm.src = "https://hm.baidu.com/hm.js?48d8e938d5365a4cb0fc9e65d945018e";
+  var s = document.getElementsByTagName("script")[0];
+  s.parentNode.insertBefore(hm, s);
+})();
+</script>
+</body>
+</html>

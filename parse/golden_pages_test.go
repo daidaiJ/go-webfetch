@@ -4,13 +4,12 @@ import (
 	"context"
 	"os"
 	"path/filepath"
-	"regexp"
 	"sort"
 	"strings"
 	"testing"
-)
 
-var goldenPreTag = regexp.MustCompile(`(?i)<pre\b`)
+	"github.com/PuerkitoBio/goquery"
+)
 
 // goldenPage 记录离线样本的稳定契约：代码块数量、关键代码片段、标题片段与表头提升数。
 // 样本抓取方式与来源见 testdata/pages/README.md。
@@ -53,7 +52,7 @@ func TestGoldenPages(t *testing.T) {
 			name: "colobu-jev-compatibility", file: "colobu-jev-compatibility.html",
 			url:           "https://colobu.com/2026/09/21/jev-compatibility/",
 			pre:           16,
-			titleContains: "鸟窝",
+			titleContains: "jev 兼容",
 			codeMarker:    "Type-Safe",
 		},
 		{
@@ -235,8 +234,15 @@ func TestGoldenPages(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if got := len(goldenPreTag.FindAll(data, -1)); got != tc.pre {
-				t.Fatalf("fixture contains %d <pre> tags, want %d (update fixture or expectation)", got, tc.pre)
+			if !strings.Contains(strings.ToLower(string(data[:min(len(data), 8192)])), "<html") {
+				t.Fatal("fixture is not a full HTML page dump")
+			}
+			doc, err := goquery.NewDocumentFromReader(strings.NewReader(string(data)))
+			if err != nil {
+				t.Fatalf("parse fixture: %v", err)
+			}
+			if got := doc.Find("pre").Length(); got != tc.pre {
+				t.Fatalf("fixture contains %d <pre> elements, want %d (update fixture or expectation)", got, tc.pre)
 			}
 			result, diag, err := ProcessHTMLWithDiag(context.Background(), string(data), tc.url)
 			if err != nil {

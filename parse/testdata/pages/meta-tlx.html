@@ -1,11 +1,258 @@
-<!DOCTYPE html><html><head><meta charset="utf-8">
-<title>How We Built TLX: A Hardware-Native GPU Compiler for Production ML at Scale - Engineering at Meta</title>
-<meta property="og:title" name="" content="How We Built TLX: A Hardware-Native GPU Compiler for Production ML at Scale">
-<meta property="og:site_name" name="" content="Engineering at Meta">
-<meta property="article:published_time" name="" content="2026-11-10T16:59:31+00:00">
-</head><body>
-<!-- source: https://engineering.fb.com/2026/11/10/open-source/tlx-a-hardware-native-gpu-compiler-for-production-ml/ | captured: 2026-11-27 | selector: article -->
-<html><head></head><body><article class="post-24984 post type-post status-publish format-standard has-post-thumbnail hentry category-developer-tools category-ml-applications category-open-source category-production-engineering fb_content_type-article" id="post-24984">
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+	<meta charset="UTF-8">
+	<meta http-equiv="X-UA-Compatible" content="IE=edge">
+	<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+	<meta name="mobile-web-app-capable" content="yes">
+	<meta name="apple-mobile-web-app-capable" content="yes">
+	<meta name="apple-mobile-web-app-title" content="Engineering at Meta - Engineering at Meta Blog">
+	<meta property="fb:app_id" content="1425766027653270" />
+	<link rel="profile" href="http://gmpg.org/xfn/11">
+	<link rel="pingback" href="https://engineering.fb.com/xmlrpc.php">
+	<meta name='robots' content='index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1' />
+
+	<!-- This site is optimized with the Yoast SEO Premium plugin v19.3 (Yoast SEO v27.3) - https://yoast.com/product/yoast-seo-premium-wordpress/ -->
+	<title>How We Built TLX: A Hardware-Native GPU Compiler for Production ML at Scale - Engineering at Meta</title>
+	<link rel="canonical" href="https://engineering.fb.com/2026/11/10/open-source/tlx-a-hardware-native-gpu-compiler-for-production-ml/" />
+	<meta name="twitter:label1" content="Written by" />
+	<meta name="twitter:data1" content="Hongtao Yu, Peng Chen, Daohang Shi, Nick Riasanovsky, Lei Wang, Partha Kanuparthy" />
+	<meta name="twitter:label2" content="Est. reading time" />
+	<meta name="twitter:data2" content="19 minutes" />
+	<script type="application/ld+json" class="yoast-schema-graph">{"@context":"https:\/\/schema.org","@graph":[{"@type":"Article","@id":"https:\/\/engineering.fb.com\/2026\/11\/10\/open-source\/tlx-a-hardware-native-gpu-compiler-for-production-ml\/#article","isPartOf":{"@id":"https:\/\/engineering.fb.com\/2026\/11\/10\/open-source\/tlx-a-hardware-native-gpu-compiler-for-production-ml\/"},"author":[{"@id":"https:\/\/engineering.fb.com\/#\/schema\/person\/image\/630a63e5d3fc28261fad8f26646096d0"},{"@id":"https:\/\/engineering.fb.com\/#\/schema\/person\/image\/e4c3ee9f9981f5ae9ebf353928823ba1"},{"@id":"https:\/\/engineering.fb.com\/#\/schema\/person\/image\/8abece3ed8b6c0967f262e102a5d284f"},{"@id":"https:\/\/engineering.fb.com\/#\/schema\/person\/image\/1f0811ff2a1a71795175d045e00760e0"},{"@id":"https:\/\/engineering.fb.com\/#\/schema\/person\/image\/5aa8d8fda2a5ea658a80517f20af41cd"},{"@id":"https:\/\/engineering.fb.com\/#\/schema\/person\/image\/178acfb5538cc5539e6dafff07d8d153"}],"headline":"How We Built TLX: A Hardware-Native GPU Compiler for Production ML at Scale","datePublished":"2026-11-10T16:59:31+00:00","dateModified":"2026-11-19T21:26:45+00:00","mainEntityOfPage":{"@id":"https:\/\/engineering.fb.com\/2026\/11\/10\/open-source\/tlx-a-hardware-native-gpu-compiler-for-production-ml\/"},"wordCount":3568,"publisher":{"@id":"https:\/\/engineering.fb.com\/#organization"},"image":{"@id":"https:\/\/engineering.fb.com\/2026\/11\/10\/open-source\/tlx-a-hardware-native-gpu-compiler-for-production-ml\/#primaryimage"},"thumbnailUrl":"https:\/\/engineering.fb.com\/wp-content\/uploads\/2026\/11\/Meta-TLX-hero.png","articleSection":["DevInfra","ML Applications","Open Source","Production Engineering"],"inLanguage":"en-US"},{"@type":"WebPage","@id":"https:\/\/engineering.fb.com\/2026\/11\/10\/open-source\/tlx-a-hardware-native-gpu-compiler-for-production-ml\/","url":"https:\/\/engineering.fb.com\/2026\/11\/10\/open-source\/tlx-a-hardware-native-gpu-compiler-for-production-ml\/","name":"How We Built TLX: A Hardware-Native GPU Compiler for Production ML at Scale - Engineering at Meta","isPartOf":{"@id":"https:\/\/engineering.fb.com\/#website"},"primaryImageOfPage":{"@id":"https:\/\/engineering.fb.com\/2026\/11\/10\/open-source\/tlx-a-hardware-native-gpu-compiler-for-production-ml\/#primaryimage"},"image":{"@id":"https:\/\/engineering.fb.com\/2026\/11\/10\/open-source\/tlx-a-hardware-native-gpu-compiler-for-production-ml\/#primaryimage"},"thumbnailUrl":"https:\/\/engineering.fb.com\/wp-content\/uploads\/2026\/11\/Meta-TLX-hero.png","datePublished":"2026-11-10T16:59:31+00:00","dateModified":"2026-11-19T21:26:45+00:00","breadcrumb":{"@id":"https:\/\/engineering.fb.com\/2026\/11\/10\/open-source\/tlx-a-hardware-native-gpu-compiler-for-production-ml\/#breadcrumb"},"inLanguage":"en-US","potentialAction":[{"@type":"ReadAction","target":["https:\/\/engineering.fb.com\/2026\/11\/10\/open-source\/tlx-a-hardware-native-gpu-compiler-for-production-ml\/"]}]},{"@type":"ImageObject","inLanguage":"en-US","@id":"https:\/\/engineering.fb.com\/2026\/11\/10\/open-source\/tlx-a-hardware-native-gpu-compiler-for-production-ml\/#primaryimage","url":"https:\/\/engineering.fb.com\/wp-content\/uploads\/2026\/11\/Meta-TLX-hero.png","contentUrl":"https:\/\/engineering.fb.com\/wp-content\/uploads\/2026\/11\/Meta-TLX-hero.png","width":1376,"height":768},{"@type":"BreadcrumbList","@id":"https:\/\/engineering.fb.com\/2026\/11\/10\/open-source\/tlx-a-hardware-native-gpu-compiler-for-production-ml\/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https:\/\/engineering.fb.com\/"},{"@type":"ListItem","position":2,"name":"How We Built TLX: A Hardware-Native GPU Compiler for Production ML at Scale"}]},{"@type":"WebSite","@id":"https:\/\/engineering.fb.com\/#website","url":"https:\/\/engineering.fb.com\/","name":"Engineering at Meta","description":"Engineering at Meta Blog","publisher":{"@id":"https:\/\/engineering.fb.com\/#organization"},"potentialAction":[{"@type":"SearchAction","target":{"@type":"EntryPoint","urlTemplate":"https:\/\/engineering.fb.com\/?s={search_term_string}"},"query-input":{"@type":"PropertyValueSpecification","valueRequired":true,"valueName":"search_term_string"}}],"inLanguage":"en-US"},{"@type":"Organization","@id":"https:\/\/engineering.fb.com\/#organization","name":"Meta","url":"https:\/\/engineering.fb.com\/","logo":{"@type":"ImageObject","inLanguage":"en-US","@id":"https:\/\/engineering.fb.com\/#\/schema\/logo\/image\/","url":"https:\/\/engineering.fb.com\/wp-content\/uploads\/2023\/08\/Meta_lockup_positive-primary_RGB.jpg","contentUrl":"https:\/\/engineering.fb.com\/wp-content\/uploads\/2023\/08\/Meta_lockup_positive-primary_RGB.jpg","width":29011,"height":12501,"caption":"Meta"},"image":{"@id":"https:\/\/engineering.fb.com\/#\/schema\/logo\/image\/"},"sameAs":["https:\/\/www.facebook.com\/Engineering\/","https:\/\/x.com\/fb_engineering"]},[],{"@type":"Person","@id":"https:\/\/engineering.fb.com\/#\/schema\/person\/image\/630a63e5d3fc28261fad8f26646096d0","name":"Hongtao Yu","image":{"@type":"ImageObject","inLanguage":"en-US","@id":"https:\/\/secure.gravatar.com\/avatar\/?s=96&d=mm&r=g23494c9101089ad44ae88ce9d2f56aac","url":"https:\/\/secure.gravatar.com\/avatar\/?s=96&d=mm&r=g","contentUrl":"https:\/\/secure.gravatar.com\/avatar\/?s=96&d=mm&r=g","caption":"Hongtao Yu"},"url":"https:\/\/engineering.fb.com\/author\/hongtao-yu\/"},{"@type":"Person","@id":"https:\/\/engineering.fb.com\/#\/schema\/person\/image\/e4c3ee9f9981f5ae9ebf353928823ba1","name":"Peng Chen","image":{"@type":"ImageObject","inLanguage":"en-US","@id":"https:\/\/secure.gravatar.com\/avatar\/?s=96&d=mm&r=g23494c9101089ad44ae88ce9d2f56aac","url":"https:\/\/secure.gravatar.com\/avatar\/?s=96&d=mm&r=g","contentUrl":"https:\/\/secure.gravatar.com\/avatar\/?s=96&d=mm&r=g","caption":"Peng Chen"},"url":"https:\/\/engineering.fb.com\/author\/peng-chen\/"},{"@type":"Person","@id":"https:\/\/engineering.fb.com\/#\/schema\/person\/image\/8abece3ed8b6c0967f262e102a5d284f","name":"Daohang Shi","image":{"@type":"ImageObject","inLanguage":"en-US","@id":"https:\/\/secure.gravatar.com\/avatar\/?s=96&d=mm&r=g23494c9101089ad44ae88ce9d2f56aac","url":"https:\/\/secure.gravatar.com\/avatar\/?s=96&d=mm&r=g","contentUrl":"https:\/\/secure.gravatar.com\/avatar\/?s=96&d=mm&r=g","caption":"Daohang Shi"},"url":"https:\/\/engineering.fb.com\/author\/daohang-shi\/"},{"@type":"Person","@id":"https:\/\/engineering.fb.com\/#\/schema\/person\/image\/1f0811ff2a1a71795175d045e00760e0","name":"Nick Riasanovsky","image":{"@type":"ImageObject","inLanguage":"en-US","@id":"https:\/\/secure.gravatar.com\/avatar\/?s=96&d=mm&r=g23494c9101089ad44ae88ce9d2f56aac","url":"https:\/\/secure.gravatar.com\/avatar\/?s=96&d=mm&r=g","contentUrl":"https:\/\/secure.gravatar.com\/avatar\/?s=96&d=mm&r=g","caption":"Nick Riasanovsky"},"url":"https:\/\/engineering.fb.com\/author\/nick-riasanovsky\/"},{"@type":"Person","@id":"https:\/\/engineering.fb.com\/#\/schema\/person\/image\/5aa8d8fda2a5ea658a80517f20af41cd","name":"Lei Wang","image":{"@type":"ImageObject","inLanguage":"en-US","@id":"https:\/\/secure.gravatar.com\/avatar\/?s=96&d=mm&r=g23494c9101089ad44ae88ce9d2f56aac","url":"https:\/\/secure.gravatar.com\/avatar\/?s=96&d=mm&r=g","contentUrl":"https:\/\/secure.gravatar.com\/avatar\/?s=96&d=mm&r=g","caption":"Lei Wang"},"url":"https:\/\/engineering.fb.com\/author\/lei-wang\/"},{"@type":"Person","@id":"https:\/\/engineering.fb.com\/#\/schema\/person\/image\/178acfb5538cc5539e6dafff07d8d153","name":"Partha Kanuparthy","image":{"@type":"ImageObject","inLanguage":"en-US","@id":"https:\/\/secure.gravatar.com\/avatar\/?s=96&d=mm&r=g23494c9101089ad44ae88ce9d2f56aac","url":"https:\/\/secure.gravatar.com\/avatar\/?s=96&d=mm&r=g","contentUrl":"https:\/\/secure.gravatar.com\/avatar\/?s=96&d=mm&r=g","caption":"Partha Kanuparthy"},"url":"https:\/\/engineering.fb.com\/author\/partha-kanuparthy\/"}]}</script>
+	<!-- / Yoast SEO Premium plugin. -->
+
+
+<link rel='dns-prefetch' href='//secure.gravatar.com' />
+<link rel='dns-prefetch' href='//v0.wordpress.com' />
+<link rel="alternate" type="application/rss+xml" title="Engineering at Meta &raquo; Feed" href="https://engineering.fb.com/feed/" />
+<link rel="alternate" type="application/rss+xml" title="Engineering at Meta &raquo; Comments Feed" href="https://engineering.fb.com/comments/feed/" />
+<link rel="alternate" title="oEmbed (JSON)" type="application/json+oembed" href="https://engineering.fb.com/wp-json/oembed/1.0/embed?url=https%3A%2F%2Fengineering.fb.com%2F2026%2F11%2F10%2Fopen-source%2Ftlx-a-hardware-native-gpu-compiler-for-production-ml%2F" />
+<link rel="alternate" title="oEmbed (XML)" type="text/xml+oembed" href="https://engineering.fb.com/wp-json/oembed/1.0/embed?url=https%3A%2F%2Fengineering.fb.com%2F2026%2F11%2F10%2Fopen-source%2Ftlx-a-hardware-native-gpu-compiler-for-production-ml%2F&#038;format=xml" />
+<style id="wp-img-auto-sizes-contain-inline-css">
+img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
+/*# sourceURL=wp-img-auto-sizes-contain-inline-css */
+</style>
+<style id="wp-emoji-styles-inline-css">
+
+	img.wp-smiley, img.emoji {
+		display: inline !important;
+		border: none !important;
+		box-shadow: none !important;
+		height: 1em !important;
+		width: 1em !important;
+		margin: 0 0.07em !important;
+		vertical-align: -0.1em !important;
+		background: none !important;
+		padding: 0 !important;
+	}
+/*# sourceURL=wp-emoji-styles-inline-css */
+</style>
+<style id="wp-block-library-inline-css">
+:root{--wp-block-synced-color:#7a00df;--wp-block-synced-color--rgb:122,0,223;--wp-bound-block-color:var(--wp-block-synced-color);--wp-editor-canvas-background:#ddd;--wp-admin-theme-color:#007cba;--wp-admin-theme-color--rgb:0,124,186;--wp-admin-theme-color-darker-10:#006ba1;--wp-admin-theme-color-darker-10--rgb:0,107,160.5;--wp-admin-theme-color-darker-20:#005a87;--wp-admin-theme-color-darker-20--rgb:0,90,135;--wp-admin-border-width-focus:2px}@media (min-resolution:192dpi){:root{--wp-admin-border-width-focus:1.5px}}.wp-element-button{cursor:pointer}:root .has-very-light-gray-background-color{background-color:#eee}:root .has-very-dark-gray-background-color{background-color:#313131}:root .has-very-light-gray-color{color:#eee}:root .has-very-dark-gray-color{color:#313131}:root .has-vivid-green-cyan-to-vivid-cyan-blue-gradient-background{background:linear-gradient(135deg,#00d084,#0693e3)}:root .has-purple-crush-gradient-background{background:linear-gradient(135deg,#34e2e4,#4721fb 50%,#ab1dfe)}:root .has-hazy-dawn-gradient-background{background:linear-gradient(135deg,#faaca8,#dad0ec)}:root .has-subdued-olive-gradient-background{background:linear-gradient(135deg,#fafae1,#67a671)}:root .has-atomic-cream-gradient-background{background:linear-gradient(135deg,#fdd79a,#004a59)}:root .has-nightshade-gradient-background{background:linear-gradient(135deg,#330968,#31cdcf)}:root .has-midnight-gradient-background{background:linear-gradient(135deg,#020381,#2874fc)}:root{--wp--preset--font-size--normal:16px;--wp--preset--font-size--huge:42px}.has-regular-font-size{font-size:1em}.has-larger-font-size{font-size:2.625em}.has-normal-font-size{font-size:var(--wp--preset--font-size--normal)}.has-huge-font-size{font-size:var(--wp--preset--font-size--huge)}:root .has-text-align-center{text-align:center}:root .has-text-align-left{text-align:left}:root .has-text-align-right{text-align:right}.has-fit-text{white-space:nowrap!important}#end-resizable-editor-section{display:none}.aligncenter{clear:both}.items-justified-left{justify-content:flex-start}.items-justified-center{justify-content:center}.items-justified-right{justify-content:flex-end}.items-justified-space-between{justify-content:space-between}.screen-reader-text{word-wrap:normal!important;border:0;clip-path:inset(50%);height:1px;margin:-1px;overflow:hidden;padding:0;position:absolute;width:1px;word-break:normal!important}.screen-reader-text:focus{background-color:#ddd;clip-path:none;color:#444;display:block;font-size:1em;height:auto;left:5px;line-height:normal;padding:15px 23px 14px;text-decoration:none;top:5px;width:auto;z-index:100000}html :where(.has-border-color){border-style:solid}html :where([style^=border-color],[style*=";border-color"],[style*="; border-color"]){border-style:solid}html :where([style^=border-top-color],[style*=";border-top-color"],[style*="; border-top-color"]){border-top-style:solid}html :where([style^=border-right-color],[style*=";border-right-color"],[style*="; border-right-color"]){border-right-style:solid}html :where([style^=border-bottom-color],[style*=";border-bottom-color"],[style*="; border-bottom-color"]){border-bottom-style:solid}html :where([style^=border-left-color],[style*=";border-left-color"],[style*="; border-left-color"]){border-left-style:solid}html :where([style^=border-width],[style*=";border-width"],[style*="; border-width"]){border-style:solid}html :where([style^=border-top-width],[style*=";border-top-width"],[style*="; border-top-width"]){border-top-style:solid}html :where([style^=border-right-width],[style*=";border-right-width"],[style*="; border-right-width"]){border-right-style:solid}html :where([style^=border-bottom-width],[style*=";border-bottom-width"],[style*="; border-bottom-width"]){border-bottom-style:solid}html :where([style^=border-left-width],[style*=";border-left-width"],[style*="; border-left-width"]){border-left-style:solid}html :where(img[class*=wp-image-]){height:auto;max-width:100%}:where(figure){margin:0 0 1em}html :where(.is-position-sticky){--wp-admin--admin-bar--position-offset:var(--wp-admin--admin-bar--height,0px)}@media screen and (max-width:600px){html :where(.is-position-sticky){--wp-admin--admin-bar--position-offset:0px}}
+
+/*# sourceURL=/wp-includes/css/dist/block-library/common.min.css */
+</style>
+<style id="classic-theme-styles-inline-css">
+/*! This file is auto-generated */
+.wp-block-button__link{color:#fff;background-color:#32373c;border-radius:9999px;box-shadow:none;text-decoration:none;padding:calc(.667em + 2px) calc(1.333em + 2px);font-size:1.125em}.wp-block-file__button{background:#32373c;color:#fff;text-decoration:none}
+/*# sourceURL=/wp-includes/css/classic-themes.min.css */
+</style>
+
+<style id="global-styles-inline-css">
+:root{--wp--preset--aspect-ratio--square: 1;--wp--preset--aspect-ratio--4-3: 4/3;--wp--preset--aspect-ratio--3-4: 3/4;--wp--preset--aspect-ratio--3-2: 3/2;--wp--preset--aspect-ratio--2-3: 2/3;--wp--preset--aspect-ratio--16-9: 16/9;--wp--preset--aspect-ratio--9-16: 9/16;--wp--preset--color--black: #000000;--wp--preset--color--cyan-bluish-gray: #abb8c3;--wp--preset--color--white: #ffffff;--wp--preset--color--pale-pink: #f78da7;--wp--preset--color--vivid-red: #cf2e2e;--wp--preset--color--luminous-vivid-orange: #ff6900;--wp--preset--color--luminous-vivid-amber: #fcb900;--wp--preset--color--light-green-cyan: #7bdcb5;--wp--preset--color--vivid-green-cyan: #00d084;--wp--preset--color--pale-cyan-blue: #8ed1fc;--wp--preset--color--vivid-cyan-blue: #0693e3;--wp--preset--color--vivid-purple: #9b51e0;--wp--preset--gradient--vivid-cyan-blue-to-vivid-purple: linear-gradient(135deg,rgb(6,147,227) 0%,rgb(155,81,224) 100%);--wp--preset--gradient--light-green-cyan-to-vivid-green-cyan: linear-gradient(135deg,rgb(122,220,180) 0%,rgb(0,208,130) 100%);--wp--preset--gradient--luminous-vivid-amber-to-luminous-vivid-orange: linear-gradient(135deg,rgb(252,185,0) 0%,rgb(255,105,0) 100%);--wp--preset--gradient--luminous-vivid-orange-to-vivid-red: linear-gradient(135deg,rgb(255,105,0) 0%,rgb(207,46,46) 100%);--wp--preset--gradient--very-light-gray-to-cyan-bluish-gray: linear-gradient(135deg,rgb(238,238,238) 0%,rgb(169,184,195) 100%);--wp--preset--gradient--cool-to-warm-spectrum: linear-gradient(135deg,rgb(74,234,220) 0%,rgb(151,120,209) 20%,rgb(207,42,186) 40%,rgb(238,44,130) 60%,rgb(251,105,98) 80%,rgb(254,248,76) 100%);--wp--preset--gradient--blush-light-purple: linear-gradient(135deg,rgb(255,206,236) 0%,rgb(152,150,240) 100%);--wp--preset--gradient--blush-bordeaux: linear-gradient(135deg,rgb(254,205,165) 0%,rgb(254,45,45) 50%,rgb(107,0,62) 100%);--wp--preset--gradient--luminous-dusk: linear-gradient(135deg,rgb(255,203,112) 0%,rgb(199,81,192) 50%,rgb(65,88,208) 100%);--wp--preset--gradient--pale-ocean: linear-gradient(135deg,rgb(255,245,203) 0%,rgb(182,227,212) 50%,rgb(51,167,181) 100%);--wp--preset--gradient--electric-grass: linear-gradient(135deg,rgb(202,248,128) 0%,rgb(113,206,126) 100%);--wp--preset--gradient--midnight: linear-gradient(135deg,rgb(2,3,129) 0%,rgb(40,116,252) 100%);--wp--preset--font-size--small: 13px;--wp--preset--font-size--medium: 20px;--wp--preset--font-size--large: 36px;--wp--preset--font-size--x-large: 42px;--wp--preset--spacing--20: 0.44rem;--wp--preset--spacing--30: 0.67rem;--wp--preset--spacing--40: 1rem;--wp--preset--spacing--50: 1.5rem;--wp--preset--spacing--60: 2.25rem;--wp--preset--spacing--70: 3.38rem;--wp--preset--spacing--80: 5.06rem;--wp--preset--shadow--natural: 6px 6px 9px rgba(0, 0, 0, 0.2);--wp--preset--shadow--deep: 12px 12px 50px rgba(0, 0, 0, 0.4);--wp--preset--shadow--sharp: 6px 6px 0px rgba(0, 0, 0, 0.2);--wp--preset--shadow--outlined: 6px 6px 0px -3px rgb(255, 255, 255), 6px 6px rgb(0, 0, 0);--wp--preset--shadow--crisp: 6px 6px 0px rgb(0, 0, 0);}.wp-block-button{--wp--preset--dimension--25: 25%;--wp--preset--dimension--50: 50%;--wp--preset--dimension--75: 75%;--wp--preset--dimension--100: 100%;}:where(body) { margin: 0; }:where(.is-layout-flex){gap: 0.5em;}:where(.is-layout-grid){gap: 0.5em;}body .is-layout-flex{display: flex;}.is-layout-flex{flex-wrap: wrap;align-items: center;}.is-layout-flex > :is(*, div){margin: 0;}body .is-layout-grid{display: grid;}.is-layout-grid > :is(*, div){margin: 0;}body{padding-top: 0px;padding-right: 0px;padding-bottom: 0px;padding-left: 0px;}:root :where(.wp-element-button, .wp-block-button__link){background-color: #32373c;border-width: 0;color: #fff;font-family: inherit;font-size: inherit;font-style: inherit;font-weight: inherit;letter-spacing: inherit;line-height: inherit;padding-top: calc(0.667em + 2px);padding-right: calc(1.333em + 2px);padding-bottom: calc(0.667em + 2px);padding-left: calc(1.333em + 2px);text-decoration: none;text-transform: inherit;}.has-black-color{color: var(--wp--preset--color--black) !important;}.has-cyan-bluish-gray-color{color: var(--wp--preset--color--cyan-bluish-gray) !important;}.has-white-color{color: var(--wp--preset--color--white) !important;}.has-pale-pink-color{color: var(--wp--preset--color--pale-pink) !important;}.has-vivid-red-color{color: var(--wp--preset--color--vivid-red) !important;}.has-luminous-vivid-orange-color{color: var(--wp--preset--color--luminous-vivid-orange) !important;}.has-luminous-vivid-amber-color{color: var(--wp--preset--color--luminous-vivid-amber) !important;}.has-light-green-cyan-color{color: var(--wp--preset--color--light-green-cyan) !important;}.has-vivid-green-cyan-color{color: var(--wp--preset--color--vivid-green-cyan) !important;}.has-pale-cyan-blue-color{color: var(--wp--preset--color--pale-cyan-blue) !important;}.has-vivid-cyan-blue-color{color: var(--wp--preset--color--vivid-cyan-blue) !important;}.has-vivid-purple-color{color: var(--wp--preset--color--vivid-purple) !important;}.has-black-background-color{background-color: var(--wp--preset--color--black) !important;}.has-cyan-bluish-gray-background-color{background-color: var(--wp--preset--color--cyan-bluish-gray) !important;}.has-white-background-color{background-color: var(--wp--preset--color--white) !important;}.has-pale-pink-background-color{background-color: var(--wp--preset--color--pale-pink) !important;}.has-vivid-red-background-color{background-color: var(--wp--preset--color--vivid-red) !important;}.has-luminous-vivid-orange-background-color{background-color: var(--wp--preset--color--luminous-vivid-orange) !important;}.has-luminous-vivid-amber-background-color{background-color: var(--wp--preset--color--luminous-vivid-amber) !important;}.has-light-green-cyan-background-color{background-color: var(--wp--preset--color--light-green-cyan) !important;}.has-vivid-green-cyan-background-color{background-color: var(--wp--preset--color--vivid-green-cyan) !important;}.has-pale-cyan-blue-background-color{background-color: var(--wp--preset--color--pale-cyan-blue) !important;}.has-vivid-cyan-blue-background-color{background-color: var(--wp--preset--color--vivid-cyan-blue) !important;}.has-vivid-purple-background-color{background-color: var(--wp--preset--color--vivid-purple) !important;}.has-black-border-color{border-color: var(--wp--preset--color--black) !important;}.has-cyan-bluish-gray-border-color{border-color: var(--wp--preset--color--cyan-bluish-gray) !important;}.has-white-border-color{border-color: var(--wp--preset--color--white) !important;}.has-pale-pink-border-color{border-color: var(--wp--preset--color--pale-pink) !important;}.has-vivid-red-border-color{border-color: var(--wp--preset--color--vivid-red) !important;}.has-luminous-vivid-orange-border-color{border-color: var(--wp--preset--color--luminous-vivid-orange) !important;}.has-luminous-vivid-amber-border-color{border-color: var(--wp--preset--color--luminous-vivid-amber) !important;}.has-light-green-cyan-border-color{border-color: var(--wp--preset--color--light-green-cyan) !important;}.has-vivid-green-cyan-border-color{border-color: var(--wp--preset--color--vivid-green-cyan) !important;}.has-pale-cyan-blue-border-color{border-color: var(--wp--preset--color--pale-cyan-blue) !important;}.has-vivid-cyan-blue-border-color{border-color: var(--wp--preset--color--vivid-cyan-blue) !important;}.has-vivid-purple-border-color{border-color: var(--wp--preset--color--vivid-purple) !important;}.has-vivid-cyan-blue-to-vivid-purple-gradient-background{background: var(--wp--preset--gradient--vivid-cyan-blue-to-vivid-purple) !important;}.has-light-green-cyan-to-vivid-green-cyan-gradient-background{background: var(--wp--preset--gradient--light-green-cyan-to-vivid-green-cyan) !important;}.has-luminous-vivid-amber-to-luminous-vivid-orange-gradient-background{background: var(--wp--preset--gradient--luminous-vivid-amber-to-luminous-vivid-orange) !important;}.has-luminous-vivid-orange-to-vivid-red-gradient-background{background: var(--wp--preset--gradient--luminous-vivid-orange-to-vivid-red) !important;}.has-very-light-gray-to-cyan-bluish-gray-gradient-background{background: var(--wp--preset--gradient--very-light-gray-to-cyan-bluish-gray) !important;}.has-cool-to-warm-spectrum-gradient-background{background: var(--wp--preset--gradient--cool-to-warm-spectrum) !important;}.has-blush-light-purple-gradient-background{background: var(--wp--preset--gradient--blush-light-purple) !important;}.has-blush-bordeaux-gradient-background{background: var(--wp--preset--gradient--blush-bordeaux) !important;}.has-luminous-dusk-gradient-background{background: var(--wp--preset--gradient--luminous-dusk) !important;}.has-pale-ocean-gradient-background{background: var(--wp--preset--gradient--pale-ocean) !important;}.has-electric-grass-gradient-background{background: var(--wp--preset--gradient--electric-grass) !important;}.has-midnight-gradient-background{background: var(--wp--preset--gradient--midnight) !important;}.has-small-font-size{font-size: var(--wp--preset--font-size--small) !important;}.has-medium-font-size{font-size: var(--wp--preset--font-size--medium) !important;}.has-large-font-size{font-size: var(--wp--preset--font-size--large) !important;}.has-x-large-font-size{font-size: var(--wp--preset--font-size--x-large) !important;}
+/*# sourceURL=global-styles-inline-css */
+</style>
+
+<link rel='stylesheet' id='all-css-12' href='https://engineering.fb.com/_static/??-eJyNjtEKwjAMRX/ILgzF6YP4KdI22RbXNsO0iH9vLQiKLz4luck5BO6r8ZIypQx5pkgKXpDM6GocAVkzeK3hzAFNu+gip65mG/hg11AmTgqRsjXKmepGFm66Vn+IWMwbulJerV9Mv+92EAVLqJzO9kZoER+t5TT9rbhw8uBK/RhUPNtggkyiX8NLdo6n8WCPSFvbD4N7AixkYi0=' type='text/css' media='all' />
+<script type="text/javascript" src="https://engineering.fb.com/_static/??-eJzTLy/QzcxLzilNSS3WzwKiwtLUokoopZebmaeXVayjj0+Rbm5melFiSSpUsX2ubVqaialRqpGxQZKRWRYA+t0jQw==" ></script><script type="text/javascript" src="https://engineering.fb.com/wp-content/themes/understrap/js/popper.min.js?m=e5c81a7804b0g" ></script><script id="meta-site-cookies-js-before">
+window.MetaCookieAnalytics = {"measurementId":"G-0MPJMCK15K","previewBanner":false};
+//# sourceURL=meta-site-cookies-js-before
+</script>
+<script id="meta-site-cookies-js" src="https://engineering.fb.com/wp-content/plugins/meta-site-cookies/cookies.js?ver=1.8.4"></script>
+<link rel="https://api.w.org/" href="https://engineering.fb.com/wp-json/" /><link rel="alternate" title="JSON" type="application/json" href="https://engineering.fb.com/wp-json/wp/v2/posts/24984" /><link rel="EditURI" type="application/rsd+xml" title="RSD" href="https://engineering.fb.com/xmlrpc.php?rsd" />
+<meta name="generator" content="WordPress 7.1.5" />
+<link rel='shortlink' href='https://wp.me/pa0Lhq-6uY' />
+<link rel="preload" href="https://engineering.fb.com/wp-content/themes/code-fb-com/fonts/FacebookReader-Medium.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="https://engineering.fb.com/wp-content/themes/code-fb-com/fonts/FacebookReader-Regular.woff2" as="font" type="font/woff2" crossorigin="anonymous"><link rel="preload" href="https://engineering.fb.com/wp-content/themes/code-fb-com/fonts/Optimistic_Display_W_Md.woff2" as="font" type="font/woff2" crossorigin="anonymous">
+<!-- Jetpack Open Graph Tags -->
+<meta property="og:type" content="article" />
+<meta property="og:title" content="How We Built TLX: A Hardware-Native GPU Compiler for Production ML at Scale" />
+<meta property="og:url" content="https://engineering.fb.com/2026/11/10/open-source/tlx-a-hardware-native-gpu-compiler-for-production-ml/" />
+<meta property="og:description" content="Triton Low-Level Extensions (TLX), is an extension to Triton that helps engineers optimize GPU performance while preserving Triton&#8217;s productive programming model.  TLX introduces explicit war…" />
+<meta property="article:published_time" content="2026-11-10T16:59:31+00:00" />
+<meta property="article:modified_time" content="2026-11-19T21:26:45+00:00" />
+<meta property="og:site_name" content="Engineering at Meta" />
+<meta property="og:image" content="https://engineering.fb.com/wp-content/uploads/2026/11/Meta-TLX-hero.png" />
+<meta property="og:image:width" content="1376" />
+<meta property="og:image:height" content="768" />
+<meta property="og:image:alt" content="" />
+<meta property="og:locale" content="en_US" />
+<meta name="twitter:text:title" content="How We Built TLX: A Hardware-Native GPU Compiler for Production ML at Scale" />
+<meta name="twitter:image" content="https://engineering.fb.com/wp-content/uploads/2026/11/Meta-TLX-hero.png?w=640" />
+<meta name="twitter:card" content="summary_large_image" />
+
+<!-- End Jetpack Open Graph Tags -->
+<style id="wp-custom-css">
+.table-of-contents {
+  position: sticky;
+  top: 20px;
+  background: #fff;
+  padding: 1em;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  max-width: 250px;
+}
+</style>
+
+	<link rel="shortcut icon" href="https://engineering.fb.com/wp-content/themes/code-fb-com/favicon.ico" />
+</head>
+
+<body class="wp-singular post-template-default single single-post postid-24984 single-format-standard wp-theme-understrap wp-child-theme-code-fb-com group-blog">
+
+<div class="hfeed site" id="page">
+
+<!-- ******************* The Navbar Area ******************* -->
+<div class="wrapper-fluid wrapper-navbar" id="wrapper-navbar">
+	<a class="skip-link screen-reader-text sr-only" href="#content">
+	Skip to content	</a>
+
+	<nav class="navbar navbar-expand-std">
+
+			<div class="nav-container">
+	
+
+				<!-- Your site title as branding in the menu -->
+
+	<div class="nav-top-row">
+	
+		<h1 class="navbar-brand mb-0">
+			<a rel="home" href="https://engineering.fb.com/" title="Engineering at Meta">
+				<img class="navbar-brand-logo" src="https://engineering.fb.com/wp-content/themes/code-fb-com/img/logo-meta.svg" class="navbar-brand-logo" alt="Engineering at Meta" width="215" height="40" loading="lazy">
+			</a>
+		</h1>
+
+	<!-- end custom logo -->
+				<label for="search" class="screen-reader-text">Search this site</label>
+				<input type="text" id="search" name="search" class="form-control-lg navbar-search" autocomplete="off">
+
+				<button class="navbar-toggler navbar-searchbar-toggler"
+						type="button"
+						data-toggle="collapse"
+						data-target="#searchbarDropdown"
+						aria-controls="searchbarDropdown"
+						aria-expanded="false"
+						aria-label="Toggle navigation">
+					<img src="https://engineering.fb.com/wp-content/themes/code-fb-com/img/icon-search.svg"  class="navbar-mobile-search-icon" loading="lazy" width="24" height="25" />
+				</button>
+
+				<!-- desktop language menu (mobile language menu is implemented via jQuery)-->
+				<div class="notranslate nice-select navbar-language form-control">
+				</div>
+
+				<button class="navbar-toggler collapsed navbar-menu-toggler" type="button" data-toggle="collapse" data-target="#navbarNavDropdown" aria-controls="navbarNavDropdown" aria-expanded="false" aria-label="Toggle navigation">
+					<span class="icon-bar"></span>
+					<span class="icon-bar"></span>
+					<span class="icon-bar"></span>
+				</button>
+
+			</div>
+
+			<div class="navbar-border"></div>
+
+			<!-- The WordPress Menu goes here -->
+	<div id="navbarNavDropdown" class="collapse navbar-collapse"><ul id="main-menu" class="navbar-nav"><li id="menu-item-60" class="menu-item menu-item-type-custom menu-item-object-custom menu-item-has-children nav-item menu-item-60 dropdown"><a title="Open Source" href="#" data-toggle="dropdown" class="nav-link dropdown-toggle">Open Source <span class="caret"></span><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" viewBox="0 0 129 129" enable-background="new 0 0 129 129" width="12px" height="15px">
+							<polyline points="40 50 80 90 120 50" stroke="#adb1b8" stroke-width="10" stroke-linecap="butt" fill="none" stroke-linejoin="miter"/>
+						  </svg></a>
+<ul class=" dropdown-menu" role="menu">
+	<li id="menu-item-12330" class="menu-item menu-item-type-taxonomy menu-item-object-category current-post-ancestor current-menu-parent current-post-parent nav-item menu-item-12330"><a title="Open Source" href="https://engineering.fb.com/category/open-source/" class="nav-link">Open Source</a></li>
+	<li id="menu-item-12331" class="menu-item menu-item-type-custom menu-item-object-custom nav-item menu-item-12331"><a title="Meta Open Source" href="https://opensource.fb.com" class="nav-link">Meta Open Source</a></li>
+</ul>
+</li>
+<li id="menu-item-2686" class="menu-item menu-item-type-custom menu-item-object-custom menu-item-has-children nav-item menu-item-2686 dropdown"><a title="Platforms" href="#" data-toggle="dropdown" class="nav-link dropdown-toggle">Platforms <span class="caret"></span><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" viewBox="0 0 129 129" enable-background="new 0 0 129 129" width="12px" height="15px">
+							<polyline points="40 50 80 90 120 50" stroke="#adb1b8" stroke-width="10" stroke-linecap="butt" fill="none" stroke-linejoin="miter"/>
+						  </svg></a>
+<ul class=" dropdown-menu" role="menu">
+	<li id="menu-item-65" class="menu-item menu-item-type-taxonomy menu-item-object-category nav-item menu-item-65"><a title="Android" href="https://engineering.fb.com/category/android/" class="nav-link">Android</a></li>
+	<li id="menu-item-66" class="menu-item menu-item-type-taxonomy menu-item-object-category nav-item menu-item-66"><a title="iOS" href="https://engineering.fb.com/category/ios/" class="nav-link">iOS</a></li>
+	<li id="menu-item-67" class="menu-item menu-item-type-taxonomy menu-item-object-category nav-item menu-item-67"><a title="Web" href="https://engineering.fb.com/category/web/" class="nav-link">Web</a></li>
+</ul>
+</li>
+<li id="menu-item-2682" class="menu-item menu-item-type-custom menu-item-object-custom menu-item-has-children nav-item menu-item-2682 dropdown"><a title="Infrastructure Systems" href="#" data-toggle="dropdown" class="nav-link dropdown-toggle">Infrastructure Systems <span class="caret"></span><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" viewBox="0 0 129 129" enable-background="new 0 0 129 129" width="12px" height="15px">
+							<polyline points="40 50 80 90 120 50" stroke="#adb1b8" stroke-width="10" stroke-linecap="butt" fill="none" stroke-linejoin="miter"/>
+						  </svg></a>
+<ul class=" dropdown-menu" role="menu">
+	<li id="menu-item-218" class="menu-item menu-item-type-taxonomy menu-item-object-category nav-item menu-item-218"><a title="Core Infra" href="https://engineering.fb.com/category/core-infra/" class="nav-link">Core Infra</a></li>
+	<li id="menu-item-219" class="menu-item menu-item-type-taxonomy menu-item-object-category nav-item menu-item-219"><a title="Data Infrastructure" href="https://engineering.fb.com/category/data-infrastructure/" class="nav-link">Data Infrastructure</a></li>
+	<li id="menu-item-220" class="menu-item menu-item-type-taxonomy menu-item-object-category current-post-ancestor current-menu-parent current-post-parent nav-item menu-item-220"><a title="DevInfra" href="https://engineering.fb.com/category/developer-tools/" class="nav-link">DevInfra</a></li>
+	<li id="menu-item-226" class="menu-item menu-item-type-taxonomy menu-item-object-category current-post-ancestor current-menu-parent current-post-parent nav-item menu-item-226"><a title="Production Engineering" href="https://engineering.fb.com/category/production-engineering/" class="nav-link">Production Engineering</a></li>
+	<li id="menu-item-227" class="menu-item menu-item-type-taxonomy menu-item-object-category nav-item menu-item-227"><a title="Security &amp; Privacy" href="https://engineering.fb.com/category/security/" class="nav-link">Security &amp; Privacy</a></li>
+	<li id="menu-item-18607" class="menu-item menu-item-type-custom menu-item-object-custom nav-item menu-item-18607"><a title="Research Publications" href="https://research.facebook.com/publications/research-areas/systems-infrastructure/" class="nav-link">Research Publications</a></li>
+</ul>
+</li>
+<li id="menu-item-2683" class="menu-item menu-item-type-custom menu-item-object-custom menu-item-has-children nav-item menu-item-2683 dropdown"><a title="Physical Infrastructure" href="#" data-toggle="dropdown" class="nav-link dropdown-toggle">Physical Infrastructure <span class="caret"></span><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" viewBox="0 0 129 129" enable-background="new 0 0 129 129" width="12px" height="15px">
+							<polyline points="40 50 80 90 120 50" stroke="#adb1b8" stroke-width="10" stroke-linecap="butt" fill="none" stroke-linejoin="miter"/>
+						  </svg></a>
+<ul class=" dropdown-menu" role="menu">
+	<li id="menu-item-215" class="menu-item menu-item-type-taxonomy menu-item-object-category nav-item menu-item-215"><a title="Connectivity" href="https://engineering.fb.com/category/connectivity/" class="nav-link">Connectivity</a></li>
+	<li id="menu-item-216" class="menu-item menu-item-type-taxonomy menu-item-object-category nav-item menu-item-216"><a title="Data Center Engineering" href="https://engineering.fb.com/category/data-center-engineering/" class="nav-link">Data Center Engineering</a></li>
+	<li id="menu-item-217" class="menu-item menu-item-type-taxonomy menu-item-object-category nav-item menu-item-217"><a title="Networking &amp; Traffic" href="https://engineering.fb.com/category/networking-traffic/" class="nav-link">Networking &amp; Traffic</a></li>
+	<li id="menu-item-18608" class="menu-item menu-item-type-custom menu-item-object-custom nav-item menu-item-18608"><a title="Research Publications" href="https://research.facebook.com/publications/research-areas/networking-connectivity/" class="nav-link">Research Publications</a></li>
+</ul>
+</li>
+<li id="menu-item-2684" class="menu-item menu-item-type-custom menu-item-object-custom menu-item-has-children nav-item menu-item-2684 dropdown"><a title="Video Engineering &amp; AR/VR" href="#" data-toggle="dropdown" class="nav-link dropdown-toggle">Video Engineering &amp; AR/VR <span class="caret"></span><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" viewBox="0 0 129 129" enable-background="new 0 0 129 129" width="12px" height="15px">
+							<polyline points="40 50 80 90 120 50" stroke="#adb1b8" stroke-width="10" stroke-linecap="butt" fill="none" stroke-linejoin="miter"/>
+						  </svg></a>
+<ul class=" dropdown-menu" role="menu">
+	<li id="menu-item-225" class="menu-item menu-item-type-taxonomy menu-item-object-category nav-item menu-item-225"><a title="Video Engineering" href="https://engineering.fb.com/category/video-engineering/" class="nav-link">Video Engineering</a></li>
+	<li id="menu-item-223" class="menu-item menu-item-type-taxonomy menu-item-object-category nav-item menu-item-223"><a title="Virtual Reality" href="https://engineering.fb.com/category/virtual-reality/" class="nav-link">Virtual Reality</a></li>
+	<li id="menu-item-13388" class="menu-item menu-item-type-custom menu-item-object-custom nav-item menu-item-13388"><a title="Research Publications" href="https://research.facebook.com/publications/research-areas/augmented-reality-virtual-reality/" class="nav-link">Research Publications</a></li>
+</ul>
+</li>
+<li id="menu-item-2685" class="menu-item menu-item-type-custom menu-item-object-custom menu-item-has-children nav-item menu-item-2685 dropdown"><a title="Artificial Intelligence" href="#" data-toggle="dropdown" class="nav-link dropdown-toggle">Artificial Intelligence <span class="caret"></span><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" viewBox="0 0 129 129" enable-background="new 0 0 129 129" width="12px" height="15px">
+							<polyline points="40 50 80 90 120 50" stroke="#adb1b8" stroke-width="10" stroke-linecap="butt" fill="none" stroke-linejoin="miter"/>
+						  </svg></a>
+<ul class=" dropdown-menu" role="menu">
+	<li id="menu-item-222" class="menu-item menu-item-type-taxonomy menu-item-object-category current-post-ancestor current-menu-parent current-post-parent nav-item menu-item-222"><a title="ML Applications" href="https://engineering.fb.com/category/ml-applications/" class="nav-link">ML Applications</a></li>
+	<li id="menu-item-221" class="menu-item menu-item-type-taxonomy menu-item-object-category nav-item menu-item-221"><a title="AI Research" href="https://engineering.fb.com/category/ai-research/" class="nav-link">AI Research</a></li>
+	<li id="menu-item-13387" class="menu-item menu-item-type-custom menu-item-object-custom nav-item menu-item-13387"><a title="Research Publications" href="https://ai.facebook.com/results/?content_types%5B0%5D=publication" class="nav-link">Research Publications</a></li>
+</ul>
+</li>
+<li id="menu-item-228" class="menu-item menu-item-type-custom menu-item-object-custom nav-item menu-item-228"><a title="Watch Videos" href="/videos" class="nav-link">Watch Videos</a></li>
+</ul></div>		</div><!-- .container -->
+	
+		<div class="search-container collapse" id="searchbarDropdown">
+			<div class="searchbar-search">
+				<div class="searchbar-container">
+
+					<div class="navbar-mobile-search-margin"></div>
+					<input type="text" name="search" placeholder="Search" class="form-control-lg navbar-mobile-search" autofocus autocomplete="off">
+					<button class="searchbar-clear">
+						<span class="icon-bar"></span>
+						<span class="icon-bar"></span>
+						<span class="icon-bar"></span>
+					</button>
+				</div>
+			</div>
+		</div>
+	</nav><!-- .site-navigation -->
+
+</div><!-- .wrapper-navbar end -->
+
+<div class="wrapper" id="single-wrapper">
+
+	<div class="single-container row" id="content" tabindex="-1">
+
+		<!-- Do the left sidebar check. -->
+		
+
+
+<div class="content-area" id="primary">
+		<main class="site-main" id="main">
+
+			
+				
+<article class="post-24984 post type-post status-publish format-standard has-post-thumbnail hentry category-developer-tools category-ml-applications category-open-source category-production-engineering fb_content_type-article" id="post-24984">
 
 	<header class="entry-header">
 		<div class="entry-meta">
@@ -15,7 +262,7 @@
 	</header><!-- .entry-header -->
 
 			<figure id="post-feat-image-container">
-				<img width="1376" height="768" src="https://engineering.fb.com/wp-content/uploads/2026/11/Meta-TLX-hero.png" class="wp-post-image" alt="" title="Meta TLX hero"/>						</figure>
+				<img width="1376" height="768" src="https://engineering.fb.com/wp-content/uploads/2026/11/Meta-TLX-hero.png" class="wp-post-image" alt="" title="Meta TLX hero" />						</figure>
 		
 	<div class="entry-authors-social">
 					<div class="entry-authors">
@@ -26,30 +273,30 @@
 	<div class="entry-content">
 
 		<ul>
-<li style="font-weight: 400;" aria-level="1"><a href="https://arxiv.org/abs/2605.10905" target="_blank" rel="noopener"><span style="font-weight: 400;">Triton Low-Level Extensions (TLX)</span></a><span style="font-weight: 400;">, is an extension to Triton that helps engineers optimize GPU performance while preserving Triton’s productive programming model. </span></li>
+<li style="font-weight: 400;" aria-level="1"><a href="https://arxiv.org/abs/2605.10905" target="_blank" rel="noopener"><span style="font-weight: 400;">Triton Low-Level Extensions (TLX)</span></a><span style="font-weight: 400;">, is an extension to Triton that helps engineers optimize GPU performance while preserving Triton&#8217;s productive programming model. </span></li>
 <li style="font-weight: 400;" aria-level="1"><span style="font-weight: 400;">TLX introduces explicit warp-group and cluster-level orchestration, letting developers adopt new hardware capabilities without sacrificing velocity. </span></li>
 <li style="font-weight: 400;" aria-level="1"><span style="font-weight: 400;">TLX has demonstrated performance improvements in RecSys training, RecSys inference, and large-scale LLM pretraining.</span></li>
 </ul>
-<p><span style="font-weight: 400;">Modern GPU architectures increasingly rely on execution-oriented features such as warp specialization, asynchronous memory movement, tensor memory, and cluster-level execution to optimize their performance. But these same features also expose a growing gap between low-level programming models for control and high-level programming models for productivity. To bridge this gap, we built Triton Low-Level Extensions (TLX), an extension </span><span style="font-weight: 400;">that gives engineers explicit control over GPU execution while preserving Triton’s productive programming model. </span></p>
+<p><span style="font-weight: 400;">Modern GPU architectures increasingly rely on execution-oriented features such as warp specialization, asynchronous memory movement, tensor memory, and cluster-level execution to optimize their performance. But these same features also expose a growing gap between low-level programming models for control and high-level programming models for productivity. To bridge this gap, we built Triton Low-Level Extensions (TLX), an extension </span><span style="font-weight: 400;">that gives engineers explicit control over GPU execution while preserving Triton&#8217;s productive programming model. </span></p>
 <p><span style="font-weight: 400;">Today, TLX powers production workloads across Meta, from AI training to large-scale LLM pretraining, enabling engineers to adopt new hardware capabilities quickly without sacrificing developer velocity. Across NVIDIA and AMD GPUs, TLX is pushing the frontier of GPU performance — combining state-of-the-art kernels with explicit execution orchestration and model-aware fusion to deliver end-to-end improvements beyond what standalone libraries can achieve. </span></p>
 <h2><span style="font-weight: 400;">From AI Models to GPU Kernels</span></h2>
 <p><span style="font-weight: 400;">To understand where TLX fits, it helps to trace the path from an AI model to the GPU instructions that ultimately execute it. At Meta, machine learning (ML) workloads are built on a common software stack centered around PyTorch. Model code is transformed through graph capture, optimization, compilation, and lowering before eventually becoming GPU kernels running across large accelerator fleets. Over the past several years, Triton has evolved from an experimental kernel language into a foundational component of this stack. A significant share of production GPU kernels — both compiler-generated and hand-optimized — are now implemented in Triton. Improvements at this layer can therefore propagate broadly across training and inference workloads, making kernel performance an increasingly important lever for improving end-to-end system efficiency.</span></p>
-<figure id="attachment_24988" aria-describedby="caption-attachment-24988" style="width: 1999px" class="wp-caption alignnone"><img decoding="async" class="size-full wp-image-24988" src="https://engineering.fb.com/wp-content/uploads/2026/11/Meta-TLX-Figure-1.png" alt="" width="1999" height="1016" srcset="https://engineering.fb.com/wp-content/uploads/2026/11/Meta-TLX-Figure-1.png 1999w, https://engineering.fb.com/wp-content/uploads/2026/11/Meta-TLX-Figure-1.png?resize=916,466 916w, https://engineering.fb.com/wp-content/uploads/2026/11/Meta-TLX-Figure-1.png?resize=768,390 768w, https://engineering.fb.com/wp-content/uploads/2026/11/Meta-TLX-Figure-1.png?resize=1024,520 1024w, https://engineering.fb.com/wp-content/uploads/2026/11/Meta-TLX-Figure-1.png?resize=1536,781 1536w, https://engineering.fb.com/wp-content/uploads/2026/11/Meta-TLX-Figure-1.png?resize=96,49 96w, https://engineering.fb.com/wp-content/uploads/2026/11/Meta-TLX-Figure-1.png?resize=192,98 192w" sizes="(max-width: 992px) 100vw, 62vw"/><figcaption id="caption-attachment-24988" class="wp-caption-text">Figure 1: Normalized kernel count growth at Meta over a 10-month period (start = 1.0 in month 1). Over this period, Triton kernel count grew ~3.8x compared with ~2.0x for CUDA, reflecting Triton’s rapidly expanding role in Meta’s GPU software stack.</figcaption></figure>
-<p><span style="font-weight: 400;">This shift has also changed who writes kernels. Kernel optimization is no longer the exclusive domain of GPU specialists. ML engineers routinely profile workloads, identify bottlenecks, and optimize the hottest kernels through autotuning, fusion, memory-layout improvements, or algorithmic restructuring. Triton’s productivity allows many of these iterations to happen in hours rather than days, enabling engineers to stay close to the model-development workflow. As a result, GPU kernel development has increasingly become part of the standard optimization toolkit for ML engineers.</span></p>
+<figure id="attachment_24988" aria-describedby="caption-attachment-24988" style="width: 1999px" class="wp-caption alignnone"><img decoding="async" class="size-full wp-image-24988" src="https://engineering.fb.com/wp-content/uploads/2026/11/Meta-TLX-Figure-1.png" alt="" width="1999" height="1016" srcset="https://engineering.fb.com/wp-content/uploads/2026/11/Meta-TLX-Figure-1.png 1999w, https://engineering.fb.com/wp-content/uploads/2026/11/Meta-TLX-Figure-1.png?resize=916,466 916w, https://engineering.fb.com/wp-content/uploads/2026/11/Meta-TLX-Figure-1.png?resize=768,390 768w, https://engineering.fb.com/wp-content/uploads/2026/11/Meta-TLX-Figure-1.png?resize=1024,520 1024w, https://engineering.fb.com/wp-content/uploads/2026/11/Meta-TLX-Figure-1.png?resize=1536,781 1536w, https://engineering.fb.com/wp-content/uploads/2026/11/Meta-TLX-Figure-1.png?resize=96,49 96w, https://engineering.fb.com/wp-content/uploads/2026/11/Meta-TLX-Figure-1.png?resize=192,98 192w" sizes="(max-width: 992px) 100vw, 62vw" /><figcaption id="caption-attachment-24988" class="wp-caption-text">Figure 1: Normalized kernel count growth at Meta over a 10-month period (start = 1.0 in month 1). Over this period, Triton kernel count grew ~3.8x compared with ~2.0x for CUDA, reflecting Triton&#8217;s rapidly expanding role in Meta&#8217;s GPU software stack.</figcaption></figure>
+<p><span style="font-weight: 400;">This shift has also changed who writes kernels. Kernel optimization is no longer the exclusive domain of GPU specialists. ML engineers routinely profile workloads, identify bottlenecks, and optimize the hottest kernels through autotuning, fusion, memory-layout improvements, or algorithmic restructuring. Triton&#8217;s productivity allows many of these iterations to happen in hours rather than days, enabling engineers to stay close to the model-development workflow. As a result, GPU kernel development has increasingly become part of the standard optimization toolkit for ML engineers.</span></p>
 <p><span style="font-weight: 400;">Triton already provides a productive foundation for many memory-bound workloads through fusion and compiler-managed memory-access optimizations. Building on these strengths, TLX addresses a complementary challenge: coordinating execution groups, asynchronous data movement, and shared resources on modern GPUs.</span></p>
 <h2><span style="font-weight: 400;">The Problem: When Hardware Evolves Faster Than Programming Models</span></h2>
 <p><span style="font-weight: 400;">While Triton dramatically improved developer productivity, modern GPU architectures have evolved in ways that place increasing emphasis on execution orchestration rather than computation alone. NVIDIA’s Hopper introduced warp specialization and the Tensor Memory Accelerator (TMA). NVIDIA’s Blackwell GPU expanded this trend further with Tensor Memory (TMEM), cluster-level execution, paired-CTA execution, and increasingly asynchronous execution mechanisms. These capabilities are not simply new instructions that can be hidden behind compiler optimizations, they fundamentally change how high-performance kernels are organized.</span></p>
 <p><span style="font-weight: 400;">For example, a modern FlashAttention kernel may dedicate one warp group to issuing TMA transfers while another executes tensor-core computation. A Blackwell GEMM kernel may coordinate multiple warp groups, TMEM allocations, and cluster resources simultaneously. In both cases, performance depends not only on the computation being performed, but also on how multiple execution agents cooperate. </span></p>
-<p><span style="font-weight: 400;">As we adopted Hopper and Blackwell across Meta’s ML infrastructure, we repeatedly encountered the same challenge: CUDA could express these execution structures, but doing so often required large amounts of architecture-specific orchestration code. Triton provided a dramatically more productive programming model, but many of the execution relationships required by modern hardware remained hidden behind compiler abstractions.</span></p>
+<p><span style="font-weight: 400;">As we adopted Hopper and Blackwell across Meta&#8217;s ML infrastructure, we repeatedly encountered the same challenge: CUDA could express these execution structures, but doing so often required large amounts of architecture-specific orchestration code. Triton provided a dramatically more productive programming model, but many of the execution relationships required by modern hardware remained hidden behind compiler abstractions.</span></p>
 <p><span style="font-weight: 400;">The result was a growing compiler catch-up problem. Each new hardware generation introduced new execution capabilities, while programmers either waited for compiler support to arrive or dropped into increasingly specialized implementations. We realized that the challenge was not simply missing compiler features, it was the absence of an appropriate programming abstraction.</span></p>
-<h2><span style="font-weight: 400;">The Missing Middle: Why SIMT and SIMB Weren’t Enough</span></h2>
+<h2><span style="font-weight: 400;">The Missing Middle: Why SIMT and SIMB Weren&#8217;t Enough</span></h2>
 <p><span style="font-weight: 400;">The capabilities that matter most on recent GPUs operate neither at thread granularity nor at block granularity. Warp specialization partitions work across cooperating warp groups. TMA introduces dedicated agents for memory movement. TMEM enables new communication patterns between execution groups. Cluster execution lets multiple CTAs cooperate within a shared execution context. Organizing a kernel around these features means reasoning about how several execution agents cooperate, communicate, and synchronize — a level of structure that sits between CUDA and Triton.</span></p>
-<p><span style="font-weight: 400;">This exposed what we came to view as a missing abstraction. CUDA’s SIMT model operates at too fine a granularity: It provides complete control, but requires developers to express every execution relationship manually. Triton’s blocked programming model operates at too coarse a granularity: It improves productivity, but turns many execution structures into implicit compiler decisions. Modern hardware increasingly requires something in between.</span></p>
+<p><span style="font-weight: 400;">This exposed what we came to view as a missing abstraction. CUDA&#8217;s SIMT model operates at too fine a granularity: It provides complete control, but requires developers to express every execution relationship manually. Triton&#8217;s blocked programming model operates at too coarse a granularity: It improves productivity, but turns many execution structures into implicit compiler decisions. Modern hardware increasingly requires something in between.</span></p>
 <p><span style="font-weight: 400;">We refer to this model as</span> <span style="font-weight: 400;">Multiple Instructions, Multiple Warps (MIMW). MIMW elevates the warp group to the fundamental unit of orchestration. Rather than reasoning about individual threads or entire blocks, programmers express how multiple execution agents cooperate, communicate, synchronize, and share resources. This is the natural level at which many Hopper and Blackwell optimizations are expressed, and it is the abstraction layer TLX implements.</span></p>
-<p><span style="font-weight: 400;">Figure 2 illustrates the evolution of GPU programming models. CUDA’s SIMT model exposed execution directly at thread granularity, giving developers complete control over scheduling, synchronization, and memory movement. Triton moved toward a SIMB model, raising the abstraction to blocked tensor computations and improving productivity. MIMW occupies the space between these two extremes. Rather than treating threads or tensor blocks as the primary execution abstraction, it elevates warp groups to first-class execution agents. </span></p>
-<figure id="attachment_24985" aria-describedby="caption-attachment-24985" style="width: 1999px" class="wp-caption alignnone"><img decoding="async" class="size-full wp-image-24985" src="https://engineering.fb.com/wp-content/uploads/2026/11/Meta-TLX-Figure-2.png" alt="" width="1999" height="646" srcset="https://engineering.fb.com/wp-content/uploads/2026/11/Meta-TLX-Figure-2.png 1999w, https://engineering.fb.com/wp-content/uploads/2026/11/Meta-TLX-Figure-2.png?resize=916,296 916w, https://engineering.fb.com/wp-content/uploads/2026/11/Meta-TLX-Figure-2.png?resize=768,248 768w, https://engineering.fb.com/wp-content/uploads/2026/11/Meta-TLX-Figure-2.png?resize=1024,331 1024w, https://engineering.fb.com/wp-content/uploads/2026/11/Meta-TLX-Figure-2.png?resize=1536,496 1536w, https://engineering.fb.com/wp-content/uploads/2026/11/Meta-TLX-Figure-2.png?resize=96,31 96w, https://engineering.fb.com/wp-content/uploads/2026/11/Meta-TLX-Figure-2.png?resize=192,62 192w" sizes="(max-width: 992px) 100vw, 62vw"/><figcaption id="caption-attachment-24985" class="wp-caption-text">Figure 2: GPU architecture and execution model evolution. Recent NVIDIA GPUs evolved from mostly synchronous SIMT-style execution toward increasingly specialized and asynchronous execution, including Tensor Cores, Async Copy, TMA, WGMMA, TMEM, register reallocation, and paired-CTA MMA. This hardware evolution makes warp-group orchestration a programming-model concern rather than merely a compiler optimization.</figcaption></figure>
+<p><span style="font-weight: 400;">Figure 2 illustrates the evolution of GPU programming models. CUDA&#8217;s SIMT model exposed execution directly at thread granularity, giving developers complete control over scheduling, synchronization, and memory movement. Triton moved toward a SIMB model, raising the abstraction to blocked tensor computations and improving productivity. MIMW occupies the space between these two extremes. Rather than treating threads or tensor blocks as the primary execution abstraction, it elevates warp groups to first-class execution agents. </span></p>
+<figure id="attachment_24985" aria-describedby="caption-attachment-24985" style="width: 1999px" class="wp-caption alignnone"><img decoding="async" class="size-full wp-image-24985" src="https://engineering.fb.com/wp-content/uploads/2026/11/Meta-TLX-Figure-2.png" alt="" width="1999" height="646" srcset="https://engineering.fb.com/wp-content/uploads/2026/11/Meta-TLX-Figure-2.png 1999w, https://engineering.fb.com/wp-content/uploads/2026/11/Meta-TLX-Figure-2.png?resize=916,296 916w, https://engineering.fb.com/wp-content/uploads/2026/11/Meta-TLX-Figure-2.png?resize=768,248 768w, https://engineering.fb.com/wp-content/uploads/2026/11/Meta-TLX-Figure-2.png?resize=1024,331 1024w, https://engineering.fb.com/wp-content/uploads/2026/11/Meta-TLX-Figure-2.png?resize=1536,496 1536w, https://engineering.fb.com/wp-content/uploads/2026/11/Meta-TLX-Figure-2.png?resize=96,31 96w, https://engineering.fb.com/wp-content/uploads/2026/11/Meta-TLX-Figure-2.png?resize=192,62 192w" sizes="(max-width: 992px) 100vw, 62vw" /><figcaption id="caption-attachment-24985" class="wp-caption-text">Figure 2: GPU architecture and execution model evolution. Recent NVIDIA GPUs evolved from mostly synchronous SIMT-style execution toward increasingly specialized and asynchronous execution, including Tensor Cores, Async Copy, TMA, WGMMA, TMEM, register reallocation, and paired-CTA MMA. This hardware evolution makes warp-group orchestration a programming-model concern rather than merely a compiler optimization.</figcaption></figure>
 <p><span style="font-weight: 400;">The emergence of MIMW is not a software-design preference but a consequence of how hardware has evolved. Volta and Ampere exposed tensor cores through thread- and warp-level programming. Hopper made asynchronous data movement (enabled byTMA) and warp-group execution (enabled by WGMMA) central to high-performance kernels. Blackwell extends this trend further with TMEM, register reallocation, cluster execution, and paired-CTA MMA. Each generation pushes more cooperation across warp groups — and sometimes across CTAs — into territory that the programming model, not just the compiler, must address.</span></p>
-<figure id="attachment_24987" aria-describedby="caption-attachment-24987" style="width: 600px" class="wp-caption alignnone"><img loading="lazy" decoding="async" class="wp-image-24987" src="https://engineering.fb.com/wp-content/uploads/2026/11/Meta-TLX-Figure-3.png" alt="" width="600" height="391" srcset="https://engineering.fb.com/wp-content/uploads/2026/11/Meta-TLX-Figure-3.png 1206w, https://engineering.fb.com/wp-content/uploads/2026/11/Meta-TLX-Figure-3.png?resize=916,597 916w, https://engineering.fb.com/wp-content/uploads/2026/11/Meta-TLX-Figure-3.png?resize=768,501 768w, https://engineering.fb.com/wp-content/uploads/2026/11/Meta-TLX-Figure-3.png?resize=1024,667 1024w, https://engineering.fb.com/wp-content/uploads/2026/11/Meta-TLX-Figure-3.png?resize=96,63 96w, https://engineering.fb.com/wp-content/uploads/2026/11/Meta-TLX-Figure-3.png?resize=192,125 192w" sizes="auto, (max-width: 992px) 100vw, 62vw"/><figcaption id="caption-attachment-24987" class="wp-caption-text">Figure 3: MIMW occupies the missing middle between SIMT’s fine-grained thread control and SIMB’s block-level productivity. TLX implements MIMW by adding explicit warp-group orchestration to Triton’s productive base.</figcaption></figure>
+<figure id="attachment_24987" aria-describedby="caption-attachment-24987" style="width: 600px" class="wp-caption alignnone"><img loading="lazy" decoding="async" class="wp-image-24987" src="https://engineering.fb.com/wp-content/uploads/2026/11/Meta-TLX-Figure-3.png" alt="" width="600" height="391" srcset="https://engineering.fb.com/wp-content/uploads/2026/11/Meta-TLX-Figure-3.png 1206w, https://engineering.fb.com/wp-content/uploads/2026/11/Meta-TLX-Figure-3.png?resize=916,597 916w, https://engineering.fb.com/wp-content/uploads/2026/11/Meta-TLX-Figure-3.png?resize=768,501 768w, https://engineering.fb.com/wp-content/uploads/2026/11/Meta-TLX-Figure-3.png?resize=1024,667 1024w, https://engineering.fb.com/wp-content/uploads/2026/11/Meta-TLX-Figure-3.png?resize=96,63 96w, https://engineering.fb.com/wp-content/uploads/2026/11/Meta-TLX-Figure-3.png?resize=192,125 192w" sizes="auto, (max-width: 992px) 100vw, 62vw" /><figcaption id="caption-attachment-24987" class="wp-caption-text">Figure 3: MIMW occupies the missing middle between SIMT&#8217;s fine-grained thread control and SIMB&#8217;s block-level productivity. TLX implements MIMW by adding explicit warp-group orchestration to Triton&#8217;s productive base.</figcaption></figure>
 <p><span style="font-weight: 400;">Making MIMW practical requires expressing cooperating warp or wave groups as first-class execution tasks, with explicit control over shared-memory buffer access, synchronization, and handoff between them. TLX brings these capabilities into Triton’s existing tensor programming model, letting developers combine explicit execution control with familiar high-level tensor operations.</span></p>
 <h2><span style="font-weight: 400;">Introducing TLX: The Missing Middle, Implemented</span></h2>
 <p><span style="font-weight: 400;">We wanted  to avoid creating yet another standalone low-level language with TLX. Instead, TLX extends Triton with a second layer of execution-oriented constructs. Programmers continue to express computation using familiar Triton tensor operations, while TLX is used only where explicit control over execution, memory movement, or synchronization is required. In other words, Triton answers </span><i><span style="font-weight: 400;">what</span></i><span style="font-weight: 400;"> computation should be performed, while TLX answers </span><i><span style="font-weight: 400;">how</span></i><span style="font-weight: 400;"> that computation should be orchestrated. The difference is easiest to see through a simple tiled matrix multiplication. In standard Triton, execution follows a synchronous load-compute loop: Each tile is loaded, consumed, and then discarded before the next tile begins.</span></p>
@@ -66,7 +313,7 @@ def matmul_kernel(a_ptr, b_ptr, c_ptr, M, N, K, ...):
         acc += tl.dot(a, b)        # Compute matmul 
     tl.store(c_ptr + ..., acc)
 </code></pre>
-<p><span style="font-weight: 400;">TLX preserves the same computation but makes the execution structure explicit. Producer warp groups move data asynchronously, consumer warp groups perform tensor-core computation, and synchronization is expressed directly through lightweight barriers. The computation itself remains Triton; only the orchestration layer changes. The result is a deeply pipelined kernel that overlaps memory movement, computation, and output processing without leaving Python or sacrificing Triton’s autotuning infrastructure. More importantly, the execution structure is visible in the source code rather than hidden inside compiler heuristics.</span></p>
+<p><span style="font-weight: 400;">TLX preserves the same computation but makes the execution structure explicit. Producer warp groups move data asynchronously, consumer warp groups perform tensor-core computation, and synchronization is expressed directly through lightweight barriers. The computation itself remains Triton; only the orchestration layer changes. The result is a deeply pipelined kernel that overlaps memory movement, computation, and output processing without leaving Python or sacrificing Triton&#8217;s autotuning infrastructure. More importantly, the execution structure is visible in the source code rather than hidden inside compiler heuristics.</span></p>
 <pre class="line-numbers"><code class="language-none"># TLX on Blackwell: explicit warp-group orchestration and pipelining 
 @triton.jit
 def matmul_kernel(desc_a, desc_b, desc_c, M, N, K, ...):
@@ -77,7 +324,7 @@ def matmul_kernel(desc_a, desc_b, desc_c, M, N, K, ...):
     dot_bars  = tlx.alloc_barriers(num_barriers=NUM_STAGES, arrive_count=1)
     with tlx.async_tasks():
         # Warp group 0: PRODUCER — async TMA loads into shared memory
-        with tlx.async_task(&#34;default&#34;):
+        with tlx.async_task("default"):
              # Wait for last matmul
             tlx.barrier_wait(dot_bars[num_k_tiles - 1], phase)  
             result = tlx.local_load(acc[0])
@@ -109,9 +356,9 @@ def matmul_kernel(desc_a, desc_b, desc_c, M, N, K, ...):
 <p><b>Optional layout: </b><span style="font-weight: 400;">Unlike CUDA and CUTLASS, TLX does not require programmers to explicitly specify layouts before computation can be expressed. The compiler infers reasonable defaults automatically, and programmers only specify layouts when they want to override them for performance reasons. A correct kernel can therefore be written without any layout annotations at all, with layout tuning introduced incrementally during optimization.</span></p>
 <p><span style="font-weight: 400;">An important consequence is that kernel fusion becomes significantly easier. Fusion is one of the most effective GPU optimizations because it eliminates intermediate memory traffic and kernel launch overhead. In traditional CUDA-style workflows, however, fusion often becomes dominated by layout management. Each stage may assume a different tiling, swizzling, or shared-memory mapping, forcing programmers to manually reconcile layouts across operation boundaries. </span></p>
 <p><span style="font-weight: 400;">Because TLX infers layouts automatically, operations can often be fused without manually reconciling intermediate layouts. The compiler resolves layout compatibility where possible, and programmers intervene only when a particular layout choice improves performance. This significantly lowers the engineering resources needed for building complex fused kernels and enables multi-stage pipelines that would otherwise require multiple kernels or substantial layout-specific infrastructure.</span></p>
-<p><span style="font-weight: 400;">Taken together, these capabilities allow TLX to occupy the space between Triton’s productivity and CUDA’s control. Developers retain the advantages of Python, autotuning, and blocked tensor programming while gaining direct access to the execution structures that increasingly determine performance on modern GPUs.</span></p>
+<p><span style="font-weight: 400;">Taken together, these capabilities allow TLX to occupy the space between Triton&#8217;s productivity and CUDA&#8217;s control. Developers retain the advantages of Python, autotuning, and blocked tensor programming while gaining direct access to the execution structures that increasingly determine performance on modern GPUs.</span></p>
 <h2><span style="font-weight: 400;">TLX in Production: Real-World Impact</span></h2>
-<p><span style="font-weight: 400;">We’ve been running TLX in production across Meta’s ML infrastructure for the past several months. Three deployments — spanning RecSys training, RecSys inference, and large-scale LLM pretraining — highlight different aspects of what TLX enables.</span></p>
+<p><span style="font-weight: 400;">We&#8217;ve been running TLX in production across Meta&#8217;s ML infrastructure for the past several months. Three deployments — spanning RecSys training, RecSys inference, and large-scale LLM pretraining — highlight different aspects of what TLX enables.</span></p>
 <table border="1">
 <tbody>
 <tr>
@@ -147,22 +394,22 @@ def matmul_kernel(desc_a, desc_b, desc_c, M, N, K, ...):
 <h3></h3>
 <h3><span style="font-weight: 400;">Case Study 1: GEM Model Training</span></h3>
 <p><span style="font-weight: 400;">Training Meta’s </span><a href="https://engineering.fb.com/2025/11/10/ml-applications/metas-generative-ads-model-gem-the-central-brain-accelerating-ads-recommendation-ai-innovation/" target="_blank" rel="noopener"><span style="font-weight: 400;">Generative Ads Model (GEM)</span></a><span style="font-weight: 400;"> is more difficult to optimize than LLM training because smaller input shapes</span><span style="font-weight: 400;">, 10+ norms per layer, heterogeneous module types, and architectural diversity all limit MFU</span><span style="font-weight: 400;">. Through a systematic model-kernel co-design approach spanning model architecture, custom kernels, compiler optimizations, and hardware-specific tuning, GEM training, in its latest version, reached 20-25% E2E MFU on the latest GPUs.</span></p>
-<h4><span style="font-weight: 400;">TLX’s Role in the Multi-DSL Strategy </span></h4>
-<p><span style="font-weight: 400;">We evaluated three programming models on Blackwell — CUTLASS, CuTeDSL, and TLX — and found that TLX provides the best balance between productivity and performance for most kernels. It combines Triton-like simplicity, autotuning, and composability with direct access to Blackwell-specific capabilities such as </span><span style="font-weight: 400; font-family: &#39;courier new&#39;, courier; color: #339966;">async_dot</span><span style="font-weight: 400;">, tensor memory operations, and mbarrier synchronization.</span></p>
-<p><span style="font-weight: 400;">For Generalized Dot Product Attention (GDPA), a kernel in GEM, TLX achieved near-optimal performance with a fraction of the implementation complexity, speeding up training by targeting at unifying the models’ many attention-like operations into a single GPU kernel, delivering up to 2x forward speedup. While different kernels impose different requirements, TLX proved to be the right abstraction for the majority of GEM workloads where both developer velocity and performance matter.</span></p>
+<h4><span style="font-weight: 400;">TLX&#8217;s Role in the Multi-DSL Strategy </span></h4>
+<p><span style="font-weight: 400;">We evaluated three programming models on Blackwell — CUTLASS, CuTeDSL, and TLX — and found that TLX provides the best balance between productivity and performance for most kernels. It combines Triton-like simplicity, autotuning, and composability with direct access to Blackwell-specific capabilities such as </span><span style="font-weight: 400; font-family: 'courier new', courier; color: #339966;">async_dot</span><span style="font-weight: 400;">, tensor memory operations, and mbarrier synchronization.</span></p>
+<p><span style="font-weight: 400;">For Generalized Dot Product Attention (GDPA), a kernel in GEM, TLX achieved near-optimal performance with a fraction of the implementation complexity, speeding up training by targeting at unifying the models&#8217; many attention-like operations into a single GPU kernel, delivering up to 2x forward speedup. While different kernels impose different requirements, TLX proved to be the right abstraction for the majority of GEM workloads where both developer velocity and performance matter.</span></p>
 <p><span style="font-weight: 400;">TLX enabled us to move beyond optimizing individual kernels toward kernelizing and fusing larger portions of the model. For GEM workloads, reducing memory movement often provides greater benefits than optimizing compute alone, making composability and fusion first-class concerns. To accelerate this process, we built Agent for Compute Efficiency (ACE), an AI-assisted optimization framework that automates profiling, analysis, and tuning. ACE reduced the optimization cycle for a kernel, allowing engineers to focus on higher-level optimization opportunities rather than low-level performance debugging.</span></p>
 <h3><span style="font-weight: 400;">Case Study 2: In-Kernel Broadcast Optimization for RecSys</span></h3>
 <p><span style="font-weight: 400;">In RecSys inference, user features are identical across all scored candidates, yet they are typically replicated dozens of times per batch to match the candidate dimension. Validated across a broad spectrum of candidate-to-user broadcast ratios, this broadcast becomes a significant source of wasted memory bandwidth and compute, with overhead that scales linearly with the number of candidates.</span></p>
 <p><span style="font-weight: 400;">In-Kernel Broadcast Optimization (IKBO) eliminates this inefficiency by moving the broadcast into the kernel itself. Rather than materializing replicated user features, kernels consume user and candidate inputs at their natural, mismatched batch sizes and perform the broadcast implicitly during computation. This approach is enabled through a co-design of the model architecture, inference runtime, and kernel implementation.</span></p>
 <h4><span style="font-weight: 400;">TLX Provides a Building Block for the Final Stage of This Optimization</span></h4>
 <p><span style="font-weight: 400;">Consider our linear compression kernel. After a series of optimizations — including matmul decomposition, memory alignment, and broadcast fusion — the remaining bottleneck is addressed through a warp-specialized, multi-stage TLX kernel that delivers a 4x speedup on the NVIDIA H100. The final implementation collapses the entire computation into a single persistent mega-kernel. Producer and consumer warp groups execute concurrently using ping-pong scheduling, while user and candidate GEMMs share circular buffers and synchronize through mbarriers without draining the pipeline between stages. Tile-level release-acquire synchronization further enables coordination across CTAs.</span></p>
-<p><span style="font-weight: 400;">For FlashAttention, IKBO co-design shifts the kernel from I/O-bound to compute-bound by amortizing K/V reads across candidates sharing the same user context. TLX then layers on FA3-style warp specialization with persistence, eliminating cross-CTA launch stalls that dominate at RecSys’s short query lengths and delivering up to a two-thirds reduction in compute-intensive net latency for co-designed models. Expressing this execution structure directly in CUDA would require substantial manual orchestration; TLX allows it to be expressed concisely within Triton’s Python programming model and autotuning framework.</span></p>
-<p><span style="font-weight: 400;">Today, IKBO helps optimize </span><a href="https://engineering.fb.com/2026/03/31/ml-applications/meta-adaptive-ranking-model-bending-the-inference-scaling-curve-to-serve-llm-scale-models-for-ads/" target="_blank" rel="noopener"><span style="font-weight: 400;">Meta’s Adaptive Ranking Model</span></a><span style="font-weight: 400;"> across both GPUs and the </span><a href="https://ai.meta.com/blog/meta-mtia-scale-ai-chips-for-billions/" target="_blank" rel="noopener"><span style="font-weight: 400;">Meta Training and Inference Accelerator (MTIA)</span></a><span style="font-weight: 400;">. More broadly, it illustrates a shift in how we approach RecSys inference. Rather than optimizing around broadcast overhead, we eliminate it at the computational primitive itself, enabling dense interaction quality regardless of candidate count.</span></p>
+<p><span style="font-weight: 400;">For FlashAttention, IKBO co-design shifts the kernel from I/O-bound to compute-bound by amortizing K/V reads across candidates sharing the same user context. TLX then layers on FA3-style warp specialization with persistence, eliminating cross-CTA launch stalls that dominate at RecSys&#8217;s short query lengths and delivering up to a two-thirds reduction in compute-intensive net latency for co-designed models. Expressing this execution structure directly in CUDA would require substantial manual orchestration; TLX allows it to be expressed concisely within Triton&#8217;s Python programming model and autotuning framework.</span></p>
+<p><span style="font-weight: 400;">Today, IKBO helps optimize </span><a href="https://engineering.fb.com/2026/03/31/ml-applications/meta-adaptive-ranking-model-bending-the-inference-scaling-curve-to-serve-llm-scale-models-for-ads/" target="_blank" rel="noopener"><span style="font-weight: 400;">Meta&#8217;s Adaptive Ranking Model</span></a><span style="font-weight: 400;"> across both GPUs and the </span><a href="https://ai.meta.com/blog/meta-mtia-scale-ai-chips-for-billions/" target="_blank" rel="noopener"><span style="font-weight: 400;">Meta Training and Inference Accelerator (MTIA)</span></a><span style="font-weight: 400;">. More broadly, it illustrates a shift in how we approach RecSys inference. Rather than optimizing around broadcast overhead, we eliminate it at the computational primitive itself, enabling dense interaction quality regardless of candidate count.</span></p>
 <h3><span style="font-weight: 400;">Case Study 3: </span><span style="font-weight: 400;">Distributed Grouped GEMM for LLM Pretraining</span></h3>
-<p><span style="font-weight: 400;">TLX’s production impact extends beyond recommendation workloads. A TLX-based distributed grouped GEMM kernel is currently deployed in Meta’s large-scale LLM pretraining infrastructure, where it has been operating continuously across a large GPU fleet for an extended training period. The kernel accelerates the grouped matrix multiplications required by mixture-of-experts (MoE) models, while tightly integrating computation and communication to reduce end-to-end latency.</span></p>
+<p><span style="font-weight: 400;">TLX&#8217;s production impact extends beyond recommendation workloads. A TLX-based distributed grouped GEMM kernel is currently deployed in Meta&#8217;s large-scale LLM pretraining infrastructure, where it has been operating continuously across a large GPU fleet for an extended training period. The kernel accelerates the grouped matrix multiplications required by mixture-of-experts (MoE) models, while tightly integrating computation and communication to reduce end-to-end latency.</span></p>
 <p><span style="font-weight: 400;">At this scale, peak throughput is only one part of the equation. Reliability, debuggability, and long-term performance stability are equally important. Production kernels must sustain performance over weeks of continuous operation while remaining maintainable as models, hardware, and system software evolve.</span></p>
-<p><span style="font-weight: 400;">TLX proved particularly well suited for this environment. Its support for warp-specialized execution, explicit memory orchestration, and asynchronous pipelines enabled the performance characteristics required by large-scale distributed training. At the same time, its integration with Triton’s Python programming model preserved the developer productivity needed to iterate, validate, and deploy complex kernels at production velocity.</span></p>
-<p><span style="font-weight: 400;">This deployment highlights an important aspect of TLX’s design philosophy: It is not intended solely for achieving peak kernel performance, but for making advanced hardware capabilities practical to adopt in real production systems.</span></p>
+<p><span style="font-weight: 400;">TLX proved particularly well suited for this environment. Its support for warp-specialized execution, explicit memory orchestration, and asynchronous pipelines enabled the performance characteristics required by large-scale distributed training. At the same time, its integration with Triton&#8217;s Python programming model preserved the developer productivity needed to iterate, validate, and deploy complex kernels at production velocity.</span></p>
+<p><span style="font-weight: 400;">This deployment highlights an important aspect of TLX&#8217;s design philosophy: It is not intended solely for achieving peak kernel performance, but for making advanced hardware capabilities practical to adopt in real production systems.</span></p>
 <h2><span style="font-weight: 400;">Take a Deeper Look Into TLX Kernels</span></h2>
 <p><span style="font-weight: 400;">For deeper technical dives into TLX kernels, see our companion PyTorch blog posts:</span></p>
 <ul>
@@ -185,53 +432,707 @@ def matmul_kernel(desc_a, desc_b, desc_c, M, N, K, ...):
 <p><span style="font-weight: 400;">Error messages, debugging support, and profiling integration matter as much as code-generation quality. We invested as much in the developer experience as in the optimizer. When GEM engineers debugged MFU issues or IKBO engineers encountered warp-group synchronization problems, they required clear feedback rather than obscure compiler errors.</span></p>
 <h3><span style="font-weight: 400;">Evolution Outperforms Revolution</span></h3>
 <p><span style="font-weight: 400;">By building TLX as an extension to Triton, we leveraged the existing ecosystem, tooling, and expertise. The GEM team could use TLX alongside CUTLASS and CuTeDSL; the IKBO team, already familiar with Triton, needed only to learn the TLX annotations for performance-critical sections. A clean-slate design might have been more elegant, but might never have shipped.</span></p>
-<h2><span style="font-weight: 400;">What’s Next for TLX</span></h2>
-<p><span style="font-weight: 400;">TLX is going further. Here’s what we’re working on:</span></p>
+<h2><span style="font-weight: 400;">What&#8217;s Next for TLX</span></h2>
+<p><span style="font-weight: 400;">TLX is going further. Here&#8217;s what we&#8217;re working on:</span></p>
 <ul>
-<li style="font-weight: 400;" aria-level="1"><b>More Hardware</b><span style="font-weight: 400;">: Right now, TLX targets NVIDIA Hopper and Blackwell, and AMD Mi300 and Mi350x. We’re working on support for more architectures, including new generations from NVIDIA and AMD, and custom accelerators like MTIA. The MIMW model is hardware-agnostic — the challenge is mapping it efficiently to different ISAs. </span></li>
-<li style="font-weight: 400;" aria-level="1"><b>Higher-Level Abstractions</b><span style="font-weight: 400;">: TLX gives developers control over warp groups. Next, we want to raise the abstraction level again — automatically inferring warp-group orchestration from higher-level patterns. Think “auto-TLX” that writes the annotations for you. The patterns we learned from GEM (multi-DSL selection) and IKBO (three-stage warp specialization) are candidates for automation.</span></li>
-<li style="font-weight: 400;" aria-level="1"><b>Integration with PyTorch 2.x</b><span style="font-weight: 400;">: We’re working on making TLX a backend for torch.compile. The vision is to write PyTorch code and get TLX-optimized kernels automatically, with no manual annotation required for common patterns. GEM shows what’s possible with systematic co-design, and IKBO shows the value of pattern-specific optimization. We want to make both automatic.</span></li>
+<li style="font-weight: 400;" aria-level="1"><b>More Hardware</b><span style="font-weight: 400;">: Right now, TLX targets NVIDIA Hopper and Blackwell, and AMD Mi300 and Mi350x. We&#8217;re working on support for more architectures, including new generations from NVIDIA and AMD, and custom accelerators like MTIA. The MIMW model is hardware-agnostic — the challenge is mapping it efficiently to different ISAs. </span></li>
+<li style="font-weight: 400;" aria-level="1"><b>Higher-Level Abstractions</b><span style="font-weight: 400;">: TLX gives developers control over warp groups. Next, we want to raise the abstraction level again — automatically inferring warp-group orchestration from higher-level patterns. Think &#8220;auto-TLX&#8221; that writes the annotations for you. The patterns we learned from GEM (multi-DSL selection) and IKBO (three-stage warp specialization) are candidates for automation.</span></li>
+<li style="font-weight: 400;" aria-level="1"><b>Integration with PyTorch 2.x</b><span style="font-weight: 400;">: We&#8217;re working on making TLX a backend for torch.compile. The vision is to write PyTorch code and get TLX-optimized kernels automatically, with no manual annotation required for common patterns. GEM shows what&#8217;s possible with systematic co-design, and IKBO shows the value of pattern-specific optimization. We want to make both automatic.</span></li>
 </ul>
-<p><span style="font-weight: 400;">The missing middle is real, and it’s not just for GPUs. As accelerators get more complex, we need programming models that expose the right level of control without sacrificing productivity. TLX is our first step in that direction.</span></p>
+<p><span style="font-weight: 400;">The missing middle is real, and it&#8217;s not just for GPUs. As accelerators get more complex, we need programming models that expose the right level of control without sacrificing productivity. TLX is our first step in that direction.</span></p>
 <h2><span style="font-weight: 400;">Acknowledgements </span></h2>
 <p><i><span style="font-weight: 400;">TLX is a collaboration across the Triton, PyTorch, MSL, Ads Training Infra, Ads Ranking, RecSys, and AI Compilers teams at Meta. We’d like to thank the following people for their contributions:</span></i></p>
 <p><b><i>Triton:</i></b><i><span style="font-weight: 400;"> Shane Nay, Manman Ren, Oleksandr Stashuk, Karthik Manivannan, Zhijing Li, Yuanwei Fang, Shunting Zhang, Arda Unal, Yueming Hao, Taylor Robie, Puyan Lotfi, Corbin Robeck, Bert Maher, Alexey Loginov, Ying Liu, Bill Yoshimi.</span></i></p>
 <p><b><i>PG:</i></b><i><span style="font-weight: 400;"> Jackie Xu, Jacky Zhou, Han Xu, Hao Yan, Jake Siso, Devashish Shankar, Shikai Li, Jianyu Huang, Andrew Tulloch, Boda Li, Jiao Jian, Zhuoran Zhao, Ao Cai, Shuyao Bi, Yuanjuan Yao, Ruizhen Guo, Doris Xiang, Jason Lu, Marvin Fan, Hai Zheng, Zhaokang Ke, Albert Chen, Mingyu Guan</span></i></p>
 <p><b><i>UCSD:</i></b><i><span style="font-weight: 400;"> Yufei Ding and Yue Guan.</span></i></p>
-<div class="sharedaddy sd-sharing-enabled"><div class="robots-nocontent sd-block sd-social sd-social-icon-text sd-sharing"><h3 class="sd-title">Share this:</h3><div class="sd-content"><ul><li class="share-facebook"><a rel="nofollow noopener noreferrer" data-shared="sharing-facebook-24984" class="share-facebook sd-button share-icon" href="https://engineering.fb.com/2026/11/10/open-source/tlx-a-hardware-native-gpu-compiler-for-production-ml/?share=facebook" target="_blank" aria-labelledby="sharing-facebook-24984">
-				<span id="sharing-facebook-24984" hidden="">Share on Facebook (Opens in new window)</span>
+<div class="sharedaddy sd-sharing-enabled"><div class="robots-nocontent sd-block sd-social sd-social-icon-text sd-sharing"><h3 class="sd-title">Share this:</h3><div class="sd-content"><ul><li class="share-facebook"><a rel="nofollow noopener noreferrer"
+				data-shared="sharing-facebook-24984"
+				class="share-facebook sd-button share-icon"
+				href="https://engineering.fb.com/2026/11/10/open-source/tlx-a-hardware-native-gpu-compiler-for-production-ml/?share=facebook"
+				target="_blank"
+				aria-labelledby="sharing-facebook-24984"
+				>
+				<span id="sharing-facebook-24984" hidden>Share on Facebook (Opens in new window)</span>
 				<span>Facebook</span>
-			</a></li><li class="share-threads"><a rel="nofollow noopener noreferrer" data-shared="sharing-threads-24984" class="share-threads sd-button share-icon" href="https://engineering.fb.com/2026/11/10/open-source/tlx-a-hardware-native-gpu-compiler-for-production-ml/?share=threads" target="_blank" aria-labelledby="sharing-threads-24984">
-				<span id="sharing-threads-24984" hidden="">Share on Threads (Opens in new window)</span>
+			</a></li><li class="share-threads"><a rel="nofollow noopener noreferrer"
+				data-shared="sharing-threads-24984"
+				class="share-threads sd-button share-icon"
+				href="https://engineering.fb.com/2026/11/10/open-source/tlx-a-hardware-native-gpu-compiler-for-production-ml/?share=threads"
+				target="_blank"
+				aria-labelledby="sharing-threads-24984"
+				>
+				<span id="sharing-threads-24984" hidden>Share on Threads (Opens in new window)</span>
 				<span>Threads</span>
-			</a></li><li class="share-jetpack-whatsapp"><a rel="nofollow noopener noreferrer" data-shared="sharing-whatsapp-24984" class="share-jetpack-whatsapp sd-button share-icon" href="https://engineering.fb.com/2026/11/10/open-source/tlx-a-hardware-native-gpu-compiler-for-production-ml/?share=jetpack-whatsapp" target="_blank" aria-labelledby="sharing-whatsapp-24984">
-				<span id="sharing-whatsapp-24984" hidden="">Share on WhatsApp (Opens in new window)</span>
+			</a></li><li class="share-jetpack-whatsapp"><a rel="nofollow noopener noreferrer"
+				data-shared="sharing-whatsapp-24984"
+				class="share-jetpack-whatsapp sd-button share-icon"
+				href="https://engineering.fb.com/2026/11/10/open-source/tlx-a-hardware-native-gpu-compiler-for-production-ml/?share=jetpack-whatsapp"
+				target="_blank"
+				aria-labelledby="sharing-whatsapp-24984"
+				>
+				<span id="sharing-whatsapp-24984" hidden>Share on WhatsApp (Opens in new window)</span>
 				<span>WhatsApp</span>
-			</a></li><li class="share-linkedin"><a rel="nofollow noopener noreferrer" data-shared="sharing-linkedin-24984" class="share-linkedin sd-button share-icon" href="https://engineering.fb.com/2026/11/10/open-source/tlx-a-hardware-native-gpu-compiler-for-production-ml/?share=linkedin" target="_blank" aria-labelledby="sharing-linkedin-24984">
-				<span id="sharing-linkedin-24984" hidden="">Share on LinkedIn (Opens in new window)</span>
+			</a></li><li class="share-linkedin"><a rel="nofollow noopener noreferrer"
+				data-shared="sharing-linkedin-24984"
+				class="share-linkedin sd-button share-icon"
+				href="https://engineering.fb.com/2026/11/10/open-source/tlx-a-hardware-native-gpu-compiler-for-production-ml/?share=linkedin"
+				target="_blank"
+				aria-labelledby="sharing-linkedin-24984"
+				>
+				<span id="sharing-linkedin-24984" hidden>Share on LinkedIn (Opens in new window)</span>
 				<span>LinkedIn</span>
-			</a></li><li class="share-reddit"><a rel="nofollow noopener noreferrer" data-shared="sharing-reddit-24984" class="share-reddit sd-button share-icon" href="https://engineering.fb.com/2026/11/10/open-source/tlx-a-hardware-native-gpu-compiler-for-production-ml/?share=reddit" target="_blank" aria-labelledby="sharing-reddit-24984">
-				<span id="sharing-reddit-24984" hidden="">Share on Reddit (Opens in new window)</span>
+			</a></li><li class="share-reddit"><a rel="nofollow noopener noreferrer"
+				data-shared="sharing-reddit-24984"
+				class="share-reddit sd-button share-icon"
+				href="https://engineering.fb.com/2026/11/10/open-source/tlx-a-hardware-native-gpu-compiler-for-production-ml/?share=reddit"
+				target="_blank"
+				aria-labelledby="sharing-reddit-24984"
+				>
+				<span id="sharing-reddit-24984" hidden>Share on Reddit (Opens in new window)</span>
 				<span>Reddit</span>
-			</a></li><li class="share-x"><a rel="nofollow noopener noreferrer" data-shared="sharing-x-24984" class="share-x sd-button share-icon" href="https://engineering.fb.com/2026/11/10/open-source/tlx-a-hardware-native-gpu-compiler-for-production-ml/?share=x" target="_blank" aria-labelledby="sharing-x-24984">
-				<span id="sharing-x-24984" hidden="">Share on X (Opens in new window)</span>
+			</a></li><li class="share-x"><a rel="nofollow noopener noreferrer"
+				data-shared="sharing-x-24984"
+				class="share-x sd-button share-icon"
+				href="https://engineering.fb.com/2026/11/10/open-source/tlx-a-hardware-native-gpu-compiler-for-production-ml/?share=x"
+				target="_blank"
+				aria-labelledby="sharing-x-24984"
+				>
+				<span id="sharing-x-24984" hidden>Share on X (Opens in new window)</span>
 				<span>X</span>
-			</a></li><li class="share-bluesky"><a rel="nofollow noopener noreferrer" data-shared="sharing-bluesky-24984" class="share-bluesky sd-button share-icon" href="https://engineering.fb.com/2026/11/10/open-source/tlx-a-hardware-native-gpu-compiler-for-production-ml/?share=bluesky" target="_blank" aria-labelledby="sharing-bluesky-24984">
-				<span id="sharing-bluesky-24984" hidden="">Share on Bluesky (Opens in new window)</span>
+			</a></li><li class="share-bluesky"><a rel="nofollow noopener noreferrer"
+				data-shared="sharing-bluesky-24984"
+				class="share-bluesky sd-button share-icon"
+				href="https://engineering.fb.com/2026/11/10/open-source/tlx-a-hardware-native-gpu-compiler-for-production-ml/?share=bluesky"
+				target="_blank"
+				aria-labelledby="sharing-bluesky-24984"
+				>
+				<span id="sharing-bluesky-24984" hidden>Share on Bluesky (Opens in new window)</span>
 				<span>Bluesky</span>
-			</a></li><li class="share-mastodon"><a rel="nofollow noopener noreferrer" data-shared="sharing-mastodon-24984" class="share-mastodon sd-button share-icon" href="https://engineering.fb.com/2026/11/10/open-source/tlx-a-hardware-native-gpu-compiler-for-production-ml/?share=mastodon" target="_blank" aria-labelledby="sharing-mastodon-24984">
-				<span id="sharing-mastodon-24984" hidden="">Share on Mastodon (Opens in new window)</span>
+			</a></li><li class="share-mastodon"><a rel="nofollow noopener noreferrer"
+				data-shared="sharing-mastodon-24984"
+				class="share-mastodon sd-button share-icon"
+				href="https://engineering.fb.com/2026/11/10/open-source/tlx-a-hardware-native-gpu-compiler-for-production-ml/?share=mastodon"
+				target="_blank"
+				aria-labelledby="sharing-mastodon-24984"
+				>
+				<span id="sharing-mastodon-24984" hidden>Share on Mastodon (Opens in new window)</span>
 				<span>Mastodon</span>
-			</a></li><li class="share-custom share-custom-hackernews"><a rel="nofollow noopener noreferrer" data-shared="sharing-custom-24984" class="share-custom share-custom-hackernews sd-button share-icon" href="https://engineering.fb.com/2026/11/10/open-source/tlx-a-hardware-native-gpu-compiler-for-production-ml/?share=custom-1699562127" target="_blank" aria-labelledby="sharing-custom-24984">
-				<span id="sharing-custom-24984" hidden="">Share on Hacker News (Opens in new window)</span>
-				<span style="background-image:url(&#34;https://news.ycombinator.com/y18.svg&#34;);">Hacker News</span>
-			</a></li><li class="share-email"><a rel="nofollow noopener noreferrer" data-shared="sharing-email-24984" class="share-email sd-button share-icon" href="mailto:?subject=%5BShared%20Post%5D%20How%20We%20Built%20TLX%3A%20A%20Hardware-Native%20GPU%20Compiler%20for%20Production%20ML%20at%20Scale&amp;body=https%3A%2F%2Fengineering.fb.com%2F2026%2F11%2F10%2Fopen-source%2Ftlx-a-hardware-native-gpu-compiler-for-production-ml%2F&amp;share=email" target="_blank" aria-labelledby="sharing-email-24984" data-email-share-error-title="Do you have email set up?" data-email-share-error-text="If you&#39;re having problems sharing via email, you might not have email set up for your browser. You may need to create a new email yourself." data-email-share-nonce="f1cfd3cc19" data-email-share-track-url="https://engineering.fb.com/2026/11/10/open-source/tlx-a-hardware-native-gpu-compiler-for-production-ml/?share=email">
-				<span id="sharing-email-24984" hidden="">Email a link to a friend (Opens in new window)</span>
+			</a></li><li class="share-custom share-custom-hackernews"><a rel="nofollow noopener noreferrer"
+				data-shared="sharing-custom-24984"
+				class="share-custom share-custom-hackernews sd-button share-icon"
+				href="https://engineering.fb.com/2026/11/10/open-source/tlx-a-hardware-native-gpu-compiler-for-production-ml/?share=custom-1699562127"
+				target="_blank"
+				aria-labelledby="sharing-custom-24984"
+				>
+				<span id="sharing-custom-24984" hidden>Share on Hacker News (Opens in new window)</span>
+				<span style="background-image:url(&quot;https://news.ycombinator.com/y18.svg&quot;);">Hacker News</span>
+			</a></li><li class="share-email"><a rel="nofollow noopener noreferrer"
+				data-shared="sharing-email-24984"
+				class="share-email sd-button share-icon"
+				href="mailto:?subject=%5BShared%20Post%5D%20How%20We%20Built%20TLX%3A%20A%20Hardware-Native%20GPU%20Compiler%20for%20Production%20ML%20at%20Scale&#038;body=https%3A%2F%2Fengineering.fb.com%2F2026%2F11%2F10%2Fopen-source%2Ftlx-a-hardware-native-gpu-compiler-for-production-ml%2F&#038;share=email"
+				target="_blank"
+				aria-labelledby="sharing-email-24984"
+				data-email-share-error-title="Do you have email set up?" data-email-share-error-text="If you&#039;re having problems sharing via email, you might not have email set up for your browser. You may need to create a new email yourself." data-email-share-nonce="f1cfd3cc19" data-email-share-track-url="https://engineering.fb.com/2026/11/10/open-source/tlx-a-hardware-native-gpu-compiler-for-production-ml/?share=email">
+				<span id="sharing-email-24984" hidden>Email a link to a friend (Opens in new window)</span>
 				<span>Email</span>
 			</a></li><li class="share-end"></li></ul></div></div></div>
 		
 	</div><!-- .entry-content -->
 
 
-</article></body></html>
-</body></html>
+</article><!-- #post-## -->
+
+<footer class="entry-footer">
+
+	
+</footer><!-- .entry-footer -->
+
+<div class="fb-like"
+	 data-href="https://engineering.fb.com/2026/11/10/open-source/tlx-a-hardware-native-gpu-compiler-for-production-ml/"
+	 data-width=""
+	 data-layout="standard"
+	 data-action="like"
+	 data-size="small"
+	 data-share="true">
+</div>
+
+
+<div class="related-articles">
+	<div class="related-articles__header">
+		<h3 class="related-articles__header__headline">Read More in Open Source</h3>
+		<a
+			aria-label="View all articles in this Open Source"
+			class="related-articles__header__link"
+			href="https://engineering.fb.com/category/open-source/"
+		>
+			View All		</a>
+	</div>
+
+	<div class="article-grids related-articles__grid">
+		<div class="row">
+							<div class="article-grid col-12 col-md-4">
+					
+<article class="post post-24984 type-post status-publish format-standard has-post-thumbnail hentry category-developer-tools category-ml-applications category-open-source category-production-engineering fb_content_type-article" id="post-24816">
+	<img width="580" height="326" src="https://engineering.fb.com/wp-content/uploads/2026/10/OCP-2026-Santosh-Meta.jpg?w=580&amp;h=326&amp;crop=1" class="attachment-thumbnail size-thumbnail" alt="" loading="lazy" title="OCP 2026 - Santosh Meta" />
+<header class="entry-header">
+		<div class="entry-header__top">
+			<span class="posted-on">
+				<time class="entry-date published" datetime="2026-10-26T09:00:07-07:00">
+					OCT 26, 2026				</time>
+			</span>
+		</div>
+
+		<div class="entry-title">
+			<div>
+				<a href="https://engineering.fb.com/2026/10/26/open-source/ocp-summit-2026-meta-networking-talks/" rel="bookmark" aria-label="Read More about Meta Networking at the 2026 OCP Global Summit: Open Innovation for Scale-Up, Scale-Out, and Scale-Across AI Networks">
+					Meta Networking at the 2026 OCP Global Summit: Open Innovation for Scale-Up, Scale-Out, and Scale-Across AI Networks				</a>
+			</div>
+		</div>
+
+	</header><!-- .entry-header -->
+
+</article><!-- #post-## -->
+				</div><!-- /.article-grid -->
+							<div class="article-grid col-12 col-md-4">
+					
+<article class="post post-24984 type-post status-publish format-standard has-post-thumbnail hentry category-developer-tools category-ml-applications category-open-source category-production-engineering fb_content_type-article" id="post-24721">
+	<img width="580" height="326" src="https://engineering.fb.com/wp-content/uploads/2026/10/Sapienz-Award-Meta.png?w=580&amp;h=326&amp;crop=1" class="attachment-thumbnail size-thumbnail" alt="" loading="lazy" title="Sapienz Award Meta" />
+<header class="entry-header">
+		<div class="entry-header__top">
+			<span class="posted-on">
+				<time class="entry-date published" datetime="2026-10-15T09:00:59-07:00">
+					OCT 15, 2026				</time>
+			</span>
+		</div>
+
+		<div class="entry-title">
+			<div>
+				<a href="https://engineering.fb.com/2026/10/15/developer-tools/sapienz-issta-2026-impact-paper-award-meta/" rel="bookmark" aria-label="Read More about Sapienz Receives ISSTA 2026 Impact Paper Award">
+					Sapienz Receives ISSTA 2026 Impact Paper Award				</a>
+			</div>
+		</div>
+
+	</header><!-- .entry-header -->
+
+</article><!-- #post-## -->
+				</div><!-- /.article-grid -->
+							<div class="article-grid col-12 col-md-4">
+					
+<article class="post post-24984 type-post status-publish format-standard has-post-thumbnail hentry category-developer-tools category-ml-applications category-open-source category-production-engineering fb_content_type-article" id="post-24657">
+	<img width="580" height="326" src="https://engineering.fb.com/wp-content/uploads/2026/10/OCP-2026-Omar-Baldonado-Meta.jpg?w=580&amp;h=326&amp;crop=1" class="attachment-thumbnail size-thumbnail" alt="" loading="lazy" title="OCP 2026 Omar Baldonado Meta" />
+<header class="entry-header">
+		<div class="entry-header__top">
+			<span class="posted-on">
+				<time class="entry-date published" datetime="2026-10-12T14:19:18-07:00">
+					OCT 12, 2026				</time>
+			</span>
+		</div>
+
+		<div class="entry-title">
+			<div>
+				<a href="https://engineering.fb.com/2026/10/12/open-source/ocp-summit-2026-powering-ai-with-open-innovations-in-scale-up-scale-out-and-scale-across-networks/" rel="bookmark" aria-label="Read More about OCP Summit 2026: Powering AI with Open Innovations in Scale-Up, Scale-Out, and Scale-Across Networks">
+					OCP Summit 2026: Powering AI with Open Innovations in Scale-Up, Scale-Out, and Scale-Across Networks				</a>
+			</div>
+		</div>
+
+	</header><!-- .entry-header -->
+
+</article><!-- #post-## -->
+				</div><!-- /.article-grid -->
+							<div class="article-grid col-12 col-md-4">
+					
+<article class="post post-24984 type-post status-publish format-standard has-post-thumbnail hentry category-developer-tools category-ml-applications category-open-source category-production-engineering fb_content_type-article" id="post-24581">
+	<img width="580" height="326" src="https://engineering.fb.com/wp-content/uploads/2026/10/NTS-at-Meta-Hero.png?w=580&amp;h=326&amp;crop=1" class="attachment-thumbnail size-thumbnail" alt="" loading="lazy" title="NTS at Meta - Hero" />
+<header class="entry-header">
+		<div class="entry-header__top">
+			<span class="posted-on">
+				<time class="entry-date published" datetime="2026-10-06T09:00:06-07:00">
+					OCT 6, 2026				</time>
+			</span>
+		</div>
+
+		<div class="entry-title">
+			<div>
+				<a href="https://engineering.fb.com/2026/10/06/production-engineering/nts-authenticated-time-at-meta/" rel="bookmark" aria-label="Read More about NTS: Authenticated Time at Meta">
+					NTS: Authenticated Time at Meta				</a>
+			</div>
+		</div>
+
+	</header><!-- .entry-header -->
+
+</article><!-- #post-## -->
+				</div><!-- /.article-grid -->
+							<div class="article-grid col-12 col-md-4">
+					
+<article class="post post-24984 type-post status-publish format-standard has-post-thumbnail hentry category-developer-tools category-ml-applications category-open-source category-production-engineering fb_content_type-article" id="post-24447">
+	<img width="580" height="326" src="https://engineering.fb.com/wp-content/uploads/2026/09/Meta-Rebalancer.webp?w=580&amp;h=326&amp;crop=1" class="attachment-thumbnail size-thumbnail" alt="" loading="lazy" />
+<header class="entry-header">
+		<div class="entry-header__top">
+			<span class="posted-on">
+				<time class="entry-date published" datetime="2026-09-21T09:00:37-07:00">
+					SEP 21, 2026				</time>
+			</span>
+		</div>
+
+		<div class="entry-title">
+			<div>
+				<a href="https://engineering.fb.com/2026/09/21/open-source/rebalancer-generic-high-performance-library-assignment-problems/" rel="bookmark" aria-label="Read More about Open-Sourcing Rebalancer: A Generic, High-Performance Library for Solving Assignment Problems">
+					Open-Sourcing Rebalancer: A Generic, High-Performance Library for Solving Assignment Problems				</a>
+			</div>
+		</div>
+
+	</header><!-- .entry-header -->
+
+</article><!-- #post-## -->
+				</div><!-- /.article-grid -->
+							<div class="article-grid col-12 col-md-4">
+					
+<article class="post post-24984 type-post status-publish format-standard has-post-thumbnail hentry category-developer-tools category-ml-applications category-open-source category-production-engineering fb_content_type-article" id="post-24399">
+	<img width="580" height="326" src="https://engineering.fb.com/wp-content/uploads/2026/08/MetaRoCE-HERO-final.png?w=580&amp;h=326&amp;crop=1" class="attachment-thumbnail size-thumbnail" alt="" loading="lazy" />
+<header class="entry-header">
+		<div class="entry-header__top">
+			<span class="posted-on">
+				<time class="entry-date published" datetime="2026-08-24T11:02:29-07:00">
+					AUG 24, 2026				</time>
+			</span>
+		</div>
+
+		<div class="entry-title">
+			<div>
+				<a href="https://engineering.fb.com/2026/08/24/networking-traffic/metaroce-rdma-transport-ai-ethernet/" rel="bookmark" aria-label="Read More about MetaRoCE: A New RDMA Transport Built for AI-Scale Ethernet">
+					MetaRoCE: A New RDMA Transport Built for AI-Scale Ethernet				</a>
+			</div>
+		</div>
+
+	</header><!-- .entry-header -->
+
+</article><!-- #post-## -->
+				</div><!-- /.article-grid -->
+					</div><!-- /.row -->
+	</div><!--/.article-grids -->
+
+</div><!-- /.related-articles -->
+
+					
+	 <!-- include the carousel nav here. -->
+
+		
+				
+			
+		</main><!-- #main -->
+
+	</div><!-- #primary -->
+
+		<!-- Do the right sidebar check. -->
+	
+
+
+  
+<div class="col-md-4 widget-area" id="right-sidebar" role="complementary">
+	<aside id="fb_related_post_widget-4" class="widget widget_fb_related_post_widget"><h3 class="widget-title">Related Posts</h3><hr>
+            <div class="aside-related-projects"><div class="article-grid-redesign">
+              <article class="post-24955 post type-post status-publish has-post-thumbnail hentry" id="post-24955">
+								<a href="https://engineering.fb.com/2026/11/09/developer-tools/extending-lldb-to-debug-applications-that-span-cpus-and-gpus/" rel="bookmark" aria-label="Read More about Extending LLDB to Debug Applications That Span CPUs and GPUs">
+									<img width="580" height="326" src="https://engineering.fb.com/wp-content/uploads/2026/11/Extending-LLDB-Hero.png?w=580&#038;h=326&#038;crop=1" class="wp-post-image" alt="" srcset="https://engineering.fb.com/wp-content/uploads/2026/11/Extending-LLDB-Hero.png?w=580&#038;h=326&#038;crop=1 580w, https://engineering.fb.com/wp-content/uploads/2026/11/Extending-LLDB-Hero.png?w=580&#038;h=326&#038;crop=1 326w" sizes="(max-width: 580px) 100vw, 580px" loading="lazy">
+									<header class="entry-header">
+										<span class="posted-on"><time class="entry-date published" datetime="Nov 09, 2026">Nov 09, 2026</time></span>
+										<h4 class="entry-title">Extending LLDB to Debug Applications That Span CPUs and GPUs</h4>
+									</header><!-- .entry-header -->
+								</a>
+              </article><!-- #post-## -->
+              </div><div class="article-grid-redesign">
+              <article class="post-24167 post type-post status-publish has-post-thumbnail hentry" id="post-24167">
+								<a href="https://engineering.fb.com/2026/08/03/ml-applications/training-gem-at-llm-scale-meta-ads-recommendation-foundation-model/" rel="bookmark" aria-label="Read More about GEM Training: How Meta Doubled the Efficiency of Its LLM-Scale Ads Foundation Model">
+									<img width="580" height="326" src="https://engineering.fb.com/wp-content/uploads/2026/07/Training-GEM-at-LLM-Scale-Hero.png?w=580&#038;h=326&#038;crop=1" class="wp-post-image" alt="" srcset="https://engineering.fb.com/wp-content/uploads/2026/07/Training-GEM-at-LLM-Scale-Hero.png?w=580&#038;h=326&#038;crop=1 580w, https://engineering.fb.com/wp-content/uploads/2026/07/Training-GEM-at-LLM-Scale-Hero.png?w=580&#038;h=326&#038;crop=1 326w" sizes="(max-width: 580px) 100vw, 580px" loading="lazy">
+									<header class="entry-header">
+										<span class="posted-on"><time class="entry-date published" datetime="Aug 03, 2026">Aug 03, 2026</time></span>
+										<h4 class="entry-title">GEM Training: How Meta Doubled the Efficiency of Its LLM-Scale Ads Foundation Model</h4>
+									</header><!-- .entry-header -->
+								</a>
+              </article><!-- #post-## -->
+              </div><div class="article-grid-redesign">
+              <article class="post-21074 post type-post status-publish has-post-thumbnail hentry" id="post-21074">
+								<a href="https://engineering.fb.com/2024/03/18/data-infrastructure/logarithm-logging-engine-ai-training-workflows-services-meta/" rel="bookmark" aria-label="Read More about Logarithm: A logging engine for AI training workflows and services">
+									<img width="580" height="326" src="https://engineering.fb.com/wp-content/uploads/2024/03/Logarithm-hero.png?w=580&#038;h=326&#038;crop=1" class="wp-post-image" alt="" srcset="https://engineering.fb.com/wp-content/uploads/2024/03/Logarithm-hero.png?w=580&#038;h=326&#038;crop=1 580w, https://engineering.fb.com/wp-content/uploads/2024/03/Logarithm-hero.png?w=580&#038;h=326&#038;crop=1 326w" sizes="(max-width: 580px) 100vw, 580px" loading="lazy">
+									<header class="entry-header">
+										<span class="posted-on"><time class="entry-date published" datetime="Mar 18, 2024">Mar 18, 2024</time></span>
+										<h4 class="entry-title">Logarithm: A logging engine for AI training workflows and services</h4>
+									</header><!-- .entry-header -->
+								</a>
+              </article><!-- #post-## -->
+              </div></div></aside><aside id="wpb_widget-3" class="widget widget_wpb_widget"><h3 class="widget-title">Related Positions</h3><hr><ul class="available-positions-list"><li class="available-positions-item">
+                          <a href=https://www.metacareers.com/jobs/2203967606897780/>
+                      		<div class="job-description">
+                      			Software Engineer, iOS
+                      		</div>
+                      		<div class="job-location">
+                      			TEL AVIV, IL
+                      		</div>
+                          </a>
+                      	</li><li class="available-positions-item">
+                          <a href=https://www.metacareers.com/jobs/4604362149801918/>
+                      		<div class="job-description">
+                      			Software Engineer, Machine Learning - Ranking, Home Feed, Standalone Apps Team
+                      		</div>
+                      		<div class="job-location">
+                      			MENLO PARK, US
+                      		</div>
+                          </a>
+                      	</li><li class="available-positions-item">
+                          <a href=https://www.metacareers.com/jobs/1830343551530883/>
+                      		<div class="job-description">
+                      			Full Stack Engineer, Central Integrity
+                      		</div>
+                      		<div class="job-location">
+                      			LONDON, GB
+                      		</div>
+                          </a>
+                      	</li><li class="available-positions-item">
+                          <a href=https://www.metacareers.com/jobs/1451616767078275/>
+                      		<div class="job-description">
+                      			Backend Engineer (Technical Leadership), Central Integrity
+                      		</div>
+                      		<div class="job-location">
+                      			LONDON, GB
+                      		</div>
+                          </a>
+                      	</li><li class="available-positions-item">
+                          <a href=https://www.metacareers.com/jobs/29554487220829722/>
+                      		<div class="job-description">
+                      			Backend Engineer (Technical Leadership), Central Integrity
+                      		</div>
+                      		<div class="job-location">
+                      			BELLEVUE, US
+                      		</div>
+                          </a>
+                      	</li>		</ul>
+		<a href="https://www.metacareers.com">
+			<div class="btn available-positions-btn">
+				See All Jobs			</div>
+		</a>
+		</aside>
+</div><!-- #secondary -->
+
+
+
+	<!-- <php get_template_part('content-single-side-bar'); ?> -->
+
+	<!-- Do the right sidebar check. -->
+	
+</div><!-- Container end -->
+
+</div><!-- Wrapper end -->
+
+</div>
+
+	<!-- ******************* The Footer Full-width Widget Area ******************* -->
+
+	<div class="wrapper wrapper-community-outer">
+		<div class="wrapper-community">
+
+			<div class="community" tabindex="-1">
+
+				<div class="row">
+					<!-- community section is generated through WordPress widget -->
+					<div id="wpb_widget-2" class="footer-widget widget_wpb_widget widget-count-3 col-md-4"><h3 class="widget-title">Available Positions</h3><hr><ul class="available-positions-list"><li class="available-positions-item">
+                          <a href=https://www.metacareers.com/jobs/2203967606897780/>
+                      		<div class="job-description">
+                      			Software Engineer, iOS
+                      		</div>
+                      		<div class="job-location">
+                      			TEL AVIV, IL
+                      		</div>
+                          </a>
+                      	</li><li class="available-positions-item">
+                          <a href=https://www.metacareers.com/jobs/4604362149801918/>
+                      		<div class="job-description">
+                      			Software Engineer, Machine Learning - Ranking, Home Feed, Standalone Apps Team
+                      		</div>
+                      		<div class="job-location">
+                      			MENLO PARK, US
+                      		</div>
+                          </a>
+                      	</li><li class="available-positions-item">
+                          <a href=https://www.metacareers.com/jobs/1830343551530883/>
+                      		<div class="job-description">
+                      			Full Stack Engineer, Central Integrity
+                      		</div>
+                      		<div class="job-location">
+                      			LONDON, GB
+                      		</div>
+                          </a>
+                      	</li><li class="available-positions-item">
+                          <a href=https://www.metacareers.com/jobs/1451616767078275/>
+                      		<div class="job-description">
+                      			Backend Engineer (Technical Leadership), Central Integrity
+                      		</div>
+                      		<div class="job-location">
+                      			LONDON, GB
+                      		</div>
+                          </a>
+                      	</li><li class="available-positions-item">
+                          <a href=https://www.metacareers.com/jobs/29554487220829722/>
+                      		<div class="job-description">
+                      			Backend Engineer (Technical Leadership), Central Integrity
+                      		</div>
+                      		<div class="job-location">
+                      			BELLEVUE, US
+                      		</div>
+                          </a>
+                      	</li>		</ul>
+		<a href="https://www.metacareers.com">
+			<div class="btn available-positions-btn">
+				See All Jobs			</div>
+		</a>
+		</div><!-- .footer-widget --><div id="custom_html-2" class="widget_text footer-widget widget_custom_html widget-count-3 col-md-4"><h3 class="widget-title">Technology at Meta</h3><div class="textwidget custom-html-widget"><ul class="stay-connected-lists">
+	<li class="stay-connected-item">
+<img class="footer-fb-engineering stay-connected-item-left" src="/wp-content/themes/code-fb-com/img/meta_logo.png"  alt="footer-fb-engineering" loading="lazy" width="70" height="70">
+		<div class="stay-connected-item-right">
+			<div class="stay-connected-label">
+				Engineering at Meta - X
+			</div>
+			<a onclick='return twitterFollow("Meta_Engineers")'>
+			<button class="btn stay-connected-btn">
+				Follow
+				</button>
+			</a>
+		</div>
+	</li>
+	<li class="stay-connected-item">
+<img class="footer-fb-engineering stay-connected-item-left" src="/wp-content/themes/code-fb-com/img/meta_logo.png"  alt="footer-AI" loading="lazy" width="70" height="70">
+		<div class="stay-connected-item-right">
+			<div class="stay-connected-label">
+				AI at Meta
+			</div>
+			<a href="https://ai.meta.com/blog/">
+			<button class="btn stay-connected-btn">
+				Read
+			</button>
+			</a>
+		</div>
+	</li>
+<li class="stay-connected-item">
+<img class="footer-fb-engineering stay-connected-item-left" src="/wp-content/themes/code-fb-com/img/meta_logo.png"  alt="footer-developers" loading="lazy" width="70" height="70">
+		<div class="stay-connected-item-right">
+			<div class="stay-connected-label">
+				Meta Quest Blog
+			</div>
+			<a href="https://www.meta.com/blog/quest/">
+			<button class="btn stay-connected-btn">
+				Read
+			</button>
+			</a>
+		</div>
+	</li>
+
+	<li class="stay-connected-item">
+<img class="footer-fb-engineering stay-connected-item-left" src="/wp-content/themes/code-fb-com/img/meta_logo.png"  alt="footer-developers" loading="lazy" width="70" height="70">
+		<div class="stay-connected-item-right">
+			<div class="stay-connected-label">
+				Meta for Developers
+			</div>
+			<a href="https://developers.facebook.com/">
+			<button class="btn stay-connected-btn">
+				Read
+			</button>
+			</a>
+		</div>
+	</li>
+	<li class="stay-connected-item">
+<img class="footer-fb-engineering stay-connected-item-left" src="/wp-content/themes/code-fb-com/img/meta_logo.png"  alt="footer-bug-bounty" loading="lazy" width="70" height="70">
+		<div class="stay-connected-item-right">
+			<div class="stay-connected-label">
+				Meta Bug Bounty
+			</div>
+			<a href="https://bugbounty.meta.com/">
+			<button class="btn stay-connected-btn">
+				Learn more
+			</button>
+			</a>
+		</div>
+	</li>
+
+	<li class="stay-connected-item">
+		<img class="stay-connected-item-left" src="/wp-content/themes/code-fb-com/img/rss.png" alt="footer-rss" loading="lazy" width="70" height="70">
+		<div class="stay-connected-item-right">
+			<div class="stay-connected-label">
+				RSS
+			</div>
+			<a href="https://code.facebook.com/posts/rss/">
+			<button class="btn stay-connected-btn">
+				Subscribe
+			</button>
+			</a>
+		</div>
+	</li>
+</ul>
+</div></div><!-- .footer-widget --><div id="custom_html-3" class="widget_text footer-widget widget_custom_html widget-count-3 col-md-4"><h3 class="widget-title">Open Source</h3><div class="textwidget custom-html-widget"><p class="opensource-desc">
+	Meta believes in building community through open source technology. Explore our latest projects in Artificial Intelligence, Data Infrastructure, Development Tools, Front End, Languages, Platforms, Security, Virtual Reality, and more.
+</p>
+<ul class="opensource-cats">
+	<li class="opensource-cat">
+		<img src="/wp-content/themes/code-fb-com/img/android.png" alt="android" loading="lazy" width="50" height="59">
+		<div class="opensource-cap">
+			ANDROID
+		</div>
+	</li>
+	<li class="opensource-cat">
+		<img src="/wp-content/themes/code-fb-com/img/ios.png" alt="ios" loading="lazy" width="48" height="58">
+		<div class="opensource-cap">
+			iOS
+		</div>
+	</li>
+	<li class="opensource-cat">
+		<img src="/wp-content/themes/code-fb-com/img/web.png" alt="web" loading="lazy" width="55" height="49">
+		<div class="opensource-cap">		
+			WEB
+		</div>
+	</li>
+	<li class="opensource-cat">
+		<img src="/wp-content/themes/code-fb-com/img/backend.png" alt="backend" loading="lazy" width="56" height="51">
+		<div class="opensource-cap">
+			BACKEND
+		</div>
+	</li>
+	<li class="opensource-cat">
+		<img src="/wp-content/themes/code-fb-com/img/hardware.png" alt="hardware" loading="lazy" width="55" height="44">
+		<div class="opensource-cap">
+			HARDWARE
+		</div>
+	</li>
+</ul>
+
+<button class="btn opensource-btn" onclick="window.location.href='https://opensource.fb.com/'">
+	Learn More
+</button>
+
+</div></div><!-- .footer-widget -->
+				</div>
+
+			</div>
+			</div>
+
+	</div><!-- #wrapper-footer-full -->
+
+
+<div class="wrapper-footer" id="wrapper-footer">
+	<div class="inner-container">
+		<div class="footer">
+			<div class="row">
+				<div class="col-md-12">
+					<footer class="meta-footer" id="meta-footer">
+						<div class="site-info row justify-content-between">
+							<div class="col-md-5 meta-logo-container">
+								<a href="https://about.facebook.com/">
+									<img src="https://engineering.fb.com/wp-content/themes/code-fb-com/img/meta_logo_full.svg" width="89" height="18" alt="Meta" />
+								</a>
+								<div id="text-2" class="widget widget_text">			<div class="textwidget"><p>Engineering at Meta is a technical news resource for engineers interested in how we solve large-scale technical challenges at Meta.</p>
+</div>
+		</div>							</div>
+							<div class="col-md-6 footer-meta-links-container">
+														<ul class="meta-footer-links">
+									<li class="footer-link"><a href="https://engineering.fb.com">Home</a></li><li class="footer-link"><a href="https://about.meta.com/">Company Info</a></li><li class="footer-link"><a href="https://www.metacareers.com/?ref=engineering.fb.com">Careers</a></li>								</ul>
+							</div>
+						</div>
+					</footer>
+				</div>
+			</div>
+		</div>
+	</div>
+
+		<div class="footer">
+			<div class="row">
+
+				<div class="col-md-12">
+
+					<footer class="site-footer" id="colophon">
+						<div class="inner-container">
+							<div class="site-info row justify-content-between">
+
+								<div class="col-md-4 copyright-container">
+									<div class="copyright"> © 2026 Meta</div>
+								</div>
+
+								<!-- static footer -->
+								<div class="col-md-7 footer-links-container">
+									<ul class="footer-links">
+										<li class="footer-link"><a href="https://www.facebook.com/policies">Terms</a></li><li class="footer-link"><a href="https://www.facebook.com/privacy/policy">Privacy</a></li><li class="footer-link"><a href="https://engineering.fb.com/privacy/">Cookies</a></li><li class="footer-link"><a href="https://www.facebook.com/help">Help</a></li><li class="footer-link"><a href="https://engineering.fb.com/cookie-settings/">Cookie settings</a></li>									</ul>
+								</div>
+							</div>
+						</div><!-- .site-info -->
+
+					</footer><!-- #colophon -->
+
+				</div><!--col end -->
+
+			</div><!-- row end -->
+
+	</div><!-- //.inner-container -->
+</div><!-- wrapper end -->
+
+</div><!-- #page we need this extra closing tag here -->
+
+<script type="speculationrules">
+{"prefetch":[{"source":"document","where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/wp-*.php","/wp-admin/*","/wp-content/uploads/*","/wp-content/*","/wp-content/plugins/*","/wp-content/themes/code-fb-com/*","/wp-content/themes/understrap/*","/*\\?(.+)"]}},{"not":{"selector_matches":"a[rel~=\"nofollow\"]"}},{"not":{"selector_matches":".no-prefetch, .no-prefetch a"}}]},"eagerness":"conservative"}]}
+</script>
+    <section class="meta-cookie-banner" id="MetaCookieBanner" aria-labelledby="cookie-banner-title" hidden>
+        <div class="meta-cookie-banner-inner">
+            <h2 id="cookie-banner-title">Allow the use of cookies by Meta on this browser?</h2>
+            <p>We (Meta Platforms Ireland Limited) use cookies on this site. Some of these are essential cookies which are required for the site to work as intended. We also use optional cookies to perform site analytics and measure the performance of content on this site. You have control over the optional cookies that we use. If you choose to "Decline optional cookies", you can continue to use the site but we will be unable to perform site analytics on this site using such cookies and similar technologies. <strong>Learn more about our cookies and third-party providers in our <a href="https://engineering.fb.com/privacy/">Cookies Notice</a>, or you can review or change your choices, including withdraw your consent, at any time in your <a href="https://engineering.fb.com/cookie-settings/">Settings page</a>.</strong></p>
+            <div class="meta-cookie-actions">
+                <button type="button" data-cookie-decline>Decline optional cookies</button>
+                <button type="button" data-cookie-accept>Allow all cookies</button>
+            </div>
+        </div>
+    </section>
+    
+	<script type="text/javascript">
+		window.WPCOM_sharing_counts = {"https://engineering.fb.com/2026/11/10/open-source/tlx-a-hardware-native-gpu-compiler-for-production-ml/":24984};
+	</script>
+				
+					<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KZRLGZ8" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+		
+					<noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=660742068067366&ev=PageView&noscript=1"/></noscript>
+		<script id="child-understrap-scripts-js-extra">
+var loadmore_params = {"restfulURL":"https://engineering.fb.com/wp-json/fb/v1/loadmore","searchText":"","posts":"{\"page\":0,\"year\":2026,\"monthnum\":11,\"day\":10,\"name\":\"tlx-a-hardware-native-gpu-compiler-for-production-ml\",\"category_name\":\"open-source\",\"error\":\"\",\"m\":\"\",\"p\":0,\"post_parent\":\"\",\"subpost\":\"\",\"subpost_id\":\"\",\"attachment\":\"\",\"attachment_id\":0,\"pagename\":\"\",\"page_id\":0,\"second\":\"\",\"minute\":\"\",\"hour\":\"\",\"w\":0,\"tag\":\"\",\"cat\":\"\",\"tag_id\":\"\",\"author\":\"\",\"author_name\":\"\",\"feed\":\"\",\"tb\":\"\",\"paged\":0,\"meta_key\":\"\",\"meta_value\":\"\",\"preview\":\"\",\"s\":\"\",\"sentence\":\"\",\"title\":\"\",\"fields\":\"all\",\"menu_order\":\"\",\"embed\":\"\",\"category__in\":[],\"category__not_in\":[],\"category__and\":[],\"post__in\":[],\"post__not_in\":[],\"post_name__in\":[],\"tag__in\":[],\"tag__not_in\":[],\"tag__and\":[],\"tag_slug__in\":[],\"tag_slug__and\":[],\"post_parent__in\":[],\"post_parent__not_in\":[],\"author__in\":[],\"author__not_in\":[],\"search_columns\":[],\"ignore_sticky_posts\":false,\"suppress_filters\":false,\"cache_results\":true,\"update_post_term_cache\":true,\"update_menu_item_cache\":false,\"lazy_load_term_meta\":true,\"update_post_meta_cache\":true,\"post_type\":\"\",\"posts_per_page\":12,\"nopaging\":false,\"comments_per_page\":\"50\",\"no_found_rows\":false,\"order\":\"DESC\"}","current_page":"1","max_page":"0","post_type":"post"};
+var search_params = {"ajaxurl":"https://engineering.fb.com/wp-admin/admin-ajax.php","posts":"{\"page\":0,\"year\":2026,\"monthnum\":11,\"day\":10,\"name\":\"tlx-a-hardware-native-gpu-compiler-for-production-ml\",\"category_name\":\"open-source\",\"error\":\"\",\"m\":\"\",\"p\":0,\"post_parent\":\"\",\"subpost\":\"\",\"subpost_id\":\"\",\"attachment\":\"\",\"attachment_id\":0,\"pagename\":\"\",\"page_id\":0,\"second\":\"\",\"minute\":\"\",\"hour\":\"\",\"w\":0,\"tag\":\"\",\"cat\":\"\",\"tag_id\":\"\",\"author\":\"\",\"author_name\":\"\",\"feed\":\"\",\"tb\":\"\",\"paged\":0,\"meta_key\":\"\",\"meta_value\":\"\",\"preview\":\"\",\"s\":\"\",\"sentence\":\"\",\"title\":\"\",\"fields\":\"all\",\"menu_order\":\"\",\"embed\":\"\",\"category__in\":[],\"category__not_in\":[],\"category__and\":[],\"post__in\":[],\"post__not_in\":[],\"post_name__in\":[],\"tag__in\":[],\"tag__not_in\":[],\"tag__and\":[],\"tag_slug__in\":[],\"tag_slug__and\":[],\"post_parent__in\":[],\"post_parent__not_in\":[],\"author__in\":[],\"author__not_in\":[],\"search_columns\":[],\"ignore_sticky_posts\":false,\"suppress_filters\":false,\"cache_results\":true,\"update_post_term_cache\":true,\"update_menu_item_cache\":false,\"lazy_load_term_meta\":true,\"update_post_meta_cache\":true,\"post_type\":\"\",\"posts_per_page\":12,\"nopaging\":false,\"comments_per_page\":\"50\",\"no_found_rows\":false,\"order\":\"DESC\"}","current_page":"1","max_page":"0","article_filter":"f4a5d8ea20"};
+var more_articles = {"next_article":{"label":"Next","permalink":"https://engineering.fb.com/2026/11/10/ml-applications/your-algorithm-giving-people-more-ways-to-personalize-facebook-recommendations/","title":"Your Algorithm: Giving People More Ways to Personalize Facebook Recommendations","thumbnail":["https://engineering.fb.com/wp-content/uploads/2026/11/Your-algorithm-hero.jpg?w=580&h=326&crop=1",580,326,true]},"prev_article":{"label":"Prev","permalink":"https://engineering.fb.com/2026/11/09/developer-tools/extending-lldb-to-debug-applications-that-span-cpus-and-gpus/","title":"Extending LLDB to Debug Applications That Span CPUs and GPUs","thumbnail":["https://engineering.fb.com/wp-content/uploads/2026/11/Extending-LLDB-Hero.png?w=580&h=326&crop=1",580,326,true]}};
+//# sourceURL=child-understrap-scripts-js-extra
+</script>
+<script id="child-understrap-scripts-js-before">
+if (!document.getElementById("facebook-jssdk")) { var metaCookieSdkMarker = document.createElement("script"); metaCookieSdkMarker.id = "facebook-jssdk"; metaCookieSdkMarker.type = "application/json"; metaCookieSdkMarker.textContent = "{}"; document.head.appendChild(metaCookieSdkMarker); }
+//# sourceURL=child-understrap-scripts-js-before
+</script>
+<script id="child-understrap-scripts-js" src="https://engineering.fb.com/wp-content/themes/code-fb-com/dist/js/child-theme.min.js?ver=meta-site-cookies-1.2.1"></script>
+<script type="text/javascript" src="https://engineering.fb.com/_static/??/wp-content/themes/code-fb-com/js/prism.js,/wp-content/plugins/meta-site-cookies/media.js?m=3865424007dej" ></script><script id="sharing-js-js-extra">
+var sharing_js_options = {"lang":"en","counts":"1","is_stats_active":""};
+//# sourceURL=sharing-js-js-extra
+</script>
+<script id="sharing-js-js" src="https://engineering.fb.com/wp-content/mu-plugins/jetpack-16.4/_inc/build/sharedaddy/sharing.min.js?ver=16.4"></script>
+<script id="sharing-js-js-after">
+window.WPCOM_sharing_popups = window.WPCOM_sharing_popups || {};
+window.WPCOM_sharing_popups[ "facebook" ] = "menubar=1,resizable=1,width=600,height=400";
+window.WPCOM_sharing_popups = window.WPCOM_sharing_popups || {};
+window.WPCOM_sharing_popups[ "threads" ] = "menubar=1,resizable=1,width=600,height=400";
+window.WPCOM_sharing_popups = window.WPCOM_sharing_popups || {};
+window.WPCOM_sharing_popups[ "linkedin" ] = "menubar=1,resizable=1,width=580,height=450";
+window.WPCOM_sharing_popups = window.WPCOM_sharing_popups || {};
+window.WPCOM_sharing_popups[ "x" ] = "menubar=1,resizable=1,width=600,height=350";
+window.WPCOM_sharing_popups = window.WPCOM_sharing_popups || {};
+window.WPCOM_sharing_popups[ "bluesky" ] = "menubar=1,resizable=1,width=600,height=400";
+window.WPCOM_sharing_popups = window.WPCOM_sharing_popups || {};
+window.WPCOM_sharing_popups[ "mastodon" ] = "menubar=1,resizable=1,width=460,height=400";
+//# sourceURL=sharing-js-js-after
+</script>
+<script id="wp-emoji-settings" type="application/json">
+{"baseUrl":"https://s.w.org/images/core/emoji/17.0.2/72x72/","ext":".png","svgUrl":"https://s.w.org/images/core/emoji/17.0.2/svg/","svgExt":".svg","source":{"concatemoji":"https://engineering.fb.com/wp-includes/js/wp-emoji-release.min.js?ver=7.1.5"}}
+</script>
+<script type="module">
+/*! This file is auto-generated */
+var e="script#wp-emoji-settings",t=document.querySelector(e);if(!(t instanceof HTMLScriptElement))throw new Error("Element missing: "+e);const r=JSON.parse(t.text),s=(window._wpemojiSettings=r,"wpEmojiSettingsSupports"),o=["flag","emoji"];function i(e){try{var t={supportTests:e,timestamp:(new Date).valueOf()};sessionStorage.setItem(s,JSON.stringify(t))}catch(e){}}function c(e,t,n){e.clearRect(0,0,e.canvas.width,e.canvas.height),e.fillText(t,0,0);t=new Uint32Array(e.getImageData(0,0,e.canvas.width,e.canvas.height).data);e.clearRect(0,0,e.canvas.width,e.canvas.height),e.fillText(n,0,0);const r=new Uint32Array(e.getImageData(0,0,e.canvas.width,e.canvas.height).data);return t.every((e,t)=>e===r[t])}function p(e,t){e.clearRect(0,0,e.canvas.width,e.canvas.height),e.fillText(t,0,0);var n=e.getImageData(16,16,1,1);for(let e=0;e<n.data.length;e++)if(0!==n.data[e])return!1;return!0}function u(e,t,n,r){switch(t){case"flag":return n(e,"\ud83c\udff3\ufe0f\u200d\u26a7\ufe0f","\ud83c\udff3\ufe0f\u200b\u26a7\ufe0f")?!1:!n(e,"\ud83c\udde8\ud83c\uddf6","\ud83c\udde8\u200b\ud83c\uddf6")&&!n(e,"\ud83c\udff4\udb40\udc67\udb40\udc62\udb40\udc65\udb40\udc6e\udb40\udc67\udb40\udc7f","\ud83c\udff4\u200b\udb40\udc67\u200b\udb40\udc62\u200b\udb40\udc65\u200b\udb40\udc6e\u200b\udb40\udc67\u200b\udb40\udc7f");case"emoji":return!r(e,"\ud83e\u1fac8")}return!1}function f(e,t,n,r){let a;const s=(a="undefined"!=typeof WorkerGlobalScope&&self instanceof WorkerGlobalScope?new OffscreenCanvas(300,150):document.createElement("canvas")).getContext("2d",{willReadFrequently:!0}),o=(s.textBaseline="top",s.font="600 32px Arial",{});return e.forEach(e=>{o[e]=t(s,e,n,r)}),o}function a(e){var t=document.createElement("script");t.src=e,t.defer=!0,document.head.appendChild(t)}r.supports={everything:!0,everythingExceptFlag:!0},new Promise(t=>{let n=function(){try{var e=JSON.parse(sessionStorage.getItem(s));if("object"==typeof e&&"number"==typeof e.timestamp&&(new Date).valueOf()<e.timestamp+604800&&"object"==typeof e.supportTests)return e.supportTests}catch(e){}return null}();if(!n){if("undefined"!=typeof Worker&&"undefined"!=typeof OffscreenCanvas&&"undefined"!=typeof URL&&URL.createObjectURL&&"undefined"!=typeof Blob)try{var e="postMessage("+f.toString()+"("+[JSON.stringify(o),u.toString(),c.toString(),p.toString()].join(",")+"));",r=new Blob([e],{type:"text/javascript"});const a=new Worker(URL.createObjectURL(r),{name:"wpTestEmojiSupports"});return void(a.onmessage=e=>{i(n=e.data),a.terminate(),t(n)})}catch(e){}i(n=f(o,u,c,p))}t(n)}).then(e=>{for(const n in e)r.supports[n]=e[n],r.supports.everything=r.supports.everything&&r.supports[n],"flag"!==n&&(r.supports.everythingExceptFlag=r.supports.everythingExceptFlag&&r.supports[n]);var t;r.supports.everythingExceptFlag=r.supports.everythingExceptFlag&&!r.supports.flag,r.supports.everything||((t=r.source||{}).concatemoji?a(t.concatemoji):t.wpemoji&&t.twemoji&&(a(t.twemoji),a(t.wpemoji)))});
+//# sourceURL=https://engineering.fb.com/wp-includes/js/wp-emoji-loader.min.js
+</script>
+
+</body>
+
+</html>
