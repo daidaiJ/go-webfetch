@@ -5,6 +5,15 @@
 
 ## 已修复问题
 
+### ✅ 标题 class 与单链接块保留（2026-12-03）
+
+**改动**: `parse/html.go` — 新增 `retainStructure`，在 readability 提取前做两项结构修正：
+
+- 去掉 `h1`–`h6` 的 class。go-readability 的 unlikely-candidate 正则包含 `header`，`longform-header-two` 这类标题 class 会导致整个标题被删除。
+- 只包含一个文本链接的 `div` 转成 `p`。readability 对 `div` 的 `weight < 25 && linkDensity > 0.2` 规则会删掉整块，链接文字随之消失；`p` 不参与该规则。
+- 页面导航用的 `div.header` 等容器仍按原规则剔除，没有全局豁免 `header` class。
+- 覆盖：`parse/structure_retention_test.go` 固定标题保留、链接文字保留、header-like div 仍被剔除三条契约；修复前两条用例分别复现标题与链接丢失。
+
 ### ✅ 代码块保留与正文元数据（2026-11-27）
 
 **改动**: `parse/html.go`、`parse/protect.go`

@@ -75,6 +75,10 @@ func processHTML(ctx context.Context, htmlContent string, baseURL string, diag *
 		diag.StagePreCleanLen = len(cleaned)
 	}
 
+	// 1.1 结构保留：readability 会按 class 名删除标题、按链接密度删除
+	// 只包一个链接的 div；在提取前修正这两类 guaranteed-loss 模式。
+	cleaned = retainStructure(cleaned)
+
 	// 2. 结构保护：在 readability 提取前，确保关键结构标签不被误删
 	anchored := anchorStructure(cleaned)
 	if diag != nil {
@@ -180,6 +184,53 @@ func processHTML(ctx context.Context, htmlContent string, baseURL string, diag *
 		TableHeadersPromoted: promoted,
 		TitleInjected:        titleInjected,
 	}, nil
+}
+
+// retainStructure 修正 readability 的两条可预期误删规则：
+//  1. 标题 class 命中 unlikely-candidate 正则（如 longform-header-two 含
+//     header）会被整块删除。标题的 class 只影响样式，提取前直接去掉。
+//  2. 只包一个链接的 div 链接密度为 1，会被 cleanConditionally 整块删除。
+//     将这类 div 改成 p，保留链接文字；p 不参与该规则。
+//
+// 两项都只作用于结构语义，不影响正文容器判定。
+func retainStructure(htmlContent string) string {
+	doc, err := goquery.NewDocumentFromReader(strings.NewReader(htmlContent))
+	if err != nil {
+		return htmlContent
+	}
+
+	doc.Find("h1, h2, h3, h4, h5, h6").RemoveAttr("class")
+
+	doc.Find("div").Each(func(_ int, s *goquery.Selection) {
+		if !isLoneLinkBlock(s) {
+			return
+		}
+		s.RemoveAttr("class")
+		s.Nodes[0].Data = "p"
+	})
+
+	out, _ := doc.Html()
+	return out
+}
+
+// isLoneLinkBlock reports whether s is a div whose only element child is a
+// text link and whose own text is exactly that link's text. Nested blocks,
+// mixed text and multi-link containers are left untouched.
+func isLoneLinkBlock(s *goquery.Selection) bool {
+	if len(s.Nodes) == 0 || s.ParentsFiltered("p").Length() > 0 {
+		return false
+	}
+	children := s.Children()
+	if children.Length() != 1 {
+		return false
+	}
+	link := children.First()
+	if goquery.NodeName(link) != "a" {
+		return false
+	}
+	href, _ := link.Attr("href")
+	text := strings.TrimSpace(link.Text())
+	return href != "" && text != "" && strings.TrimSpace(s.Text()) == text
 }
 
 // anchorStructure 在 readability 提取前保护关键结构信息
