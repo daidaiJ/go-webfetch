@@ -40,6 +40,9 @@ type Config struct {
 	MaxContentLength int           // 输出给 LLM 的内容上限，默认 100000（100KB）
 	FileOutputDir    string        // 文件输出目录，默认 os.TempDir()/webfetch/
 	FileTTL          time.Duration // 文件保留时间，默认 24h
+	// Store 自定义大文本输出写入器；nil 时使用内置 FileStore。
+	// 实现该接口可把内容写到网络端点、对象存储或任意位置。
+	Store StoreWriter
 
 	// ── 反爬 ──
 	FastFailWAF bool // 遇 WAF 立即失败，默认 true
@@ -89,12 +92,23 @@ func (c Config) withDefaults() Config {
 	return c
 }
 
+// StoreWriter 是大内容落盘时使用的输出写入器。
+// 默认实现写入本地文件；下游可实现该接口把内容流式写到网络端点或对象存储。
+type StoreWriter = parse.StoreWriter
+
+// Cleaner 是 StoreWriter 的可选扩展。自定义存储实现 Clean 后，
+// CleanFiles 会委托给它；未实现时 CleanFiles 对该存储不执行清理。
+type Cleaner interface {
+	Clean() (int, error)
+}
+
 // Engine 抓取引擎
 type Engine struct {
 	config   Config
 	client   *fetch.Client
 	detector *fetch.Detector
-	store    *store.FileStore
+	store    StoreWriter
+	cleaner  Cleaner
 }
 
 // PDFOption 定制 PDF 解析行为（ParsePDFFile / ParsePDFBytes / ParsePDFURL 的可选参数）。
@@ -142,16 +156,25 @@ func New(cfg Config) (*Engine, error) {
 		return nil, fmt.Errorf("create http client: %w", err)
 	}
 
-	fs, err := store.NewFileStore(cfg.FileOutputDir, cfg.FileTTL)
-	if err != nil {
-		return nil, fmt.Errorf("create file store: %w", err)
+	output := cfg.Store
+	var cleaner Cleaner
+	if output != nil {
+		cleaner, _ = output.(Cleaner)
+	} else {
+		fs, err := store.NewFileStore(cfg.FileOutputDir, cfg.FileTTL)
+		if err != nil {
+			return nil, fmt.Errorf("create file store: %w", err)
+		}
+		output = fs
+		cleaner = fs
 	}
 
 	e := &Engine{
 		config:   cfg,
 		client:   client,
 		detector: fetch.NewDetector(),
-		store:    fs,
+		store:    output,
+		cleaner:  cleaner,
 	}
 
 	return e, nil
@@ -209,9 +232,12 @@ func pdfParseResultToPDFResult(pr *parse.PDFParseResult) *PDFResult {
 	}
 }
 
-// CleanFiles 清理过期的缓存文件
+// CleanFiles 清理过期的缓存文件；自定义存储未实现 Cleaner 时返回 (0, nil)。
 func (e *Engine) CleanFiles() (int, error) {
-	return e.store.Clean()
+	if e.cleaner == nil {
+		return 0, nil
+	}
+	return e.cleaner.Clean()
 }
 
 // Close 释放资源
@@ -251,6 +277,9 @@ func (e *Engine) fetchInternal(ctx context.Context, rawURL string, opts *FetchOp
 		MaxInlineChars:   maxChars,
 		MaxContentLength: e.config.MaxContentLength,
 		Store:            e.store,
+	}
+	if opts != nil && opts.Store != nil {
+		parseOpts.Store = opts.Store
 	}
 	if opts != nil && (opts.PDFPages != nil || opts.PDFMaxPages != nil) {
 		po := applyPDFOpts(e.config, nil)

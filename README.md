@@ -89,11 +89,37 @@ webfetch.Config{
     MaxContentLength: 100000,  // 100KB 内容上限
     FileOutputDir:    "",      // 默认 os.TempDir()/webfetch/
     FileTTL:          24 * time.Hour,
+    Store:            nil,     // 自定义输出写入器；nil 使用内置 FileStore
 
     // 代理
     ProxyURL: "", // 支持 http/https/socks5
 }
 ```
+
+## 自定义输出（网络 / 对象存储）
+
+`Config.Store` 可以替换内置的本地文件存储；`FetchOptions.Store` 可以按单次调用覆盖。
+实现 `webfetch.StoreWriter` 即可把大文本流式写到 HTTP 端点、S3 或任意位置：
+
+```go
+type remoteStore struct{}
+
+func (s *remoteStore) WriteMarkdown(content, title, sourceURL string) (string, int, int, string, error) {
+    return s.WriteMarkdownFromReader(strings.NewReader(content), title, sourceURL)
+}
+
+func (s *remoteStore) WriteMarkdownFromReader(r io.Reader, title, sourceURL string) (string, int, int, string, error) {
+    // 边上传边统计行数/字符数；返回的标识会写进 FetchResult.FilePath。
+    id, lines, chars, err := upload(r)
+    return id, lines, chars, "", err
+}
+
+engine, _ := webfetch.New(webfetch.Config{Store: &remoteStore{}})
+```
+
+写入器的返回值与内置 `FileStore` 一致：路径或远端标识、总行数、总字符数、前 5 行预览。
+自定义存储可选实现 `webfetch.Cleaner`（`Clean() (int, error)`），实现后 `CleanFiles` 会委托给它。
+文件名与唯一性由写入器自己负责；内置 `FileStore` 使用 `O_EXCL` 独占创建，不会覆盖已有结果。
 
 ## 错误类型
 

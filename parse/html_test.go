@@ -179,9 +179,9 @@ func TestProcessHTML_FallbackToHeuristic(t *testing.T) {
 
 func TestProcessHTML_TitleExtraction(t *testing.T) {
 	tests := []struct {
-		name    string
-		html    string
-		want    string
+		name string
+		html string
+		want string
 	}{
 		{
 			name: "og:title priority",
@@ -261,7 +261,7 @@ func TestAnchorStructure_MarksTags(t *testing.T) {
 func TestBuildOutput_InlineMode(t *testing.T) {
 	// 小内容应该 inline
 	short := "Hello\nWorld"
-	out := buildOutput(short, "Test", 200, "text/plain", Options{
+	out := buildOutput(short, "Test", 200, "text/plain", "", Options{
 		MaxInlineLines: 100,
 		MaxInlineChars: 0,
 	})

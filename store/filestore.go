@@ -3,6 +3,7 @@ package store
 import (
 	"bufio"
 	"crypto/sha256"
+	"errors"
 	"fmt"
 	"io"
 	"os"
@@ -35,11 +36,17 @@ func (fs *FileStore) WriteMarkdown(content string, title string, sourceURL strin
 	// 生成预览（前 5 行有效内容，跳过空行和分隔线）
 	summary = strings.Join(extractPreview(lines, 5), "\n")
 
-	// 生成文件名
-	filename := fs.buildFilename(title, sourceURL)
-	filePath = filepath.Join(fs.dir, filename)
-
-	if err := os.WriteFile(filePath, []byte(content), 0o644); err != nil {
+	f, filePath, err := fs.createOutputFile(title, sourceURL)
+	if err != nil {
+		return "", 0, 0, "", err
+	}
+	if _, err := f.WriteString(content); err != nil {
+		f.Close()
+		os.Remove(filePath)
+		return "", 0, 0, "", fmt.Errorf("write file: %w", err)
+	}
+	if err := f.Close(); err != nil {
+		os.Remove(filePath)
 		return "", 0, 0, "", fmt.Errorf("write file: %w", err)
 	}
 
@@ -48,18 +55,12 @@ func (fs *FileStore) WriteMarkdown(content string, title string, sourceURL strin
 
 // WriteMarkdownFromReader 流式写入，不在内存中持有完整内容
 func (fs *FileStore) WriteMarkdownFromReader(r io.Reader, title string, sourceURL string) (filePath string, totalLines int, totalChars int, summary string, err error) {
-	filename := fs.buildFilename(title, sourceURL)
-	filePath = filepath.Join(fs.dir, filename)
-
-	f, err := os.Create(filePath)
+	f, filePath, err := fs.createOutputFile(title, sourceURL)
 	if err != nil {
-		return "", 0, 0, "", fmt.Errorf("create file: %w", err)
+		return "", 0, 0, "", err
 	}
-	defer f.Close()
 
 	writer := bufio.NewWriter(f)
-	defer writer.Flush()
-
 	scanner := bufio.NewScanner(r)
 	var previewLines []string
 	lineCount := 0
@@ -77,31 +78,61 @@ func (fs *FileStore) WriteMarkdownFromReader(r io.Reader, title string, sourceUR
 	}
 
 	if err := scanner.Err(); err != nil {
+		f.Close()
+		os.Remove(filePath)
 		return "", 0, 0, "", fmt.Errorf("read content: %w", err)
+	}
+	if err := writer.Flush(); err != nil {
+		f.Close()
+		os.Remove(filePath)
+		return "", 0, 0, "", fmt.Errorf("write file: %w", err)
+	}
+	if err := f.Close(); err != nil {
+		os.Remove(filePath)
+		return "", 0, 0, "", fmt.Errorf("write file: %w", err)
 	}
 
 	summary = strings.Join(previewLines, "\n")
 	return filePath, lineCount, charCount, summary, nil
 }
 
-// buildFilename 生成文件名：{YYYYMMDD}_{HHMMSS}_{title_slug}_{hash6}.md
-func (fs *FileStore) buildFilename(title string, sourceURL string) string {
-	now := time.Now()
-	datePart := now.Format("20060102_150405")
+const maxFilenameAttempts = 100
 
+// createOutputFile 以 O_EXCL 独占创建输出文件，文件名格式为
+// {YYYYMMDD}_{HHMMSS}_{title_slug}_{hash6}.md。同一秒内的同名/同 URL
+// 并发写入会通过更换 hash 种子重试，落到不同文件名，避免互相覆盖。
+func (fs *FileStore) createOutputFile(title, sourceURL string) (*os.File, string, error) {
+	datePart := time.Now().Format("20060102_150405")
+	slug := filenameSlug(title)
+
+	for attempt := 1; attempt <= maxFilenameAttempts; attempt++ {
+		seed := sourceURL
+		if attempt > 1 {
+			seed = fmt.Sprintf("%s\x00%d", sourceURL, attempt)
+		}
+		name := fmt.Sprintf("%s_%s_%s.md", datePart, slug, shortHash(seed))
+		path := filepath.Join(fs.dir, name)
+		f, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o644)
+		if err == nil {
+			return f, path, nil
+		}
+		if !errors.Is(err, os.ErrExist) {
+			return nil, "", fmt.Errorf("create file: %w", err)
+		}
+	}
+	return nil, "", fmt.Errorf("create file: %d filename collisions", maxFilenameAttempts)
+}
+
+func filenameSlug(title string) string {
 	slug := slugify(title)
 	if slug == "" {
-		slug = "untitled"
+		return "untitled"
 	}
 	// 截断到 40 字符
 	if len(slug) > 40 {
-		slug = slug[:40]
-		slug = strings.TrimRight(slug, "-_")
+		slug = strings.TrimRight(slug[:40], "-_")
 	}
-
-	hash := shortHash(sourceURL)
-
-	return fmt.Sprintf("%s_%s_%s.md", datePart, slug, hash)
+	return slug
 }
 
 // Clean 清理过期文件，返回清理数量

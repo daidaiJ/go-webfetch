@@ -1,9 +1,18 @@
 # go-webfetch 反反爬改进记录
 
-> 最后更新: 2026-11-27
+> 最后更新: 2026-12-14
 > 版本: v0.2.0（TLS 指纹伪装 + 重试 + 系统代理）
 
 ## 已修复问题
+
+### ✅ 输出文件碰撞与 source URL 透传（2026-12-14）
+
+**改动**: `parse/router.go`、`store/filestore.go`
+
+- `buildOutput` 接收并转发 `baseURL`，`WriteMarkdownFromReader` 不再把 sourceURL 写成空串；`sha256("")` 固定得到 `e3b0c4`，同秒同标题的多个结果会落到同一文件名。
+- 文件改为 `O_CREATE|O_EXCL` 独占创建；同秒同名时更换 hash 种子重试（最多 100 次），仍保持 `{YYYYMMDD}_{HHMMSS}_{slug}_{hash6}.md` 命名，TTL 清理与本地清理正则无需变更。
+- 写入失败时删除半成品文件。
+- 覆盖：`store/filestore_collision_test.go` 并发同 URL/同标题写入得到互不覆盖的独立文件，且不同 source URL 进入文件名 hash；`parse/router_test.go` 校验落盘路径拿到调用方 baseURL。对应 websearch-mcpserver Issue #38。
 
 ### ✅ 标题 class 与单链接块保留（2026-12-03）
 

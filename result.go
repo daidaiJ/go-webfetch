@@ -67,6 +67,9 @@ type FetchOptions struct {
 	MaxInlineLines *int
 	MaxInlineChars *int
 
+	// Store 覆盖本次调用的输出写入器；nil 时沿用 Config.Store。
+	Store StoreWriter
+
 	// PDF 内容（application/pdf）解析选项，nil 字段用默认值
 	// （MaxPages 200 + Heuristic）。PDFPages 非空时按指定页解析，
 	// 优先于 PDFMaxPages。

@@ -124,7 +124,7 @@ func ProcessResponse(ctx context.Context, resp *fhttp.Response, baseURL string, 
 		return nil, fmt.Errorf("unsupported content type: %s", ct)
 	}
 
-	out := buildOutput(md, title, resp.StatusCode, ct, opts)
+	out := buildOutput(md, title, resp.StatusCode, ct, baseURL, opts)
 	if htmlResult != nil {
 		out.Byline = htmlResult.Byline
 		out.PublishedTime = htmlResult.PublishedTime
@@ -142,7 +142,7 @@ func ProcessResponse(ctx context.Context, resp *fhttp.Response, baseURL string, 
 }
 
 // buildOutput 决策 inline / saved_to_file
-func buildOutput(markdown string, title string, statusCode int, ct string, opts Options) *Output {
+func buildOutput(markdown string, title string, statusCode int, ct string, sourceURL string, opts Options) *Output {
 	lines := strings.Split(markdown, "\n")
 	totalLines := len(lines)
 	totalChars := len(markdown)
@@ -165,7 +165,7 @@ func buildOutput(markdown string, title string, statusCode int, ct string, opts 
 
 	// 写入文件（流式，不在内存中持有完整内容）
 	filePath, fLines, fChars, summary, err := opts.Store.WriteMarkdownFromReader(
-		strings.NewReader(markdown), title, "")
+		strings.NewReader(markdown), title, sourceURL)
 	if err != nil {
 		// 写文件失败 fallback 到 inline
 		return &Output{
