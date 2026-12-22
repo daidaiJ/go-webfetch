@@ -9,7 +9,7 @@ type FetchResult struct {
 	Title       string        `json:"title"`
 	StatusCode  int           `json:"status_code"`
 	ContentType string        `json:"content_type"`
-	Method      string        `json:"method"` // "native-http" | "headless" | "direct"
+	Method      string        `json:"method"` // "tls-impersonation"
 	FetchedAt   time.Time     `json:"fetched_at"`
 	Elapsed     time.Duration `json:"elapsed"`
 
@@ -47,7 +47,7 @@ type PDFResult struct {
 	Title      string `json:"title"`
 	PageCount  int    `json:"page_count"`      // 文档总页数（不受 Pages/MaxPages 影响）
 	Pages      []int  `json:"pages,omitempty"` // 实际提取的页码
-	Method     string `json:"method"`          // "go-fitz"
+	Method     string `json:"method"`          // "ledongthuc/pdf"
 
 	Mode     string `json:"mode"`
 	Markdown string `json:"markdown,omitempty"`

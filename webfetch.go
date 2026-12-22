@@ -342,17 +342,18 @@ func (e *Engine) fetchOnce(ctx context.Context, rawURL string, opts parse.Option
 	defer resp.Body.Close()
 
 	// 4xx/5xx 快速失败
-	if resp.StatusCode >= 400 {
-		if resp.StatusCode == 404 || resp.StatusCode == 410 {
-			return nil, "", &NotFoundError{URL: rawURL, StatusCode: resp.StatusCode}
-		}
-		return nil, "", fmt.Errorf("HTTP %d for %s", resp.StatusCode, rawURL)
+	if resp.StatusCode == 404 || resp.StatusCode == 410 {
+		return nil, "", &NotFoundError{URL: rawURL, StatusCode: resp.StatusCode}
 	}
 
-	// WAF 检测
+	// WAF 检测（先于通用 HTTP 错误，确保 403/429 归类为 WAFError）
 	detected, reason := e.detector.Detect(resp, resp.Body)
 	if detected {
 		return nil, "", &WAFError{Reason: reason, URL: rawURL}
+	}
+
+	if resp.StatusCode >= 400 {
+		return nil, "", fmt.Errorf("HTTP %d for %s", resp.StatusCode, rawURL)
 	}
 
 	contentType := resp.Header.Get("Content-Type")
