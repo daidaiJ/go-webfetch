@@ -21,16 +21,22 @@ Go 语言实现的网页抓取与 PDF 解析库，面向 AI Agent 场景设计�
 
 规则取舍与收益/耗时评估见 [docs/defuddle-rules-plan.md](docs/defuddle-rules-plan.md) 与 [docs/defuddle-rule-eval.md](docs/defuddle-rule-eval.md)，来源与许可见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
 
-### 2. 安全防护
+### 2. 安全防护与反爬
 
 - **SSRF 防护**：自动拦截私有 IP / 内网地址请求
-- **WAF 检测**：识别 Cloudflare、SafeLine（长亭雷池）、DataDome 等常见 WAF 拦截
+- **WAF 检测**：识别 Cloudflare、DataDome 等常见 WAF 拦截，以及 JS 渲染依赖页面
 - **404 快速失败**：明确的 `NotFoundError`，方便 Agent 快速判断 URL 是否有效
 - **空内容检测**：HTTP 200 但内容为空时返回 `EmptyContentError`（常见于反爬空壳页面）
+- **TLS 指纹与请求头**：默认使用 Chrome 131 TLS 指纹与完整 Chrome 请求头，强制 HTTP/1.1
+- **重试与退避**：429 / 502 / 503 指数退避重试，默认 3 次
+- **代理支持**：显式 `ProxyURL` 或 `UseSystemProxy`（读取环境变量，Windows 额外读取注册表）
 
 ### 3. PDF 解析
 
 支持本地文件和远程 URL 的 PDF 解析，自动清理中文 PDF 的单字换行噪声。
+
+- **页码选择**：`ParsePDFFile` / `ParsePDFBytes` / `ParsePDFURL` 可用 `WithPDFPages` 指定页码，`WithPDFMaxPages` 限制页数，`WithPDFHeuristic` 覆盖启发式开关
+- **页元数据**：`PDFResult` 返回 `PageCount`（文档总页数）与 `Pages`（实际提取页码）；`Fetch` 抓取 `application/pdf` 时也会回填到 `FetchResult`
 
 ### 4. Agent 友好输出
 
@@ -86,6 +92,8 @@ webfetch.Config{
     Timeout:       15 * time.Second,
     MaxRedirects:  5,
     UserAgent:     "...",
+    ExtraHeaders:  map[string]string{},
+    MaxRetries:    3, // 429/502/503 指数退避重试
 
     // 安全
     BlockPrivateIP: true,  // SSRF 防护
@@ -101,7 +109,11 @@ webfetch.Config{
     Store:            nil,     // 自定义输出写入器；nil 使用内置 FileStore
 
     // 代理
-    ProxyURL: "", // 支持 http/https/socks5
+    ProxyURL:       "",    // 支持 http/https/socks5
+    UseSystemProxy: false, // 读取 HTTP_PROXY/HTTPS_PROXY；Windows 额外读注册表
+
+    // PDF
+    PDFMaxPages: 200, // 最大解析页数；0 表示不截断
 }
 ```
 
@@ -130,6 +142,22 @@ engine, _ := webfetch.New(webfetch.Config{Store: &remoteStore{}})
 自定义存储可选实现 `webfetch.Cleaner`（`Clean() (int, error)`），实现后 `CleanFiles` 会委托给它。
 文件名与唯一性由写入器自己负责；内置 `FileStore` 使用 `O_EXCL` 独占创建，不会覆盖已有结果。
 
+## PDF 页码与选项
+
+```go
+// 指定页码（1-based，自动去重升序并过滤越界页）
+p, _ := engine.ParsePDFFile(ctx, "/path/report.pdf", webfetch.WithPDFPages([]int{1, 3, 5}))
+fmt.Printf("total=%d extracted=%v\n", p.PageCount, p.Pages)
+
+// 抓取远程 PDF 时指定页码
+r, _ := engine.FetchWithOpts(ctx, "https://example.com/report.pdf",
+    webfetch.FetchOptions{PDFPages: []int{1, 2}})
+fmt.Printf("total=%d extracted=%v\n", r.PageCount, r.Pages)
+```
+
+`ParsePDFFile` / `ParsePDFBytes` / `ParsePDFURL` 还支持 `WithPDFMaxPages(n)` 与 `WithPDFHeuristic(bool)`。
+`FetchResult` 同时携带 `Byline`、`PublishedTime`，以及 `PreBlocksInput` / `PreBlocksRestored` / `PreBlocksLost`、`TableHeadersPromoted`、`TitleInjected` 等抽取诊断字段。
+
 ## 错误类型
 
 | 类型 | 含义 |
@@ -138,6 +166,9 @@ engine, _ := webfetch.New(webfetch.Config{Store: &remoteStore{}})
 | `*WAFError` | 被 WAF/反爬拦截 |
 | `*EmptyContentError` | HTTP 200 但内容为空（反爬空壳页面） |
 | `*SSRFError` | 目标解析到私有 IP |
+| `*TimeoutError` | 请求超时 |
+| `*UnsupportedContentTypeError` | 不支持的 Content-Type |
+| `*PDFParseError` | PDF 解析失败（无文本层、加密、无有效页等） |
 
 ## 适用场景
 
@@ -151,10 +182,16 @@ engine, _ := webfetch.New(webfetch.Config{Store: &remoteStore{}})
 | 维度 | go-webfetch | 常见实现 |
 |------|------------|---------|
 | HTML→Markdown | readability + 启发式 + defuddle 噪声规则 + GFM 表格 | 正则剥标签 / html-to-text |
+| 反爬 | TLS 指纹 + Chrome 请求头 + 重试 + 代理 | 默认 Go UA / 无重试 |
 | 安全 | SSRF + WAF + 404 检测 | 无 |
 | 大文件 | 流式写文件 + Agent 提示 | 全部内存 / 截断 |
 | PDF | 解析 + 中文噪声清理 | 不支持 |
 | 输出 | 结构化 JSON（title/method/mode/lines） | 纯文本 |
+
+## 改进记录
+
+- 反爬与解析修复记录见 [ISSUES.md](ISSUES.md)。
+- v0.4.0 defuddle 规则吸收的规划、评估与实施结果见 [docs/defuddle-rules-plan.md](docs/defuddle-rules-plan.md) 与 [docs/defuddle-rule-eval.md](docs/defuddle-rule-eval.md)。
 
 ## License
 

@@ -1,6 +1,8 @@
-# go-webfetch 设计文档 v2
+# go-webfetch 设计文档 v3
 
 > Go 原生 Web 抓取 + PDF 解析引擎 — 可复用 Go 包，集成到其他项目
+>
+> 最后同步: 2026-12-22（对应 v0.4.0 实现）
 
 ---
 
@@ -22,12 +24,12 @@
 |---|--------|---------|-----|
 | 1 | HTML→MD | 成熟高星维护库 | `github.com/JohannesKaufmann/html-to-markdown` (1.2k★, 活跃维护) |
 | 2 | 正文提取 | go-readability + CSS 启发式 fallback | `github.com/go-shiori/go-readability` + goquery 启发式 |
-| 3 | HTML 清理 | goquery（见下方说明） | `github.com/PuerkitoBio/goquery` |
-| 4 | PDF 解析 | 成熟高星维护库 | `github.com/pdfcpu/pdfcpu` (1.8k★, 活跃维护, 纯 Go) |
-| 5 | 无头浏览器 | 可选配置，运行时开关 | `github.com/go-rod/rod` — 最轻量 Go 无头浏览器，自动管理 Chromium |
-| 6 | 文件存储 | 固定目录 + 时间哈希 | `{dir}/{YYYYMMDD_HHMMSS}_{title_slug}_{hash6}.md` |
+| 3 | HTML 清理 | goquery + defuddle 规则集 | `github.com/PuerkitoBio/goquery` + [kepano/defuddle](https://github.com/kepano/defuddle) v0.19.13 规则（MIT） |
+| 4 | PDF 解析 | 纯 Go PDF 文本提取库 | `github.com/ledongthuc/pdf` |
+| 5 | HTTP 客户端 | TLS 指纹伪装 + 浏览器请求头 | `github.com/bogdanfinn/tls-client`（Chrome 131 指纹，强制 HTTP/1.1） |
+| 6 | 文件存储 | 固定目录 + 时间哈希 | `{dir}/{YYYYMMDD}_{HHMMSS}_{title_slug}_{hash6}.md` |
 | 7 | 包结构 | 对外表现多包，内部按需拆分 | 见 §3 |
-| 8 | PDF 启发式 | 可配置开关 | `Config.PDFHeuristic bool` |
+| 8 | PDF 启发式 | 默认开启，可单次调用覆盖 | `WithPDFHeuristic(bool)` / `Config.PDFMaxPages` |
 
 ### 关于 goquery 的必要性
 
@@ -39,11 +41,15 @@ goquery 的职责：  在 readability 提取前后做 DOM 操作
 
 具体分工：
   提取前（goquery）：
-    - 移除噪声标签：header/footer/nav/aside/sidebar/form/advertisement
-    - 移除隐藏元素：display:none / visibility:hidden
+    - 移除噪声标签：header/footer/nav/aside/form/svg/iframe 等
+    - 移除隐藏元素：defuddle 隐藏扫描 + display:none / visibility:hidden / opacity:0
+    - defuddle 精确/部分匹配选择器清理
+    - 结构保留：去掉标题 class、单链接 div 转 p、保护关键结构标签
     - 这些噪声会干扰 readability 的评分算法，提前清除提高准确率
 
   提取后（goquery）：
+    - 正文内容模式清理：目录、related、作者/分享/订阅块、面包屑等
+    - 标题 permalink 锚点清理与标题扁平化
     - 链接绝对化：将相对 href 转为绝对 URL
     - 标题提取 fallback：og:title → <title> → <h1>
     - 启发式 fallback 路径：当 readability 失败时，用 goquery 做 CSS 选择器链选取
@@ -57,43 +63,46 @@ goquery 的职责：  在 readability 提取前后做 DOM 操作
 
 ```
 go-webfetch/
-├── go.mod                          # module github.com/yourname/go-webfetch
+├── go.mod                          # module github.com/daidaiJ/go-webfetch
 │
-├── webfetch.go                     # 公共门面：Engine, New(), Config, Fetch(), ParsePDF*()
-├── result.go                       # FetchResult, PDFResult 类型定义
-├── errors.go                       # WAFError, SSRFError, TimeoutError, PDFParseError
+├── webfetch.go                     # 公共门面：Engine, New(), Config, Fetch(), ParsePDF*(), PDFOption
+├── result.go                       # FetchResult, PDFResult, FetchOptions
+├── errors.go                       # WAFError, SSRFError, TimeoutError, EmptyContentError, NotFoundError, ...
 │
 ├── fetch/
-│   ├── client.go                   # HTTP 客户端封装（超时/UA/重定向/流式下载）
+│   ├── client.go                   # tls-client（Chrome 131 指纹）、Chrome 请求头、重试、代理
+│   ├── client_proxy_windows.go     # Windows 系统代理读取
+│   ├── client_proxy_other.go       # 非 Windows 平台占位
 │   ├── detector.go                 # 反爬/WAF 检测
-│   └── headless.go                 # //go:build headless — chromedp 封装
+│   └── detector_test.go            # WAF 检测单元测试
 │
 ├── parse/
-│   ├── html.go                     # HTML 清理 + 正文提取 + html→md 管线
-│   ├── pdf.go                      # PDF 解析管线（pdfcpu + 可选启发式）
-│   └── router.go                   # Content-Type 分派
+│   ├── html.go                     # HTML 预清理、结构保护、readability/启发式、html→md 管线
+│   ├── protect.go                  # <pre> 代码块保护与回填
+│   ├── rules_data.go               # defuddle 规则数据（来源/版本/commit/MIT）
+│   ├── rules_selectors.go          # 隐藏元素扫描、精确/部分选择器、Aho-Corasick、保护逻辑
+│   ├── rules_content.go            # 正文内容模式清理、标题锚点清理与扁平化
+│   ├── pdf.go                      # PDF 解析管线（ledongthuc/pdf + 页码选择 + 启发式）
+│   ├── router.go                   # Content-Type 分派、输出决策、StoreWriter 接口
+│   └── testdata/pages/             # 28 个 golden 页面离线样本
 │
 ├── guard/
 │   └── ssrf.go                     # SSRF 防护：DNS→IP→内网校验
 │
 ├── store/
-│   └── filestore.go                # 文件写入 + TTL 清理 + 时间哈希命名
+│   └── filestore.go                # 文件写入 + TTL 清理 + 时间哈希命名 + O_EXCL 独占创建
 │
-├── webfetch_test.go                # 集成测试
-├── fetch/
-│   └── detector_test.go            # WAF 检测单元测试
-├── parse/
-│   ├── html_test.go
-│   └── pdf_test.go
-└── testdata/
-    ├── sample.html
-    └── sample.pdf
+├── docs/
+│   ├── defuddle-rules-plan.md      # defuddle 规则取舍与实施记录
+│   └── defuddle-rule-eval.md       # 收益/耗时评估
+├── THIRD_PARTY_NOTICES.md          # 第三方规则来源与 MIT 许可
+└── ISSUES.md                       # 反爬与解析改进记录
 ```
 
 **对外暴露：**
-- `import "github.com/yourname/go-webfetch"` — 主包，包含 Engine 和所有公共类型
-- 内部子包 `fetch/` `parse/` `guard/` `store/` 仅内部使用，不对外暴露
-- 调用方只感知一个 import 路径
+- `import "github.com/daidaiJ/go-webfetch"` — 主包，包含 Engine 和所有公共类型
+- 内部子包 `fetch/` `parse/` `guard/` `store/` 由主包编排，调用方只感知一个 import 路径
+- `parse.ProcessHTML` 可用于离线 HTML 转换（测试与消费方集成使用）
 
 ---
 
@@ -104,16 +113,15 @@ go-webfetch/
 ```go
 type Config struct {
     // ── HTTP ──
-    UserAgent       string            // 默认 Chrome 124 UA
-    ExtraHeaders    map[string]string
+    UserAgent       string            // 默认 Chrome 131 UA
+    ExtraHeaders    map[string]string // 额外请求头
     Timeout         time.Duration     // 单次请求超时，默认 15s
     MaxRedirects    int               // 默认 5
 
     // ── 代理 ──
     ProxyURL        string            // HTTP 代理地址，如 "http://user:pass@host:port"
-                                        // 支持 http/https/socks5 协议
-                                        // 空字符串表示不使用代理
-                                        // 也可通过 HTTP_PROXY/HTTPS_PROXY 环境变量设置
+                                        // 支持 http/https/socks5；优先级高于系统代理
+    UseSystemProxy  bool              // 读取 HTTP_PROXY/HTTPS_PROXY；Windows 额外读取注册表
 
     // ── 安全 ──
     BlockPrivateIP  bool              // SSRF 防护，默认 true
@@ -121,23 +129,20 @@ type Config struct {
     MaxBodyBytes    int64             // 下载上限，默认 5MB
 
     // ── 内容输出 ──
-    MaxInlineLines  int               // Markdown 超过此行数则写文件，默认 100
-    MaxInlineChars  int               // Markdown 超过此字符数则写文件，默认 0（不启用）
-                                        // 两者同时设置时，任一条件触发即写文件
-    FileOutputDir   string            // 文件输出目录，默认 os.TempDir()/webfetch/
-    FileTTL         time.Duration     // 文件保留时间，默认 24h
+    MaxInlineLines   int              // Markdown 超过此行数则写文件，默认 100
+    MaxInlineChars   int              // Markdown 超过此字符数则写文件，默认 0（不启用）
+    MaxContentLength int              // 内容超过此字符数写文件，默认 100000（100KB）
+    FileOutputDir    string           // 文件输出目录，默认 os.TempDir()/webfetch/
+    FileTTL          time.Duration    // 文件保留时间，默认 24h
+    Store            StoreWriter      // 自定义输出写入器；nil 使用内置 FileStore
 
     // ── 反爬 ──
-    FastFailWAF     bool              // 遇 WAF 立即失败，默认 true
-
-    // ── 无头浏览器（可选，运行时开关）──
-    Headless          bool            // 是否启用，默认 false
-    HeadlessTimeout   time.Duration   // 浏览器超时，默认 30s
-    HeadlessWaitAfter time.Duration   // 页面加载后等待 JS 执行，默认 500ms
+    FastFailWAF      bool             // 保留字段；引擎固定快速失败，遇 WAF 返回 WAFError
+    MaxRetries       int              // 最大重试次数，默认 3（429/502/503 指数退避）
 
     // ── PDF ──
-    PDFMaxPages     int               // 最大解析页数，默认 200
-    PDFHeuristic    bool              // 是否启用启发式结构化（标题/列表/段落识别），默认 true
+    PDFMaxPages      int              // 最大解析页数，默认 200；0 表示不截断
+    PDFHeuristic     bool             // 默认 true；单次调用用 WithPDFHeuristic(false) 覆盖
 }
 ```
 
@@ -150,19 +155,31 @@ type FetchResult struct {
     Title       string        `json:"title"`
     StatusCode  int           `json:"status_code"`
     ContentType string        `json:"content_type"`
-    Method      string        `json:"method"`          // "native-http" | "headless" | "direct"
+    Method      string        `json:"method"` // "tls-impersonation"
     FetchedAt   time.Time     `json:"fetched_at"`
     Elapsed     time.Duration `json:"elapsed"`
 
     Mode        string        `json:"mode"`            // "inline" | "saved_to_file"
-    Markdown    string        `json:"markdown,omitempty"`        // Mode=inline 时有值
-    FilePath    string        `json:"file_path,omitempty"`       // Mode=saved_to_file 时有值
+    Markdown    string        `json:"markdown,omitempty"`
+    FilePath    string        `json:"file_path,omitempty"`
 
-    // saved_to_file 时的元数据 + agent 引导信息
     TotalLines  int           `json:"total_lines,omitempty"`
     TotalChars  int           `json:"total_chars,omitempty"`
-    Summary     string        `json:"summary,omitempty"`         // 前 5 行预览
-    AgentHint   string        `json:"agent_hint,omitempty"`      // 引导 agent 分段读取的提示
+    Summary     string        `json:"summary,omitempty"`
+    AgentHint   string        `json:"agent_hint,omitempty"`
+
+    // PDF 内容（application/pdf）时携带
+    PageCount   int           `json:"page_count,omitempty"` // 文档总页数
+    Pages       []int         `json:"pages,omitempty"`      // 实际提取的页码
+
+    // 网页正文元数据与抽取诊断
+    Byline               string     `json:"byline,omitempty"`
+    PublishedTime        *time.Time `json:"published_time,omitempty"`
+    PreBlocksInput       int        `json:"pre_blocks_input,omitempty"`
+    PreBlocksRestored    int        `json:"pre_blocks_restored,omitempty"`
+    PreBlocksLost        int        `json:"pre_blocks_lost,omitempty"`
+    TableHeadersPromoted int        `json:"table_headers_promoted,omitempty"`
+    TitleInjected        bool       `json:"title_injected,omitempty"`
 
     Error       string        `json:"error,omitempty"`
     ErrorType   string        `json:"error_type,omitempty"`
@@ -171,8 +188,9 @@ type FetchResult struct {
 type PDFResult struct {
     SourcePath  string        `json:"source_path"`
     Title       string        `json:"title"`
-    PageCount   int           `json:"page_count"`
-    Method      string        `json:"method"`           // "pdfcpu"
+    PageCount   int           `json:"page_count"`      // 文档总页数（不受 Pages/MaxPages 影响）
+    Pages       []int         `json:"pages,omitempty"` // 实际提取的页码
+    Method      string        `json:"method"`          // "ledongthuc/pdf"
 
     Mode        string        `json:"mode"`
     Markdown    string        `json:"markdown,omitempty"`
@@ -186,6 +204,14 @@ type PDFResult struct {
     Error       string        `json:"error,omitempty"`
     ErrorType   string        `json:"error_type,omitempty"`
 }
+
+type FetchOptions struct {
+    MaxInlineLines *int
+    MaxInlineChars *int
+    Store          StoreWriter // 覆盖本次调用的输出写入器；nil 沿用 Config.Store
+    PDFPages       []int       // 抓取 PDF 时按指定页解析（1-based）
+    PDFMaxPages    *int
+}
 ```
 
 ### 4.3 AgentHint 生成规则
@@ -197,19 +223,8 @@ type PDFResult struct {
 //    建议不要一次性读取，可用以下方式探索：
 //    - read_file(path, offset=0, limit=100) 分段读取
 //    - grep_search('关键字', path) 搜索定位目标段落
-//    预览（前 5 行）：
+//    预览（前 5 行有效内容，跳过空行与分隔线）：
 //    {Summary}"
-
-// 示例输出：
-//   "内容已写入 /tmp/webfetch/20260528_143052_design-doc_a3f2b1.md，
-//    共 487 行（18230 字符），内容较长。
-//    建议不要一次性读取，可用以下方式探索：
-//    - read_file(path, offset=0, limit=100) 分段读取
-//    - grep_search('关键字', path) 搜索定位目标段落
-//    预览（前 5 行）：
-//    # Design Document
-//    ## Overview
-//    This document describes..."
 ```
 
 ### 4.4 引擎 API
@@ -221,13 +236,21 @@ func New(cfg Config) (*Engine, error)
 func (e *Engine) Fetch(ctx context.Context, url string) (*FetchResult, error)
 func (e *Engine) FetchWithOpts(ctx context.Context, url string, opts FetchOptions) (*FetchResult, error)
 
-// ── PDF 解析（独立工具，可单独对外暴露）──
-func (e *Engine) ParsePDFFile(ctx context.Context, filePath string) (*PDFResult, error)
-func (e *Engine) ParsePDFBytes(ctx context.Context, data []byte, name string) (*PDFResult, error)
-func (e *Engine) ParsePDFURL(ctx context.Context, url string) (*PDFResult, error)
+// ── PDF 解析（可选 PDFOption 覆盖 Config 默认值）──
+func (e *Engine) ParsePDFFile(ctx context.Context, filePath string, opts ...PDFOption) (*PDFResult, error)
+func (e *Engine) ParsePDFBytes(ctx context.Context, data []byte, name string, opts ...PDFOption) (*PDFResult, error)
+func (e *Engine) ParsePDFURL(ctx context.Context, url string, opts ...PDFOption) (*PDFResult, error)
+
+func WithPDFPages(pages []int) PDFOption     // 1-based，自动去重升序、过滤越界页；优先于 MaxPages
+func WithPDFMaxPages(n int) PDFOption        // 0 表示不截断
+func WithPDFHeuristic(b bool) PDFOption
+
+// ── 自定义输出 ──
+type StoreWriter = parse.StoreWriter // WriteMarkdown / WriteMarkdownFromReader
+type Cleaner interface { Clean() (int, error) }
 
 // ── 维护 ──
-func (e *Engine) CleanFiles() (int, error)
+func (e *Engine) CleanFiles() (int, error) // 自定义存储未实现 Cleaner 时返回 (0, nil)
 func (e *Engine) Close() error
 ```
 
@@ -242,7 +265,8 @@ URL
  │
  ▼
 ┌──────────────────┐
-│ 1. URL 校验       │  格式/长度/协议白名单
+│ 1. URL 规范化     │  trim；GitHub blob URL → raw URL
+│    + 校验         │  格式/长度/协议白名单
 └───────┬──────────┘
         ▼
 ┌──────────────────┐
@@ -250,20 +274,22 @@ URL
 └───────┬──────────┘
         ▼
 ┌──────────────────┐
-│ 3. HTTP GET       │  流式下载，5MB 硬上限，手动管理重定向
+│ 3. HTTP GET       │  tls-client Chrome 131 指纹 + Chrome 请求头
+│                   │  HTTP/1.1；429/502/503 指数退避重试（默认 3 次）
+│                   │  代理：ProxyURL > 系统代理 > 无代理
 └───────┬──────────┘
         ▼
 ┌──────────────────┐
-│ 4. WAF 检测       │  状态码/响应头/响应体前8KB 扫描
+│ 4. 状态码快速失败  │  404/410 → NotFoundError；其他 4xx/5xx → 错误
 └───────┬──────────┘
-        │
-   ┌────┴──────────────┐
-   │ 触发 WAF?          │
-   ├─ 是 + Headless=on  → chromedp 渲染 → 取渲染后 DOM → 走 5
-   ├─ 是 + Headless=off → 返回 WAFError（快速失败，不重试）
-   └─ 否 ──────────────▼
+        ▼
 ┌──────────────────┐
-│ 5. Content-Type   │
+│ 5. WAF 检测       │  状态码/响应头/响应体前 8KB 扫描（见 §7）
+└───────┬──────────┘
+        │ 命中 → WAFError（快速失败，无无头浏览器降级）
+        ▼
+┌──────────────────┐
+│ 6. Content-Type   │
 │    分派            │
 └───────┬──────────┘
         │
@@ -278,13 +304,21 @@ URL
    └───────┬───────┘
            ▼
 ┌──────────────────┐
-│ 7. 输出决策       │  lines > MaxInlineLines || chars > MaxInlineChars ?
-└───────┬──────────┘        （任一条件满足即写文件，MaxInlineChars=0 则不参与判断）
+│ 7. 空内容检测     │  title 为空且正文 < 50 字符 → EmptyContentError
+└───────┬──────────┘
+        ▼
+┌──────────────────┐
+│ 8. 输出决策       │  lines > MaxInlineLines || chars > MaxInlineChars
+│                   │  || chars > MaxContentLength ?
+└───────┬──────────┘
    ┌────┴────┐
    ▼         ▼
   inline    saved_to_file
-  返回文本   写入文件，返回路径+行数+AgentHint
+  返回文本   写入文件（StoreWriter），返回路径+行数+AgentHint
+             写文件失败时 fallback 到 inline
 ```
+
+`FetchResult.Method` 当前固定为 `tls-impersonation`。
 
 ### 5.2 HTML 处理子管线（步骤⑥详细展开）
 
@@ -304,20 +338,42 @@ URL
 ┌─────────────────────────────────┐
 │ ⑥-a goquery 预清理              │
 │  移除噪声标签：                   │
-│    header, footer, nav, aside,   │
-│    .sidebar, .ad, .advertisement,│
-│    form, input, button, svg,     │
-│    iframe, embed, object         │
+│    script, style, noscript,      │
+│    template, header, footer,     │
+│    nav, aside, form, input,      │
+│    button, textarea, select,     │
+│    svg, iframe, embed, object,   │
+│    applet, dialog, menu          │
+│  defuddle 噪声清理：              │
+│    - 隐藏元素扫描（hidden class、 │
+│      style display/visibility/   │
+│      opacity、aria-hidden 等）    │
+│    - 166 条精确选择器             │
+│    - 547 条部分匹配（539 字面量  │
+│      走 Aho-Corasick + 8 正则）   │
 │  class 按 token 匹配，保留        │
 │  has-sidebar / sidebar-visible   │
-│  等布局名；不删 html/body        │
-│  移除隐藏元素：                   │
-│    [style*="display:none"]       │
-│    [style*="visibility:hidden"]  │
+│  等布局名；不删 html/body         │
+│  跳过含代码块占位符的容器         │
+│  保护响应式显示 class、脚注列表、  │
+│  表头表格、inline/level section  │
+│  id、math/paywall 等              │
 └───────┬─────────────────────────┘
         ▼
 ┌─────────────────────────────────┐
-│ ⑥-b go-readability 正文提取      │
+│ ⑥-a2 结构保留（retainStructure） │
+│  - 去掉 h1–h6 的 class           │
+│  - 只含一个链接的 div 转 p        │
+└───────┬─────────────────────────┘
+        ▼
+┌─────────────────────────────────┐
+│ ⑥-b 结构锚定（anchorStructure）  │
+│  给标题/列表/表格/代码块/引用等   │
+│  加 data-wf-struct 标记           │
+└───────┬─────────────────────────┘
+        ▼
+┌─────────────────────────────────┐
+│ ⑥-c go-readability 正文提取      │
 │  输入：预清理后的完整 HTML         │
 │  输出：正文区域的 HTML 片段        │
 │  附带：标题、作者、发布日期        │
@@ -327,34 +383,45 @@ URL
    │ 提取成功?           │
    │ (正文 ≥ 200 字符)   │
    ├─ 是 → 使用 readability 结果
-   └─ 否 → ⑥-c CSS 启发式 fallback
+   └─ 否 → CSS 启发式 fallback
               main > article > [role=main]
               > .post-content > .article-content
-              > [class*="content"] > [id*="content"]
-              > body
+              > .entry-content > .post-body
+              > [class*="content"] > [class*="article"]
+              > [id*="content"] > [id*="article"] > body
         │
         ▼
 ┌─────────────────────────────────┐
-│ ⑥-d goquery 后处理               │
+│ ⑥-d 正文清理与后处理             │
 │  回填 <pre> 占位符（丢失计数）     │
+│  defuddle 内容模式清理：          │
+│    - 目录 / TOC 列表              │
+│    - related / 推荐区块           │
+│    - 作者简介 / CTA / 分享订阅块   │
+│    - boilerplate / 元数据列表     │
+│    - 面包屑 / 卡片网格 / 尾部孤立标题│
+│  标题 permalink 锚点清理与扁平化   │
 │  正文缺标题时补 H1                │
-│  无 <th> 表格按灰底/粗体提升表头   │
+│  无 <th> 表格按保守规则提升表头    │
 │  链接绝对化：相对 href → 绝对 URL  │
 │  （跳过 <pre> 内的代码示例）       │
 │  标题提取：og:title > <title> > h1│
 │  标题校正：正文 H1 去站点后缀/摘要 │
 │  og:title 误填站点名时改用文章标题  │
+│  byline/published 回退到 meta 提取 │
 └───────┬─────────────────────────┘
         ▼
 ┌─────────────────────────────────┐
 │ ⑥-e html-to-markdown 转换        │
+│  GFM 插件（表格、代码块、列表）    │
 │  heading_style: ATX              │
-│  strip: [img] (可选保留)          │
 │  保留：表格、代码块、链接、列表    │
 └───────┬─────────────────────────┘
         ▼
-     Markdown 文本
+     Markdown 文本（cleanMarkdown 折叠多余空行）
 ```
+
+规则来源与许可见 `THIRD_PARTY_NOTICES.md`，规则取舍与收益/耗时见 `docs/defuddle-rules-plan.md`、`docs/defuddle-rule-eval.md`。
 
 ### 5.3 ParsePDF 管线
 
@@ -363,52 +430,52 @@ URL
  │
  ▼
 ┌──────────────────┐
-│ 1. 输入归一化      │  URL → 下载到临时文件；bytes → 写临时文件
+│ 1. 输入归一化      │  URL → 下载字节；bytes → 写临时文件
 └───────┬──────────┘
         ▼
 ┌──────────────────┐
-│ 2. pdfcpu 逐页提取 │  提取每页纯文本 + 元数据（标题/作者）
+│ 2. 页码选择        │  Pages 非空 → 去重升序并过滤越界页
+│                   │  否则按 MaxPages 截前 N 页（<=0 全部）
+│                   │  无有效页 → PDFParseError
 └───────┬──────────┘
         ▼
 ┌──────────────────┐
-│ 3. 是否启用启发式? │  Config.PDFHeuristic
+│ 3. ledongthuc/pdf │  逐页提取纯文本；跳过空页
+│    逐页提取        │  页间以 --- 分隔
+└───────┬──────────┘
+        ▼
+┌──────────────────┐
+│ 4. 文本清理        │  合并 CJK/数字/标点单字行与短 CJK 行
+│    cleanPDFText   │  折叠多余空行
+└───────┬──────────┘
+        ▼
+┌──────────────────┐
+│ 5. 是否启用启发式? │  WithPDFHeuristic / 默认 true
 └───────┬──────────┘
         │
    ┌────┴────┐
    │         │
    ▼ off     ▼ on
  直接拼接    ┌──────────────────────────┐
- 页间 ---    │ 3-a 段落合并              │
-             │   单行断句 → 合并为段落    │
-             │                           │
-             │ 3-b 标题识别               │
-             │   • 全大写行 → # 标题      │
-             │   • 短行(<60char)+后跟空行  │
-             │     → ## 标题              │
-             │   • 数字编号开头(1./2./I.)  │
-             │     + 短行 → # 标题        │
-             │                           │
-             │ 3-c 列表识别               │
-             │   • 行首 •/-/*/→ → 无序列表 │
-             │   • 行首 数字. → 有序列表   │
-             │                           │
-             │ 3-d 代码块识别              │
-             │   • 连续缩进 ≥4 空格行     │
-             │     → ``` 包裹             │
-             │                           │
-             │ 3-e 清理                   │
-             │   • 移除纯页码行            │
-             │   • 移除页眉页脚重复行      │
-             │   • 页间插入 --- 分隔线     │
+ 页间 ---    │ 段落/标题/列表/代码块识别  │
+             │  • 全大写行 + 后跟空行 → # │
+             │  • 章节编号行 → #         │
+             │  • 短行(<60) + 后跟空行   │
+             │    且不以句号结尾 → ##    │
+             │  • •/-/*/→/· → 无序列表   │
+             │  • 数字. → 有序列表       │
+             │  • 连续缩进 ≥4 空格 → 代码│
+             │  • 移除纯页码行           │
              └──────────────────────────┘
         │
         ▼
 ┌──────────────────┐
-│ 4. 拼装 Markdown   │  标题 + 元数据头 + 正文
+│ 6. 拼装结果        │  标题取首个非空且 <200 字符的行
+│                   │  返回 PageCount（总页数）与 Pages（提取页码）
 └───────┬──────────┘
         ▼
 ┌──────────────────┐
-│ 5. 输出决策        │  同 Fetch：lines > MaxInlineLines || chars > MaxInlineChars ?
+│ 7. 输出决策        │  同 Fetch：行数/字符数/内容上限判断
 └──────────────────┘
 ```
 
@@ -416,14 +483,16 @@ URL
 
 ```go
 // 场景 A：学术论文/技术文档 → 启用启发式（结构信息有价值）
-engine, _ := webfetch.New(webfetch.Config{PDFHeuristic: true})
+engine, _ := webfetch.New(webfetch.Config{})
 
-// 场景 B：纯文本型 PDF（发票/表格/表单）→ 关闭启发式（避免误判）
-engine, _ := pdfcpu.New(pdfcpu.Config{PDFHeuristic: false})
+// 场景 B：纯文本型 PDF（发票/表格/表单）→ 单次调用关闭启发式
+p, _ := engine.ParsePDFFile(ctx, "/path/invoice.pdf", webfetch.WithPDFHeuristic(false))
+
+// 指定页码（1-based）
+p, _ = engine.ParsePDFFile(ctx, "/path/report.pdf", webfetch.WithPDFPages([]int{1, 3, 5}))
 ```
 
-启发式基于 pdfcpu 提取的**纯文本**做模式匹配，不依赖 HTML 信息。
-pdfcpu 本身已提供文本+位置信息，足够支撑标题/列表/段落的启发式识别。
+启发式基于 ledongthuc/pdf 提取的**纯文本**做模式匹配，不依赖 HTML 信息。
 
 ---
 
@@ -438,8 +507,8 @@ pdfcpu 本身已提供文本+位置信息，足够支撑标题/列表/段落的�
 
 组成：
   YYYYMMDD_HHMMSS  — 抓取时间，agent 一眼能看出文件新旧
-  title_slug       — 标题的 URL-safe slug（截断到 40 字符，仅保留 [a-z0-9-]）
-  hash6            — sha256(url)[:6]，防同名冲突
+  title_slug       — 标题的 URL-safe slug（Unicode 字母/数字转小写，其他转 -，截断到 40 字符）
+  hash6            — sha256(sourceURL)[:6]，防同名冲突
 
 写入规则：
   - 以 O_CREATE|O_EXCL 独占创建；同秒内同名时更换 hash 种子重试（最多 100 次），绝不覆盖已有结果
@@ -470,24 +539,35 @@ agent 友好性：
 // 检测维度（全部基于单次响应，< 5ms 开销）
 
 // 1. HTTP 状态码 + 响应头
-403/429 + Server: cloudflare    → waf_blocked:cloudflare
-403/429 + CF-RAY 头存在         → waf_blocked:cloudflare
-403/429 + x-datadome-* 头      → waf_blocked:datadome
+403/429 + Server 含 cloudflare 或存在 CF-RAY → waf_blocked:cloudflare
+存在 X-DD-B / X-Datadome 头                   → waf_blocked:datadome
+403                                          → waf_blocked:forbidden
+429                                          → waf_blocked:rate_limited
 
 // 2. 响应体前 8KB 关键词扫描
-challenge-platform, turnstile, jschl, cf-chl-bypass,
-checking your browser, just a moment, 安全验证, 验证码, 人机验证
+challenge-platform, jschl, cf-chl-bypass,
+checking your browser, just a moment, attention required,
+安全验证, 验证码, 人机验证, 访问异常, unusual traffic,
+are you a human, verify you are human
+turnstile 仅在 Cloudflare 环境或响应体 < 2000 字节时参与匹配，避免误判
 
-// 3. 已知反爬域名（精确+后缀匹配）
-zhihu.com, weixin.qq.com, x.com, twitter.com, reddit.com
-
-// 4. JS 渲染依赖检测
-正文 < 500 字符 且 <script> 标签 > 5 个 → js_render_required
+// 3. JS 渲染依赖检测
+enable javascript, requires javascript, 请启用 javascript, 请启用js
+  → js_render_required
 
 // 快速失败策略：
-//   检测到 WAF + Headless=off → 立即返回 WAFError
-//   检测到 WAF + Headless=on  → 降级到 chromedp
-//   任何情况下不重试原始请求
+//   检测到 WAF → 立即返回 WAFError
+//   当前版本未集成无头浏览器降级
+```
+
+HTTP 客户端层（`fetch/client.go`）：
+
+```
+- tls-client Chrome 131 TLS 指纹，强制 HTTP/1.1
+- 完整 Chrome 请求头（含 UA 共 13 项），按浏览器顺序发送
+- 429/502/503 指数退避重试，默认 3 次（1s 起、5s 封顶 + 0–500ms 抖动）
+- 代理优先级：显式 ProxyURL > 系统代理（环境变量 / Windows 注册表）> 无代理
+- GitHub blob URL 自动转为 raw.githubusercontent.com
 ```
 
 ---
@@ -498,10 +578,9 @@ zhihu.com, weixin.qq.com, x.com, twitter.com, reddit.com
 // 调用方可 errors.As 判断错误类型
 
 type WAFError struct {
-    Reason string   // "cloudflare_403" | "challenge_detected" | "js_render_required"
+    Reason string   // "waf_blocked:cloudflare" | "challenge_detected:..." | "js_render_required" 等
     URL    string
 }
-func (e *WAFError) Error() string
 
 type SSRFError struct {
     Host string
@@ -520,26 +599,43 @@ type PDFParseError struct {
     Source string   // 文件路径或 "bytes:{name}"
     Reason string
 }
+
+type EmptyContentError struct {
+    URL       string
+    Title     string
+    CharCount int
+}
+
+type NotFoundError struct {
+    URL        string
+    StatusCode int
+}
 ```
 
 ---
 
-## 9. 无头浏览器集成细节
+## 9. 抓取客户端与反反爬细节
 
 ```
-编译标签控制：
-  go build             → 不编译 headless.go，Engine.Headless=true 时 New() 返回错误
-  go build -tags headless → 编译 chromedp 封装，Headless=true 正常工作
+编译/运行形态：
+  纯 Go HTTP 客户端，无 CGO、无无头浏览器运行时依赖
+  go build 即可得到完整抓取能力
 
-运行时行为：
-  Config.Headless = false（默认）→ 纯 HTTP 抓取，遇到 WAF 快速失败
-  Config.Headless = true          → 遇到 WAF 时自动降级到 chromedp
-                                    渲染完成后取 innerHTML 走正常 HTML 管线
+请求特征：
+  tls-client Chrome 131 指纹 + Chrome 131 UA + 完整浏览器请求头
+  HTTP/1.1（规避 HTTP/2 SETTINGS 帧指纹与连接挂死）
 
-资源管理：
-  Engine.Close() 负责关闭 chromedp allocator context
-  单个 Engine 实例复用浏览器实例，不每次启动/关闭
-  HeadlessTimeout 控制单次导航超时（默认 30s）
+重试与退避：
+  仅重试网络错误与 429/502/503；404/410 快速失败
+  MaxRetries 默认 3，退避时间 1s/2s/4s（封顶 5s）+ 随机抖动
+
+代理：
+  ProxyURL 优先；UseSystemProxy 时先读 HTTP_PROXY/HTTPS_PROXY，
+  Windows 平台再读注册表 IE 代理设置
+
+边界：
+  Turnstile / JS 挑战页面需要浏览器执行 JS，纯 HTTP 客户端无法完成；
+  此类页面会返回 WAFError，由调用方决定代理或换源
 ```
 
 ---
@@ -551,21 +647,21 @@ type PDFParseError struct {
 engine, _ := webfetch.New(webfetch.Config{
     MaxInlineLines: 100,
     FileOutputDir:  "/tmp/webfetch-cache",
-    PDFHeuristic:   true,
 })
 
 // ── 也可以按字符数判断，或两者同时设置 ──
-engine, _ := webfetch.New(webfetch.Config{
+engine, _ = webfetch.New(webfetch.Config{
     MaxInlineLines: 200,             // 超过 200 行写文件
     MaxInlineChars: 50_000,          // 或超过 50000 字符写文件（任一触发）
     FileOutputDir:  "/tmp/webfetch-cache",
 })
 
-// ── 只按字符数，不按行数 ──
-engine, _ := webfetch.New(webfetch.Config{
-    MaxInlineLines: 0,               // 0 = 不启用行数判断
-    MaxInlineChars: 30_000,
-    FileOutputDir:  "/tmp/webfetch-cache",
+// ── 只按字符数，不按行数（Config 中 0 会回落默认 100，用 FetchOptions 覆盖）──
+noLineLimit := 0
+charLimit := 30_000
+r, _ := engine.FetchWithOpts(ctx, "https://example.com/article", webfetch.FetchOptions{
+    MaxInlineLines: &noLineLimit,
+    MaxInlineChars: &charLimit,
 })
 
 // 网页抓取
@@ -583,6 +679,26 @@ case "saved_to_file":
 p, _ := engine.ParsePDFFile(ctx, "/path/to/report.pdf")
 fmt.Printf("PDF: %d 页 → %s (%d 行)\n", p.PageCount, p.FilePath, p.TotalLines)
 
-// 远程 PDF（自动下载+解析）
-p, _ = engine.ParsePDFURL(ctx, "https://example.com/whitepaper.pdf")
+// 远程 PDF（自动下载+解析，指定页码）
+p, _ = engine.ParsePDFURL(ctx, "https://example.com/whitepaper.pdf", webfetch.WithPDFPages([]int{1, 2}))
+fmt.Printf("PDF: total=%d extracted=%v\n", p.PageCount, p.Pages)
+
+// 抓取 PDF 并指定页码
+r, _ = engine.FetchWithOpts(ctx, "https://example.com/report.pdf",
+    webfetch.FetchOptions{PDFPages: []int{1, 3}})
 ```
+
+---
+
+## 11. 优化与变更记录
+
+| 版本 | 内容 |
+|------|------|
+| v0.1.0 | 初始版本：Fetch / ParsePDF、SSRF、WAF 检测、输出落盘 |
+| v0.2.0 | TLS 指纹伪装（Chrome 131）、Chrome 请求头、HTTP/1.1、429/502/503 重试、系统代理 |
+| v0.3.0 | 代码块保护与正文元数据、标题校正、`«` 标题分隔符、28 页离线 golden 语料、PDF 页码选择与页元数据 |
+| v0.3.1 | 保留 header class 标题、单链接块文字 |
+| v0.3.2 | 输出文件 `O_EXCL` 独占创建、source URL 透传、自定义 `StoreWriter`/`Cleaner` |
+| v0.4.0 | 吸收 defuddle v0.19.13 内容清理规则：隐藏元素/精确/部分选择器、正文内容模式、标题 permalink 清理与扁平化 |
+
+详细修复记录见 [ISSUES.md](ISSUES.md)；v0.4.0 规则评估与实施见 [docs/defuddle-rules-plan.md](docs/defuddle-rules-plan.md)、[docs/defuddle-rule-eval.md](docs/defuddle-rule-eval.md)。

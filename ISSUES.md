@@ -1,9 +1,33 @@
 # go-webfetch 反反爬改进记录
 
-> 最后更新: 2026-12-14
-> 版本: v0.2.0（TLS 指纹伪装 + 重试 + 系统代理）
+> 最后更新: 2026-12-22
+> 版本: v0.4.0（defuddle 内容清理规则；累积 v0.2.0–v0.3.2 改进）
 
 ## 已修复问题
+
+### ✅ 正文噪声清理规则吸收（v0.4.0，2026-12-22）
+
+**改动**: `parse/rules_data.go`、`parse/rules_selectors.go`、`parse/rules_content.go`、`parse/html.go`
+
+- 吸收 [kepano/defuddle](https://github.com/kepano/defuddle) v0.19.13 内容清理规则（MIT，来源与许可见 `THIRD_PARTY_NOTICES.md`）：隐藏元素扫描、166 条精确选择器、547 条部分匹配（539 字面量走 Aho-Corasick + 8 条正则）、正文内容模式清理、标题 permalink 锚点清理与标题扁平化。
+- 内容模式覆盖目录、related/推荐、作者/分享/订阅块、boilerplate、元数据列表、面包屑、卡片网格、尾部孤立标题；在 defuddle 基础上补充 `Author` 标题识别。
+- 保护代码块、表格、脚注、标题锚点、响应式显示 class、布局工具类、math/paywall 等；`empty:hidden` 仅移除真正无子节点的元素。
+- 覆盖：`parse/defuddle_rules_test.go` 单测/反例护栏与 13 页 golden 噪声契约；28 个 golden 页面输出经消费方 `AssessContent` / `HasPageBody` 校验全部通过。
+- 评估与耗时：gitlab-docs +约 6%，kubernetes 约 47ms，juejin +约 18%；详见 `docs/defuddle-rules-plan.md`、`docs/defuddle-rule-eval.md`。
+
+### ✅ PDF 页码选择与页元数据（v0.3.0，2026-09-13）
+
+**改动**: `parse/pdf.go`、`parse/router.go`、`result.go`、`webfetch.go`
+
+- `ParsePDFFile` / `ParsePDFBytes` / `ParsePDFURL` 支持 `WithPDFPages`（1-based，自动去重升序、过滤越界页）、`WithPDFMaxPages`、`WithPDFHeuristic`。
+- `FetchOptions.PDFPages` / `PDFMaxPages` 支持抓取 PDF 时指定页码；`FetchResult` 与 `PDFResult` 增加 `PageCount`（总页数）与 `Pages`（实际提取页码），`ProcessResponse` 按 Content-Type 回填。
+- 覆盖：`parse/pdf_pages_test.go`。
+
+### ✅ 离线 golden 回归语料（v0.3.0，2026-11-27）
+
+**改动**: `parse/testdata/pages/`、`parse/golden_pages_test.go`
+
+- 固化 28 个完整网页 HTML 样本，覆盖代码块、标题、表格、目录/related 噪声等形状；契约测试锁定 `pre` 数量、代码标记、标题片段与表头提升数。
 
 ### ✅ 输出文件碰撞与 source URL 透传（2026-12-14）
 
@@ -98,8 +122,14 @@
 | `fetch/detector_test.go` | fhttp 类型适配 |
 | `parse/router.go` | fhttp.Response 类型适配 |
 | `parse/html_test.go` | fhttp 类型适配 |
-| `webfetch.go` | `UseSystemProxy` + `MaxRetries` + method: `tls-impersonation` |
+| `webfetch.go` | `UseSystemProxy` + `MaxRetries` + method: `tls-impersonation`；PDFOption 与 FetchOptions |
 | `webfetch_test.go` | 新增 WAF 绕过验证测试 |
+| `parse/pdf.go` | 页码选择、页元数据、ledongthuc/pdf 文本清理与启发式结构化 |
+| `parse/rules_data.go` | defuddle v0.19.13 规则数据（来源/版本/commit/MIT） |
+| `parse/rules_selectors.go` | 隐藏元素扫描、精确/部分选择器、Aho-Corasick、保护逻辑 |
+| `parse/rules_content.go` | 正文内容模式清理、标题锚点清理与扁平化 |
+| `parse/defuddle_rules_test.go` | 规则单测、反例护栏与 golden 噪声契约 |
+| `parse/testdata/pages/` | 28 个 golden 页面离线样本 |
 
 ---
 
