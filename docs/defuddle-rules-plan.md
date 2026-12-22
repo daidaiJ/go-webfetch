@@ -3,7 +3,7 @@
 > 基线：`kepano/defuddle` v0.19.13（commit `aabdc315`，2026-11-20，MIT），来源 https://github.com/kepano/defuddle
 > 目标：只补强 go-webfetch 现有 HTML → Markdown 管线的缺口，不替换 readability，不引入 JS 运行时。
 > 规则收益与耗时实测见 `docs/defuddle-rule-eval.md`（基于 28 个 golden 页面）。
-> 状态：已实施、合入 `main` 并发布为 v0.4.0（实现提交 `91e0531`，发布提交 `c4f7e36`，2026-12-22 推送 origin）。消费方 `D:\pro\websearch-mcpserver` 已升级到 v0.4.0 并新增 cleanfetch 噪声集成用例。详见第 6 节，规则来源与 MIT 许可见 `THIRD_PARTY_NOTICES.md`。
+> 状态：已实施、合入 `main` 并发布为 v0.4.0（实现提交 `91e0531`，发布提交 `c4f7e36`，2026-12-22 推送 origin）。消费方 `D:\pro\websearch-mcpserver` 已升级到 v0.4.0 并合入其 `master`（`7ffe431`），新增 cleanfetch 噪声集成用例。详见第 6 节，规则来源与 MIT 许可见 `THIRD_PARTY_NOTICES.md`。
 
 ## 1. 现状与差距
 
@@ -123,4 +123,4 @@ go-webfetch 当前管线（`parse/html.go`）：
 - 分支 `plan/defuddle-rules`：`c0033d0` 规划、`7c0d77b` 收益/耗时评估、`91e0531` 规则实现、`c4f7e36` 文档状态更新；已推送 origin。
 - 已快进合入 `main`（`bf54984..c4f7e36`）并推送 origin。
 - 发布标签 `v0.4.0`（annotated tag，指向 `c4f7e36`，位于 `main` 上），已推送 origin；沿用仓库既有做法以标签发布，未创建 GitHub Release。
-- 消费方 `D:\pro\websearch-mcpserver` 已把 `github.com/daidaiJ/go-webfetch` 升级到 `v0.4.0`，并新增 `pkg/fetch/webfetch/cleanfetch_noise_test.go`：用含目录/related/newsletter/author 噪声的 HTML 验证清理后不触发 `HasPageBody`/`AssessContent` 回退且行数低于 inline 阈值。
+- 消费方 `D:\pro\websearch-mcpserver` 已把 `github.com/daidaiJ/go-webfetch` 升级到 `v0.4.0`，提交 `7ffe431` 已推送到其 `master`；新增 `pkg/fetch/webfetch/cleanfetch_noise_test.go`：用含目录/related/newsletter/author 噪声的 HTML 验证清理后不触发 `HasPageBody`/`AssessContent` 回退且行数低于 inline 阈值。

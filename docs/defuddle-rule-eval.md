@@ -2,7 +2,7 @@
 
 > 语料：`parse/testdata/pages/` 全部 28 个 golden 页面
 > 对照基线：`kepano/defuddle` v0.19.13（commit `aabdc315`，MIT）
-> 主要消费方：`D:\pro\websearch-mcpserver` 的 `cleanfetch` 工具（已升级到 go-webfetch v0.4.0）
+> 主要消费方：`D:\pro\websearch-mcpserver` 的 `cleanfetch` 工具（`master` 已升级到 go-webfetch v0.4.0）
 > 本机环境：Windows，Go 1.27.1，Node 24.14，defuddle/node + linkedom
 > 结论先行：收益最明确且成本最低的是标题 permalink 锚点清理、精确选择器、部分匹配选择器（需用字面量多模式匹配实现）和正文内容模式清理中的目录/related/作者分享块；隐藏元素、元数据、small-images 在当前语料没有可见收益；评分、站点提取器、数学、脚注不吸收。
 
@@ -86,4 +86,4 @@ Go 原型耗时（28 页合计 / 单页平均 / 单页最大）：
 - 耗时：gitlab-docs-ci-yaml 1.07s（约 +6%），kubernetes-node-swap 约 47ms，juejin-performance 约 286ms（约 +18%）。
 - 消费方门控：28 个 golden 页面输出经 `websearch-mcpserver/pkg/fetch.AssessContent` 与 `HasPageBody` 校验，全部通过，无新增 `LowQuality`。
 - 发布状态：实现提交 `91e0531` 与文档提交 `c4f7e36` 已快进合入 `main` 并推送 origin，发布标签 `v0.4.0` 指向 `c4f7e36`；沿用仓库既有做法以标签发布，未创建 GitHub Release。
-- 消费方升级：`websearch-mcpserver` 已升级到 `v0.4.0`，新增 `pkg/fetch/webfetch/cleanfetch_noise_test.go` 覆盖目录/related/newsletter/author 噪声清理、质量门控通过与 inline 行数下降。
+- 消费方升级：`websearch-mcpserver` 已升级到 `v0.4.0`，提交 `7ffe431` 已推送到其 `master`；新增 `pkg/fetch/webfetch/cleanfetch_noise_test.go` 覆盖目录/related/newsletter/author 噪声清理、质量门控通过与 inline 行数下降。
