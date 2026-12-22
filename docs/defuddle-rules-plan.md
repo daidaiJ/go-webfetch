@@ -2,6 +2,7 @@
 
 > 基线：`kepano/defuddle` v0.19.13（commit `aabdc315`，2026-11-20，MIT）
 > 目标：只补强 go-webfetch 现有 HTML → Markdown 管线的缺口，不替换 readability，不引入 JS 运行时。
+> 规则收益与耗时实测见 `docs/defuddle-rule-eval.md`（基于 28 个 golden 页面）。
 
 ## 1. 现状与差距
 
@@ -21,7 +22,7 @@ go-webfetch 当前管线（`parse/html.go`）：
 
 | 缺口 | 现状 |
 |---|---|
-| 噪声选择器覆盖 | 仅 `sidebar/widget/banner/ad/advert/sponsor/promo` 7 类 token；defuddle 有 180 条精确选择器 + 590 条属性/class 部分匹配模式 |
+| 噪声选择器覆盖 | 仅 `sidebar/widget/banner/ad/advert/sponsor/promo` 7 类 token；defuddle 有 166 条精确选择器 + 547 条属性/class 部分匹配模式（539 条字面量、8 条正则） |
 | 隐藏元素 | 只看内联 `display:none` / `visibility:hidden`；漏 `opacity:0`、Tailwind `hidden`/`sm:hidden`、`[hidden]`/`aria-hidden` 等 |
 | 正文尾部/嵌入式噪声 | readability 提取后仍常带 related posts、newsletter、分享/作者名片、目录、面包屑、标签云、boilerplate |
 | HTML 标准化 | 无空元素清理、无多余 `<br>` 压缩、无布局表格拆解、无裸 span 展开、无标题内 permalink 清理、无 `javascript:` 链接展开 |
@@ -35,13 +36,13 @@ go-webfetch 当前管线（`parse/html.go`）：
 
 | # | Defuddle 模块 | 规模 | 补强点 | 落点 |
 |---|---|---:|---|---|
-| A1 | `removals/selectors.ts` + `constants.ts` 精确选择器 | 180 条 | 补全广告/分享/评论/订阅/导航/弹窗等明确噪声容器；保护规则（`pre/code` 内、表格单元格/行、响应式显示 class、标题只查 class、`aria-hidden` 数学/paywall 例外）一并移植 | 新增 `parse/rules_selectors.go`，接在 `preCleanHTML` |
-| A2 | `constants.ts` 部分匹配模式 + `selectors.ts` 匹配算法 | 590 条 | class/data-testid/id 关键词命中；分隔符 id 子串匹配、无分隔符 id 整词匹配，避免 `TheRoleOfThings` 被 `hero` 误伤 | 同上，分批启用 |
-| A3 | `removals/hidden.ts` | 94 行 | `opacity:0`、`[hidden]`、`aria-hidden="true"`、Tailwind `hidden`/`invisible` 及变体；含 math、paywall、响应式 show class 豁免 | `preCleanHTML` 的隐藏判定 |
+| A1 | `removals/selectors.ts` + `constants.ts` 精确选择器 | 166 条 | 补全广告/分享/评论/订阅/导航/弹窗等明确噪声容器；保护规则（`pre/code` 内、表格单元格/行、响应式显示 class、标题只查 class、`aria-hidden` 数学/paywall 例外）一并移植 | 新增 `parse/rules_selectors.go`，接在 `preCleanHTML` |
+| A2 | `constants.ts` 部分匹配模式 + `selectors.ts` 匹配算法 | 547 条 | class/data-testid/id 关键词命中；分隔符 id 子串匹配、无分隔符 id 整词匹配，避免 `TheRoleOfThings` 被 `hero` 误伤；539 条字面量用 Aho-Corasick 匹配，4 条 lookaround 模式改显式边界判断 | 同上，分批启用 |
+| A3 | `removals/hidden.ts` | 94 行 | `opacity:0`、`[hidden]`、`aria-hidden="true"`、Tailwind `hidden`/`invisible` 及变体；含 math、paywall、响应式 show class 豁免。golden 语料未观察到可见收益，低成本保留 | `preCleanHTML` 的隐藏判定 |
 | A4 | `removals/content-patterns.ts` + `content-boundary.ts` | 1326 + 139 行 | 正文内的 related posts、newsletter、author/share widget、目录、面包屑、eyebrow、hero header、TTS 播放器、boilerplate、尾部标签链接 | 新增 `parse/rules_content.go`，在正文提取后、回填前执行 |
-| A5 | `standardize.ts` 精选子集 | 1851 行取子集 | 空元素清理、多余 `<br>`、裸 span / data-as span / block span 展开、布局表格拆解、标题 permalink 清理、尾部孤立标题、孤立分隔线、`javascript:` 链接展开、标题包裹链接重排 | `parse/standardize.go`，在回填 `<pre>` 后、转 Markdown 前 |
+| A5 | `standardize.ts` 精选子集 | 1851 行取子集 | 空元素清理、多余 `<br>`、裸 span / data-as span / block span 展开、布局表格拆解、标题 permalink 清理、尾部孤立标题、孤立分隔线、`javascript:` 链接展开、标题包裹链接重排。其中标题 permalink 清理收益最大、成本最低，优先落地 | `parse/standardize.go`，在回填 `<pre>` 后、转 Markdown 前 |
 | A6 | `elements/code.ts` 中通用部分 | 524 行 | 行号表格/高亮器包裹归一为 `<pre><code>`、语言 class 探测、`<code><pre>` 非法嵌套修正 | 现有 `protect.go` 前后，先对照 28 个 golden 页面找缺口再移植 |
-| A7 | `metadata.ts` 精选子集 | 772 行取子集 | schema.org JSON-LD、占位值过滤、author/published/description/site/language 兜底；标题剥离站点名规则已有，不重复 | `parse/html.go` 元数据提取 + `HTMLResult`/`Output` 字段 |
+| A7 | `metadata.ts` 精选子集 | 772 行取子集 | schema.org JSON-LD、占位值过滤、author/published/description/site/language 兜底；golden 标题后缀问题 defuddle 也未解决，暂不吸收标题规则 | `parse/html.go` 元数据提取 + `HTMLResult`/`Output` 字段 |
 
 ### 部分吸收（先评估收益）
 
@@ -67,19 +68,21 @@ go-webfetch 当前管线（`parse/html.go`）：
 
 每个阶段独立可回滚，完成后跑全量 `go test ./...` 与 28 个 golden 页面，再进入下一阶段。
 
-1. **规则数据层**：把 defuddle 的精确选择器、部分匹配模式、豁免清单转成 Go 数据文件；顶部记录来源版本/commit 与 MIT 归属。新增 `LICENSE-defuddle` 或 `NOTICE` 摘录。
-2. **A1/A2/A3 噪声与隐藏元素**：
+1. **规则数据层**：把 defuddle 的精确选择器、部分匹配模式、豁免清单转成 Go 数据文件；顶部记录来源版本/commit 与 MIT 归属。新增 `LICENSE-defuddle` 或 `NOTICE` 摘录。字面量模式构建 Aho-Corasick，正则模式单独编译。
+2. **A5 标题 permalink 清理**：先做收益最大、成本最低的一项，再进入选择器阶段。
+3. **A1/A2/A3 噪声与隐藏元素**：
    - 精确选择器先全量启用，保留 defuddle 的保护判定：`pre/code` 内跳过、有表头结构的表格单元格/行跳过、标题只匹配 class、`hasResponsiveShowClass` 跳过、`data-wf-pre` 祖先跳过。
    - 部分匹配模式按类别分批（广告/分享、导航/页眉页脚、评论/订阅、社交/元数据），每批观察 golden 页面与新增 fixture 的误删率。
    - 隐藏元素补 `opacity:0`、`[hidden]`、`aria-hidden="true"`（数学与 paywall 例外）、Tailwind hidden 变体；`display:none` 中已有 math 豁免需补齐。
-3. **A4 正文内容模式清理**：先移植 `content-boundary.ts`（定位正文起点，区分正文前/正文后），再按类别移植：
+4. **A4 正文内容模式清理**：先移植 `content-boundary.ts`（定位正文起点，区分正文前/正文后），再按类别移植：
    - 尾部 related/推荐/标签链接、newsletter、author/share widget、社交计数；
    - 正文前面包屑、eyebrow、促销横幅、hero header；
-   - 目录列表（同页锚点占比 ≥ 80%）、TTS 播放器、boilerplate 固定文案。
+   - 目录列表（同页锚点占比 ≥ 80%）、TTS 播放器、boilerplate 固定文案；
+   - 按标题匹配的 related 段落规则，覆盖 `github-blog` 这类由 defuddle 评分规则处理的情况。
    - 只作用于提取后的正文节点，且每个删除分支保留保护条件（含标题/内容元素不删、有后续正文段落不删）。
-4. **A5 HTML 标准化子集**：按对 Markdown 输出的影响排序——空元素与空行、多余 `<br>`、裸 span / data-as / block span 展开、布局表格拆解、标题内 permalink 锚点、`javascript:` 链接、标题包裹链接重排。接入位置在 `restorePreBlocks` 之后、`converter.ConvertString` 之前；所有改动避开 `p[data-wf-pre]` 占位与已回填的 `<pre>`。
-5. **A6 代码块标准化**：先对比 defuddle `tests/fixtures/codeblocks--*`（15 个）与现有 `codeblock_test.go` / golden 样本，只补我们确实丢失或畸形输出的形状（行号表格、外层 `<code><pre>`、高亮器 class 语言探测）。
-6. **A7 元数据**：JSON-LD 解析 + 占位值过滤 + author/published/description/site/language 兜底；字段只在确有消费方时加到 `HTMLResult`/`Output`/`FetchResult`。
+5. **A5 其余 HTML 标准化子集**：按对 Markdown 输出的影响排序——空元素与空行、多余 `<br>`、裸 span / data-as / block span 展开、布局表格拆解、`javascript:` 链接、标题包裹链接重排。接入位置在 `restorePreBlocks` 之后、`converter.ConvertString` 之前；所有改动避开 `p[data-wf-pre]` 占位与已回填的 `<pre>`。
+6. **A6 代码块标准化**：先对比 defuddle `tests/fixtures/codeblocks--*`（15 个）与现有 `codeblock_test.go` / golden 样本，只补我们确实丢失或畸形输出的形状（行号表格、外层 `<code><pre>`、高亮器 class 语言探测）。
+7. **A7 元数据**：JSON-LD 解析 + 占位值过滤 + author/published/description/site/language 兜底；字段只在确有消费方时加到 `HTMLResult`/`Output`/`FetchResult`。
 
 ## 4. 测试与验收
 
