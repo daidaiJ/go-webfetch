@@ -3,7 +3,7 @@
 > 基线：`kepano/defuddle` v0.19.13（commit `aabdc315`，2026-11-20，MIT），来源 https://github.com/kepano/defuddle
 > 目标：只补强 go-webfetch 现有 HTML → Markdown 管线的缺口，不替换 readability，不引入 JS 运行时。
 > 规则收益与耗时实测见 `docs/defuddle-rule-eval.md`（基于 28 个 golden 页面）。
-> 状态：已按第 3 节顺序实施 A1/A2/A3/A4 与 A5 的标题锚点清理（见第 6 节）；规则来源与 MIT 许可见 `THIRD_PARTY_NOTICES.md`。
+> 状态：已实施并发布为 v0.4.0（分支 `plan/defuddle-rules`，实现提交 `91e0531`，2026-12-22 推送 origin；未合并 main）。消费方 `D:\pro\websearch-mcpserver` 仍依赖 v0.3.2，待升级。详见第 6 节，规则来源与 MIT 许可见 `THIRD_PARTY_NOTICES.md`。
 
 ## 1. 现状与差距
 
@@ -117,3 +117,9 @@ go-webfetch 当前管线（`parse/html.go`）：
 - `go test ./parse/ ./fetch/ ./guard/ ./store/ -count=1` 全部通过；`TestGoldenPages` 的 pre 数量、表头提升、标题与代码标记不变。根目录 `TestFetch_Integration_V2EX` 因外部站点返回 HTTP 403 失败，与本次改动无关。
 - 消费方回归：把 28 个 golden 页面的 Markdown 交给 `D:\pro\websearch-mcpserver` 的 `pkg/fetch.HasPageBody` 与 `pkg/fetch.AssessContent`，28/28 通过，无新增 `LowQuality`。
 - 耗时（本机 Windows，5 次取最小）：gitlab-docs-ci-yaml 1.07s（基线约 1.01s，+约 6%）；kubernetes-node-swap 约 47ms；juejin-performance 约 286ms（基线约 242ms，+约 18%）。
+
+提交与发布（2026-12-22）：
+
+- 分支 `plan/defuddle-rules`：`c0033d0` 规划、`7c0d77b` 收益/耗时评估、`91e0531` 规则实现，另有一条文档状态提交；已推送 origin。
+- 发布标签 `v0.4.0`（annotated tag，指向分支最新提交），已推送 origin；沿用仓库既有做法以标签发布，未创建 GitHub Release，未合并 `main`。
+- 消费方 `D:\pro\websearch-mcpserver` 仍依赖 `github.com/daidaiJ/go-webfetch v0.3.2`，尚未升级到 `v0.4.0`。
