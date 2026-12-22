@@ -12,6 +12,15 @@ Go 语言实现的网页抓取与 PDF 解析库，面向 AI Agent 场景设计�
 原始 HTML → 去噪 → 锚定结构 → readability 提取 → html-to-markdown(GFM) → 干净 Markdown
 ```
 
+在预清理与正文提取阶段吸收 [kepano/defuddle](https://github.com/kepano/defuddle) v0.19.13 的内容清理规则（MIT）：
+
+- 隐藏元素与 166 条精确 / 547 条部分匹配选择器去噪（字面量使用 Aho-Corasick）
+- 目录、related/推荐、作者/分享/订阅块、boilerplate、元数据列表、面包屑、卡片网格、尾部孤立标题清理
+- 标题 permalink 锚点清理与标题扁平化
+- 保护代码块、表格、脚注、标题锚点、响应式显示 class 与布局工具类
+
+规则取舍与收益/耗时评估见 [docs/defuddle-rules-plan.md](docs/defuddle-rules-plan.md) 与 [docs/defuddle-rule-eval.md](docs/defuddle-rule-eval.md)，来源与许可见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
+
 ### 2. 安全防护
 
 - **SSRF 防护**：自动拦截私有 IP / 内网地址请求
@@ -141,7 +150,7 @@ engine, _ := webfetch.New(webfetch.Config{Store: &remoteStore{}})
 
 | 维度 | go-webfetch | 常见实现 |
 |------|------------|---------|
-| HTML→Markdown | readability + 启发式 + GFM 表格 | 正则剥标签 / html-to-text |
+| HTML→Markdown | readability + 启发式 + defuddle 噪声规则 + GFM 表格 | 正则剥标签 / html-to-text |
 | 安全 | SSRF + WAF + 404 检测 | 无 |
 | 大文件 | 流式写文件 + Agent 提示 | 全部内存 / 截断 |
 | PDF | 解析 + 中文噪声清理 | 不支持 |
@@ -149,4 +158,4 @@ engine, _ := webfetch.New(webfetch.Config{Store: &remoteStore{}})
 
 ## License
 
-Apache License 2.0
+Apache License 2.0。第三方规则来源与许可见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
