@@ -2,6 +2,7 @@
 
 > 语料：`parse/testdata/pages/` 全部 28 个 golden 页面
 > 对照基线：`kepano/defuddle` v0.19.13（commit `aabdc315`，MIT）
+> 主要消费方：`D:\pro\websearch-mcpserver` 的 `cleanfetch` 工具（go-webfetch v0.3.2 → Jina 回退）
 > 本机环境：Windows，Go 1.27.1，Node 24.14，defuddle/node + linkedom
 > 结论先行：收益最明确且成本最低的是标题 permalink 锚点清理、精确选择器、部分匹配选择器（需用字面量多模式匹配实现）和正文内容模式清理中的目录/related/作者分享块；隐藏元素、元数据、small-images 在当前语料没有可见收益；评分、站点提取器、数学、脚注不吸收。
 
@@ -49,7 +50,25 @@ Go 原型耗时（28 页合计 / 单页平均 / 单页最大）：
 - 最大页面 gitlab：当前约 1012ms，精确选择器 +70ms、部分匹配 +17ms、隐藏 +5ms，增量约 9%。
 - 部分匹配若采用整条正则，kubernetes 单页会额外增加约 1s；采用字面量 Aho-Corasick 后降到约 40ms，这是能否吸收该规则组的关键实现约束。
 
-## 4. 对测试用例的落地建议
+## 4. 消费方适配：websearch-mcpserver / cleanfetch
+
+`websearch-mcpserver` 当前依赖 go-webfetch v0.3.2，主要在 `cleanfetch` 中调用（`pkg/fetch/webfetch/webfetch.go`）：
+
+- 抓取顺序：GitHub / StackExchange / Wikipedia / arXiv 站点特判 → 远端抓取链（按配置）→ 本地 go-webfetch → Jina Reader 回退。
+- 本地 inline 结果要过 `HasPageBody` 与 `pkg/fetch/quality.go` 的 `AssessContent`；判定 `nav_only` / `bot_check` 时返回 `LowQualityError`，`cleanfetch` 会尝试回退 Jina，未配置代理时直接报失败。
+- 默认 `max_inline_lines=100`，超过即写文件并让 agent 用 `result_ref` 分段读；批量抓取最多 5 个 URL 并发，共享总预算（默认 20s）与单 URL 预算（默认 30s）。
+- 工具响应里的标题、作者、发布时间由 `formatWebFetchResult` 补在头部；落盘文件和 `result_ref` 正文就是 go-webfetch 输出的 Markdown。
+
+据此调整优先级与验收：
+
+1. **目录/related/页尾链接清理的收益比通用场景更高**：这些块会抬高 `LinkTextShare`，短页面可能被 `AssessContent` 判成 `nav_only` 而触发不必要的 Jina 回退；同时会推高行数，让本可 inline 返回的页面跨过 100 行阈值，增加一次 `result_ref` 读取往返。
+2. **标题 permalink 锚点清理要显式做**：`AssessContent` 的 `countLinks` 会跳过 `#...` 同页锚点，质量门控不会拦截这类噪声，但它们直接进入落盘文件和 `result_ref` 正文，影响 agent 阅读。
+3. **元数据优先级降低**：消费方只用到 `Title`、`Byline`、`PublishedTime`（`articleMetaLine`）；JSON-LD 兜底可在作者/时间缺失时补全，但收益低于噪声清理。标题清洗在 golden 语料上无增量收益。
+4. **站点提取器继续不吸收**：GitHub、StackExchange、Wikipedia、arXiv 已由 `sitefetch` 专用接口覆盖，defuddle 对应 extractor 重复；X Article golden case 的通用问题（标题 class、单链接块、H1/表头）已在 v0.3.0–v0.3.2 处理，X 专用标题规则只在后续支持本地 HTML 入口时再评估。
+5. **性能预算充足**：cleanfetch 的耗时主要在 HTTP/HEAD/回退链；新增规则典型页面 +10–20ms，gitlab 最大页面 +9%，在 5 并发和 20s/30s 预算内可接受。仍需坚持 Aho-Corasick 字面量匹配，避免 kubernetes 类页面 +1s。
+6. **联调验收**：规则落地后把 golden 页面输出交给 `pkg/fetch.AssessContent` 回归，确认没有新增 `LowQuality`；在 websearch-mcpserver 侧补一条含目录/related 块的 `cleanfetch` 集成用例，断言输出不再触发回退且行数下降。随后把依赖从 v0.3.2 升级到新 tag/commit，公共 API 无需变更。
+
+## 5. 对测试用例的落地建议
 
 用现有 golden 页面做契约断言，不新增网络依赖：
 
@@ -59,3 +78,10 @@ Go 原型耗时（28 页合计 / 单页平均 / 单页最大）：
 4. 反例护栏：代码块中的 `ad`/`share`/`footer` 字样、`has-sidebar` 等布局 class、带表头表格的行列、`data-wf-pre` 占位及其祖先不得被新规则删除。
 5. 性能护栏：gitlab、kubernetes、juejin 三页的解析耗时相对当前基线增幅分别控制在约 10% / 80ms / 20% 以内（以本机测量为参考，测试中用宽松阈值防抖动）。
 6. 既有 `TestGoldenPages` 的 `pre` 数量、代码标记、标题片段、表头提升数保持不变。
+
+## 6. 实施结果（2026-12-22）
+
+- 已实施并合入当前分支：精确选择器、部分匹配（Aho-Corasick + 4 条显式边界判断 + 4 条普通正则）、隐藏元素、正文内容模式、标题 permalink 锚点清理与标题扁平化、尾部孤立标题清理；规则来源均为 https://github.com/kepano/defuddle（v0.19.13，commit `aabdc315`，MIT）。
+- golden 噪声回归：6 页标题锚点全部清除；freecodecamp/segmentfault 目录清除；github-blog related 与作者简介、ms-devblogs 作者简介、webdev `Published: June 30, 2026`、jetbrains 订阅块与 `Discover more`、cloudflare 页尾链接列表均不再出现；正文中提及 Cloudflare Radar 的句子保留。
+- 耗时：gitlab-docs-ci-yaml 1.07s（约 +6%），kubernetes-node-swap 约 47ms，juejin-performance 约 286ms（约 +18%）。
+- 消费方门控：28 个 golden 页面输出经 `websearch-mcpserver/pkg/fetch.AssessContent` 与 `HasPageBody` 校验，全部通过，无新增 `LowQuality`。

@@ -131,6 +131,9 @@ func processHTML(ctx context.Context, htmlContent string, baseURL string, diag *
 	contentHTML, lost := restorePreBlocks(contentHTML, blocks)
 	restored := len(blocks) - lost
 
+	// 5.1 正文内容模式清理与标题锚点清理（defuddle 规则）
+	contentHTML = cleanExtractedContent(contentHTML, title, extractDescription(htmlContent), baseURL)
+
 	// 6. 标题补 H1（readability 常把正文 H1 丢掉或改成 H2）
 	contentHTML, titleInjected := injectTitleH1(contentHTML, title)
 
@@ -280,18 +283,8 @@ func preCleanHTML(htmlContent string) string {
 		})
 	}
 
-	// 移除隐藏元素（含代码块的容器保留，交给后续回填/计数）
-	doc.Find("[style]").Each(func(_ int, s *goquery.Selection) {
-		if containsProtectedPre(s) {
-			return
-		}
-		style, _ := s.Attr("style")
-		lower := strings.ToLower(style)
-		if strings.Contains(lower, "display:none") || strings.Contains(lower, "display: none") ||
-			strings.Contains(lower, "visibility:hidden") || strings.Contains(lower, "visibility: hidden") {
-			s.Remove()
-		}
-	})
+	// 隐藏元素与 defuddle 噪声选择器（精确 + 部分匹配），跳过含代码块占位的容器
+	removeDefuddleNoise(doc)
 
 	// 移除广告相关的 class。class 按 token 匹配，避免 has-sidebar、
 	// sidebar-visible、grid-cols-sidebar-content 这类布局名被当成侧栏整块删除。

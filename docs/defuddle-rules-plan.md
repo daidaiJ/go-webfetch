@@ -1,8 +1,9 @@
 # 吸收 Defuddle 规则集规划
 
-> 基线：`kepano/defuddle` v0.19.13（commit `aabdc315`，2026-11-20，MIT）
+> 基线：`kepano/defuddle` v0.19.13（commit `aabdc315`，2026-11-20，MIT），来源 https://github.com/kepano/defuddle
 > 目标：只补强 go-webfetch 现有 HTML → Markdown 管线的缺口，不替换 readability，不引入 JS 运行时。
 > 规则收益与耗时实测见 `docs/defuddle-rule-eval.md`（基于 28 个 golden 页面）。
+> 状态：已按第 3 节顺序实施 A1/A2/A3/A4 与 A5 的标题锚点清理（见第 6 节）；规则来源与 MIT 许可见 `THIRD_PARTY_NOTICES.md`。
 
 ## 1. 现状与差距
 
@@ -89,6 +90,7 @@ go-webfetch 当前管线（`parse/html.go`）：
 - **离线语料**：从 defuddle `tests/fixtures/` 选取与吸收范围相关的类别——`selectors`、`hidden`、`content-patterns`、`related`、`thin-section-*`、`standardize`、`table-layout`、`headings`、`codeblocks`、`metadata`、`general`、`issues`——复制到 `parse/testdata/defuddle/`，保留原文件头 URL 注释，并在 `README` 标注来源版本与 MIT 许可。
 - **断言方式**：defuddle 的 `tests/expected/*.md` 是其完整管线的产物，与 go-webfetch 输出格式不同，不做逐字节比对。改为契约断言：应删除文本不出现、应保留的正文/代码/表格存在、标题与元数据正确。
 - **回归门槛**：现有 `TestGoldenPages`、`codeblock_test.go`、`structure_retention_test.go`、`title_test.go` 全部通过；记录各 golden 页面 Markdown 行数/字符数变化，异常波动逐页核对。
+- **消费方回归**：主要消费方为 `D:\pro\websearch-mcpserver` 的 `cleanfetch`；规则落地后把 golden 输出交给其 `pkg/fetch.AssessContent` 校验，确认不新增 `LowQuality`，并在该仓库补一条含目录/related 噪声的集成用例。
 - **误删检查**：每个新规则组至少有一条“不得删除”的反例测试（如代码块内的 `ad`/`share` 文本、带表头的表格、`has-sidebar` 布局类、正文内联的 `related-claim` id）。
 
 ## 5. 移植约束
@@ -97,3 +99,21 @@ go-webfetch 当前管线（`parse/html.go`）：
 - 所有规则文件标注 defuddle 版本与 commit；MIT 许可文本随仓库保留。
 - 不改变 `ProcessHTML` 公共签名；新增行为默认开启，若某条规则在 golden 语料出现回归则单独回退该规则组。
 - `parse/router.go` 的 PDF/Markdown/JSON 分支不受影响；只在 HTML 管线内改动。
+
+## 6. 实施记录（2026-12-22）
+
+规则来源：https://github.com/kepano/defuddle（v0.19.13，commit `aabdc3156a69a45a14fce20b9e4d6c6f571dfb0d`，MIT）。许可与文件映射见根目录 `THIRD_PARTY_NOTICES.md`。
+
+已落地：
+
+- **规则数据层**：`parse/rules_data.go` 由 defuddle `src/constants.ts` 生成，含 166 条精确选择器、547 条部分匹配（539 条字面量 + 8 条正则）、隐藏元素选择器、脚注列表选择器、内联元素清单、测试属性与响应式显示正则。
+- **A3/A1/A2**：`parse/rules_selectors.go` 在 `preCleanHTML` 内执行隐藏扫描、精确选择器与部分匹配。部分匹配用 Aho-Corasick 匹配 539 条字面量，4 条 lookaround 模式改为显式边界判断，4 条普通正则单独编译；保留 `pre/code` 与代码块占位祖先、表头表格行列、脚注列表、标题锚点、响应式显示 class、undelimited id 整词匹配、inline 元素 id、level section id 等保护，并过滤 `grid-cols-*` 等布局工具类。
+- **A4 + B2**：`parse/rules_content.go` 在代码块回填后、标题注入前执行正文内容模式清理（目录、related/CTA/author 标题段落、尾部署名/分享/订阅/外链列表、boilerplate、元数据列表/日期/byline、面包屑、卡片网格、尾部孤立标题），并移除标题 permalink 锚点、扁平化标题内容（保留 math 与脚注引用）。在 defuddle 基础上补充了 `Author` 标题识别，用于清掉 ms-devblogs 一类无 class 的作者简介块。
+- **A5 其余子集、A6、A7 保持后置**：空元素/多余 `<br>`、裸 span、布局表格、代码块标准化、元数据 JSON-LD 未在本轮启用；small-images、math、footnotes、callouts、站点 extractor、评分规则继续不吸收。
+
+验证：
+
+- 新增 `parse/defuddle_rules_test.go`：选择器/隐藏/标题/内容模式的单测与反例护栏，以及 13 个 golden 页面的噪声契约断言。
+- `go test ./parse/ ./fetch/ ./guard/ ./store/ -count=1` 全部通过；`TestGoldenPages` 的 pre 数量、表头提升、标题与代码标记不变。根目录 `TestFetch_Integration_V2EX` 因外部站点返回 HTTP 403 失败，与本次改动无关。
+- 消费方回归：把 28 个 golden 页面的 Markdown 交给 `D:\pro\websearch-mcpserver` 的 `pkg/fetch.HasPageBody` 与 `pkg/fetch.AssessContent`，28/28 通过，无新增 `LowQuality`。
+- 耗时（本机 Windows，5 次取最小）：gitlab-docs-ci-yaml 1.07s（基线约 1.01s，+约 6%）；kubernetes-node-swap 约 47ms；juejin-performance 约 286ms（基线约 242ms，+约 18%）。
