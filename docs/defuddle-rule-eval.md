@@ -2,7 +2,7 @@
 
 > 语料：`parse/testdata/pages/` 全部 28 个 golden 页面
 > 对照基线：`kepano/defuddle` v0.19.13（commit `aabdc315`，MIT）
-> 主要消费方：`D:\pro\websearch-mcpserver` 的 `cleanfetch` 工具（评估时依赖 go-webfetch v0.3.2；规则已发布为 v0.4.0，消费方待升级）
+> 主要消费方：`D:\pro\websearch-mcpserver` 的 `cleanfetch` 工具（已升级到 go-webfetch v0.4.0）
 > 本机环境：Windows，Go 1.27.1，Node 24.14，defuddle/node + linkedom
 > 结论先行：收益最明确且成本最低的是标题 permalink 锚点清理、精确选择器、部分匹配选择器（需用字面量多模式匹配实现）和正文内容模式清理中的目录/related/作者分享块；隐藏元素、元数据、small-images 在当前语料没有可见收益；评分、站点提取器、数学、脚注不吸收。
 
@@ -52,7 +52,7 @@ Go 原型耗时（28 页合计 / 单页平均 / 单页最大）：
 
 ## 4. 消费方适配：websearch-mcpserver / cleanfetch
 
-`websearch-mcpserver` 评估时依赖 go-webfetch v0.3.2（规则已发布为 v0.4.0，消费方尚未升级），主要在 `cleanfetch` 中调用（`pkg/fetch/webfetch/webfetch.go`）：
+`websearch-mcpserver` 已升级到 go-webfetch v0.4.0，主要在 `cleanfetch` 中调用（`pkg/fetch/webfetch/webfetch.go`）：
 
 - 抓取顺序：GitHub / StackExchange / Wikipedia / arXiv 站点特判 → 远端抓取链（按配置）→ 本地 go-webfetch → Jina Reader 回退。
 - 本地 inline 结果要过 `HasPageBody` 与 `pkg/fetch/quality.go` 的 `AssessContent`；判定 `nav_only` / `bot_check` 时返回 `LowQualityError`，`cleanfetch` 会尝试回退 Jina，未配置代理时直接报失败。
@@ -66,7 +66,7 @@ Go 原型耗时（28 页合计 / 单页平均 / 单页最大）：
 3. **元数据优先级降低**：消费方只用到 `Title`、`Byline`、`PublishedTime`（`articleMetaLine`）；JSON-LD 兜底可在作者/时间缺失时补全，但收益低于噪声清理。标题清洗在 golden 语料上无增量收益。
 4. **站点提取器继续不吸收**：GitHub、StackExchange、Wikipedia、arXiv 已由 `sitefetch` 专用接口覆盖，defuddle 对应 extractor 重复；X Article golden case 的通用问题（标题 class、单链接块、H1/表头）已在 v0.3.0–v0.3.2 处理，X 专用标题规则只在后续支持本地 HTML 入口时再评估。
 5. **性能预算充足**：cleanfetch 的耗时主要在 HTTP/HEAD/回退链；新增规则典型页面 +10–20ms，gitlab 最大页面 +9%，在 5 并发和 20s/30s 预算内可接受。仍需坚持 Aho-Corasick 字面量匹配，避免 kubernetes 类页面 +1s。
-6. **联调验收**：规则落地后把 golden 页面输出交给 `pkg/fetch.AssessContent` 回归，确认没有新增 `LowQuality`；在 websearch-mcpserver 侧补一条含目录/related 块的 `cleanfetch` 集成用例，断言输出不再触发回退且行数下降。随后把依赖从 v0.3.2 升级到 v0.4.0，公共 API 无需变更。
+6. **联调验收**：规则落地后把 golden 页面输出交给 `pkg/fetch.AssessContent` 回归，确认没有新增 `LowQuality`；在 websearch-mcpserver 侧补一条含目录/related 块的 `cleanfetch` 集成用例，断言输出不再触发回退且行数下降。依赖已从 v0.3.2 升级到 v0.4.0，公共 API 无需变更。
 
 ## 5. 对测试用例的落地建议
 
@@ -85,4 +85,5 @@ Go 原型耗时（28 页合计 / 单页平均 / 单页最大）：
 - golden 噪声回归：6 页标题锚点全部清除；freecodecamp/segmentfault 目录清除；github-blog related 与作者简介、ms-devblogs 作者简介、webdev `Published: June 30, 2026`、jetbrains 订阅块与 `Discover more`、cloudflare 页尾链接列表均不再出现；正文中提及 Cloudflare Radar 的句子保留。
 - 耗时：gitlab-docs-ci-yaml 1.07s（约 +6%），kubernetes-node-swap 约 47ms，juejin-performance 约 286ms（约 +18%）。
 - 消费方门控：28 个 golden 页面输出经 `websearch-mcpserver/pkg/fetch.AssessContent` 与 `HasPageBody` 校验，全部通过，无新增 `LowQuality`。
-- 发布状态：实现提交 `91e0531` 位于分支 `plan/defuddle-rules`，2026-12-22 已推送 origin 并打标签 `v0.4.0`（未合并 `main`）；消费方 `websearch-mcpserver` 仍为 v0.3.2，待升级后补集成用例。
+- 发布状态：实现提交 `91e0531` 与文档提交 `c4f7e36` 已快进合入 `main` 并推送 origin，发布标签 `v0.4.0` 指向 `c4f7e36`；沿用仓库既有做法以标签发布，未创建 GitHub Release。
+- 消费方升级：`websearch-mcpserver` 已升级到 `v0.4.0`，新增 `pkg/fetch/webfetch/cleanfetch_noise_test.go` 覆盖目录/related/newsletter/author 噪声清理、质量门控通过与 inline 行数下降。
